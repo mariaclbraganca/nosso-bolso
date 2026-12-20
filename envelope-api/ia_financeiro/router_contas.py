@@ -6,6 +6,7 @@ from bson.errors import InvalidId
 from auth import AuthUser, get_current_user, assert_mesma_familia
 
 from ia_financeiro.mongo_client_financeiro import get_contas_pagar_col
+from ia_financeiro.boleto_transacao import lancar_pagamento, estornar_pagamento
 
 router_contas = APIRouter(tags=["ia-financeiro"])
 
@@ -89,23 +90,29 @@ def marcar_paga(conta_id: str, payload: dict = None, user: AuthUser = Depends(ge
     col  = get_contas_pagar_col()
     pago = payload.get("pago", True)
     filtro = {"_id": _oid(conta_id), "familia_id": user.familia_id}
-    result = col.update_one(
-        filtro,
-        {"$set": {
-            "pago":     pago,
-            "pago_em":  _now() if pago else None,
-            "atualizado_em": _now(),
-        }},
-    )
-    if result.matched_count == 0:
+    doc = col.find_one(filtro)
+    if not doc:
         raise HTTPException(status_code=404, detail="Conta não encontrada")
+    mudancas = {"pago": pago, "pago_em": _now() if pago else None, "atualizado_em": _now()}
+    # Pagar gera a despesa_fixa (o trigger debita); desmarcar estorna.
+    # Toque repetido no mesmo estado não lança de novo.
+    if pago and not doc.get("pago"):
+        mudancas["transacao_id"] = lancar_pagamento(doc, str(user.id))
+    elif not pago and doc.get("pago"):
+        estornar_pagamento(doc)
+        mudancas["transacao_id"] = None
+    col.update_one(filtro, {"$set": mudancas})
     return _serialize(col.find_one(filtro))
 
 
 @router_contas.delete("/contas-pagar/{conta_id}")
 def deletar_conta(conta_id: str, user: AuthUser = Depends(get_current_user)):
     col = get_contas_pagar_col()
-    result = col.delete_one({"_id": _oid(conta_id), "familia_id": user.familia_id})
+    filtro = {"_id": _oid(conta_id), "familia_id": user.familia_id}
+    doc = col.find_one(filtro)
+    if doc and doc.get("pago"):
+        estornar_pagamento(doc)  # excluir boleto pago devolve o valor, como nos fixos
+    result = col.delete_one(filtro)
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Conta não encontrada")
     return {"ok": True}
