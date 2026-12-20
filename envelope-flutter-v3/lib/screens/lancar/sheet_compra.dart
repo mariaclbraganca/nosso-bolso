@@ -59,7 +59,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
 
   double get _total => parseMoeda(_valor.text);
   int get _n => _forma == 'credito' ? _parcelas : 1;
-  double get _valorMes => valorParcela(_total, _n);
+  double get _valorMes => primeiraParcela(_total, _n);
 
   /// Captura sem envelope: histórico da família ou Gemini Decision 2 pré-seleciona.
   Future<void> _sugerir() async {
@@ -117,6 +117,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
           if (cartaoEscolhido != null) 'cartao_id': cartaoEscolhido,
           // Parcelada: o servidor grava as parcelas 2..n junto (tudo ou nada).
           if (_n > 1) 'parcelas': _n,
+          if (_n > 1) 'valor_parcela': valorParcela(_total, _n),
           if (_n > 1) 'descricao_parcelada': desc.isEmpty ? 'Compra parcelada' : desc,
         });
         await gravarCartaoSeFaltou(criada, cartaoEscolhido, p['familia_id']);

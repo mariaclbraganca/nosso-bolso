@@ -62,6 +62,12 @@ Map<String, dynamic> compromissoDaParcelada({
 
 double valorParcela(double total, int parcelas) => (total / parcelas * 100).roundToDouble() / 100;
 
+/// 1ª parcela leva a diferença do arredondamento (como o banco faz): a soma
+/// das parcelas fecha exatamente com o total (100 em 3x = 33,34 + 33,33 + 33,33).
+double primeiraParcela(double total, int parcelas) => parcelas <= 1
+    ? total
+    : ((total * 100).round() - (parcelas - 1) * (valorParcela(total, parcelas) * 100).round()) / 100;
+
 /// O ciclo da fatura vai do dia 30 do mês anterior ao dia 30 do mês das compras.
 const diaFechaFatura = 30;
 

@@ -64,9 +64,9 @@ void main() {
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
     expect(find.text('Efeito desta compra neste mês'), findsOneWidget);
-    expect(find.text(brl(-384.57)), findsOneWidget); // pode gastar 100 − 56 − 428,57
-    expect(find.text('Pets fica ${brl(328.57)} acima do orçado.'), findsOneWidget);
-    expect(find.textContaining('7x de ${brl(428.57)}'), findsOneWidget);
+    expect(find.text(brl(-384.58)), findsOneWidget); // pode gastar 100 − 56 − 428,58 (1ª leva o centavo)
+    expect(find.text('Pets fica ${brl(328.58)} acima do orçado.'), findsOneWidget);
+    expect(find.textContaining('1ª de ${brl(428.58)} + 6x de ${brl(428.57)} (total ${brl(3000)})'), findsOneWidget);
     expect(find.text('7/7'), findsOneWidget);
     expect(find.text('mai'), findsOneWidget);
   });

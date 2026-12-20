@@ -14,7 +14,7 @@ class PreviaImpacto extends StatelessWidget {
   final String titulo;
   final List<LinhaPrevia2> linhas;
   final String? alerta;
-  final ({int total, double valor, List<String> meses})? parcelas;
+  final ({int total, double valor, double primeira, double soma, List<String> meses})? parcelas;
   final String? nota;
 
   @override
@@ -59,7 +59,10 @@ class PreviaImpacto extends StatelessWidget {
             ),
           if (parcelas case final p?) ...[
             const Divider(height: NBSpacing.xl),
-            Text('Parcelamento: ${p.total}x de ${brl(p.valor)} (total ${brl(p.valor * p.total)})',
+            Text(
+                p.primeira == p.valor
+                    ? 'Parcelamento: ${p.total}x de ${brl(p.valor)} (total ${brl(p.soma)})'
+                    : 'Parcelamento: 1ª de ${brl(p.primeira)} + ${p.total - 1}x de ${brl(p.valor)} (total ${brl(p.soma)})',
                 style: NBText.rotulo),
             const SizedBox(height: 6),
             Wrap(spacing: 5, runSpacing: 5, children: [
@@ -121,7 +124,7 @@ Widget? previaDaCompra({
       ),
     );
   }
-  final v = valorParcela(total, parcelas);
+  final v = primeiraParcela(total, parcelas);
   if (forma == 'va') {
     final d = l.disponivelVa;
     return PreviaImpacto(
@@ -144,7 +147,7 @@ Widget? previaDaCompra({
     ],
     alerta: dispEnv != null && dispEnv - v < 0 ? '${env!['nome_envelope']} fica ${brl(v - dispEnv)} acima do orçado.' : null,
     parcelas: parcelas > 1
-        ? (total: parcelas, valor: v, meses: [for (var k = 1; k <= parcelas; k++) abvMes(somarMeses(l.mes, k))])
+        ? (total: parcelas, valor: valorParcela(total, parcelas), primeira: v, soma: total, meses: [for (var k = 1; k <= parcelas; k++) abvMes(somarMeses(l.mes, k))])
         : null,
   );
 }

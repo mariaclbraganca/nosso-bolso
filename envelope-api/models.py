@@ -18,6 +18,8 @@ class TransacaoCreate(BaseModel):
     # parcelas 2..n junto (tudo ou nada).
     parcelas: Optional[int] = None
     descricao_parcelada: Optional[str] = None
+    # Valor das parcelas 2..n (a 1ª, em `valor`, leva o centavo do arredondamento).
+    valor_parcela: Optional[float] = None
 
     @model_validator(mode='after')
     def validar_envelope_id(self):

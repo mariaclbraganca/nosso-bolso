@@ -67,7 +67,7 @@ final comprasCartaoProvider = Provider<List<CompraCartao>>((ref) {
       cartaoId: principal.id,
       data: data.substring(0, 10),
       valor: ((p['valor_total'] ?? p['valor']) as num).toDouble(),
-      descricao: (p['estabelecimento'] ?? p['descricao'] ?? 'Compra capturada').toString(),
+      descricao: (p['supermercado'] ?? p['estabelecimento'] ?? p['descricao'] ?? 'Compra capturada').toString(),
       usuarioId: p['usuario_id'] as String?,
       envelopeId: null,
       pendente: true,

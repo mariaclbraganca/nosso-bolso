@@ -65,7 +65,7 @@ def registrar_transacao(
     if payload.parcelas and payload.parcelas > 1 and payload.tipo == "despesa":
         gravar_parcelas_ou_desfazer(db, criada["id"], compromisso_da_parcelada(
             fam, payload.descricao_parcelada or payload.descricao or "Compra parcelada",
-            payload.valor, payload.parcelas, str(payload.data)[:7]))
+            payload.valor_parcela or payload.valor, payload.parcelas, str(payload.data)[:7]))
     return criada
 
 @router.post("/receita")

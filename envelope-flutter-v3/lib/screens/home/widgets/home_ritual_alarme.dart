@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/services/notification_service.dart';
@@ -10,6 +11,7 @@ const _kPermissaoPedida = 'alarme_fechamento_permissao';
 /// Senão, na primeira abertura explica o alarme das 23h30 e pede as
 /// permissões (notificações, alarme exato, tela cheia) que ele precisa.
 Future<void> prepararAlarmeFechamento(BuildContext context) async {
+  if (kIsWeb) return; // alarme e notificações só existem no celular
   try {
     await _preparar(context);
   } catch (e) {

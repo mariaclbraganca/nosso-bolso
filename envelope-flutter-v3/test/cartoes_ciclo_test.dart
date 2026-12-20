@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nosso_bolso_v3/core/plano/cartoes.dart';
+import 'package:nosso_bolso_v3/core/plano/fatura_cartao.dart';
 import 'package:nosso_bolso_v3/core/providers/plano_provider.dart';
 
 void main() {
@@ -47,5 +48,14 @@ void main() {
     expect(formaDaDespesa({'envelope_id': 'calanna'}, {'va'}, idsOutroCartao: {'calanna'}), 'outro_cartao');
     expect(formaDaDespesa({'envelope_id': 'va', 'cartao_id': 'a'}, {'va'}, cartoesOutros: {'a'}), 'va');
     expect(formaDaDespesa({'envelope_id': 'x', 'forma_pagamento': 'pix'}, {'va'}), 'pix');
+  });
+
+  test('parcelas fecham o total exato (1ª leva o centavo)', () {
+    for (final (total, n) in [(100.0, 3), (200.0, 3), (99.99, 7), (1234.56, 12), (50.0, 1)]) {
+      final soma = ((primeiraParcela(total, n) + (n - 1) * valorParcela(total, n)) * 100).round();
+      expect(soma, (total * 100).round(), reason: '$total em ${n}x');
+    }
+    expect(primeiraParcela(100, 3), 33.34);
+    expect(primeiraParcela(200, 3), 66.66);
   });
 }
