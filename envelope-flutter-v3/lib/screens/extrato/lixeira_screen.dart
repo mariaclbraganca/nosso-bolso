@@ -17,6 +17,9 @@ final lixeiraProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((
       .select('*, envelopes(nome_envelope, emoji)')
       .eq('familia_id', perfil['familia_id'])
       .not('deleted_at', 'is', null)
+      // Pagamento de conta desfeito volta pela tela Contas (marcar paga);
+      // restaurar aqui debitaria de novo uma conta que já está paga.
+      .neq('tipo', 'despesa_fixa')
       .order('deleted_at', ascending: false)
       .limit(100);
 

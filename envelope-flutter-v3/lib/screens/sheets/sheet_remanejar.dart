@@ -10,6 +10,7 @@ import '../../core/utils/moeda.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import 'comum.dart';
+import 'seletor_envelope.dart';
 
 /// Transfere orçamento de um envelope para outro no mês: o total orçado não
 /// muda, só a divisão (ex.: tirar R$ 50 de Lazer para cobrir o Mercado).

@@ -59,6 +59,9 @@ class ExtratoTransacaoCard extends ConsumerWidget {
           SnackBar(
             content: const Text('Transação movida para a lixeira'),
             behavior: SnackBarBehavior.floating,
+            // Com botão, o aviso ficava na tela para sempre; some sozinho em 5 s.
+            duration: const Duration(seconds: 5),
+            persist: false,
             action: SnackBarAction(
               label: 'Desfazer',
               textColor: NBColors.ambar,
