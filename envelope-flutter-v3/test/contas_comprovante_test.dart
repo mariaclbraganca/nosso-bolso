@@ -33,6 +33,8 @@ void main() {
     expect(faturaJaLancada(al, cartoes, dez), isTrue);
     expect(faturaJaLancada(Cartao.padrao, const [Cartao.padrao], dez), isTrue);
     expect(faturaJaLancada(Cartao.padrao, const [Cartao.padrao], [{'nome': 'Cartão Alanna'}]), isFalse);
+    // pagar a fatura da Alanna pelo app não esconde a do Nubank
+    expect(faturaJaLancada(nu, cartoes, [{'nome': 'Fatura Cartão Alanna'}]), isFalse);
   });
 
   test('ids aceitos pela API do Decision 2', () {

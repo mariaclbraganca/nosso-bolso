@@ -116,8 +116,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
           'forma_pagamento': _forma,
           if (cartaoEscolhido != null) 'cartao_id': cartaoEscolhido,
           // Parcelada: o servidor grava as parcelas 2..n junto (tudo ou nada).
-          if (_n > 1) 'parcelas': _n,
-          if (_n > 1) 'valor_parcela': valorParcela(_total, _n),
+          if (_n > 1) ...{'parcelas': _n, 'valor_parcela': valorParcela(_total, _n), 'mes_fatura_parcela2': mesSegundaParcela(ref, _cartaoId)},
           if (_n > 1) 'descricao_parcelada': desc.isEmpty ? 'Compra parcelada' : desc,
         });
         await gravarCartaoSeFaltou(criada, cartaoEscolhido, p['familia_id']);
@@ -148,7 +147,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
       parcelas: _n,
       forma: _forma,
       envelopeId: _envelopeId,
-      fatura: (nome: '${cartao.nome} ${cartao.vencimento(mesFatura).substring(8)}/${mesFatura.substring(5)}',
+      fatura: (nome: '${cartao.nome} ${cartao.vencimento(mesFatura).substring(8)}/${mesFatura.substring(5)}', mes: mesFatura,
           valor: ref.watch(faturaDoCartaoProvider((cartaoId: cartao.id, mesVenc: mesFatura)))),
     );
     final captura = widget.captura != null;

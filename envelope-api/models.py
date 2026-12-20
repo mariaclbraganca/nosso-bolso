@@ -1,4 +1,4 @@
-from pydantic import BaseModel, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import Optional
 from datetime import date
 from uuid import UUID
@@ -20,6 +20,8 @@ class TransacaoCreate(BaseModel):
     descricao_parcelada: Optional[str] = None
     # Valor das parcelas 2..n (a 1ª, em `valor`, leva o centavo do arredondamento).
     valor_parcela: Optional[float] = None
+    # Fatura da 2ª parcela (YYYY-MM); compra no dia do fechamento já pula uma fatura.
+    mes_fatura_parcela2: Optional[str] = Field(default=None, pattern=r'^\d{4}-\d{2}$')
 
     @model_validator(mode='after')
     def validar_envelope_id(self):

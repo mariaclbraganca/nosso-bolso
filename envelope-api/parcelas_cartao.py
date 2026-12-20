@@ -17,12 +17,13 @@ def valor_parcela(total: float, parcelas: int) -> float:
     return round(float(total) / parcelas, 2)
 
 
-def compromisso_da_parcelada(fam: str, descricao: str, valor_parcela: float, parcelas: int, mes_compra: str) -> dict:
+def compromisso_da_parcelada(fam: str, descricao: str, valor_parcela: float, parcelas: int, mes_compra: str,
+                             mes_parcela2: str | None = None) -> dict:
     """Parcelas 2..n: a 1ª vem na fatura do mês seguinte à compra; a 2ª na
     fatura de dois meses depois."""
     return {
         "familia_id": fam, "descricao": descricao, "valor": valor_parcela,
-        "mes_fatura": somar_meses(mes_compra, 2), "parcela_atual": 2, "total_parcelas": parcelas,
+        "mes_fatura": mes_parcela2 or somar_meses(mes_compra, 2), "parcela_atual": 2, "total_parcelas": parcelas,
     }
 
 

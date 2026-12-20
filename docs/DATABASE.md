@@ -419,7 +419,7 @@ Cria automaticamente o registro em `saldo_geral` com `valor_total_disponivel = 0
 #### `trg_atualiza_saldo_fixo` → `fn_atualiza_saldo_fixo()`
 **Tabela:** `gastos_fixos` | **Evento:** UPDATE AFTER
 
-**Legado — deve ficar DESLIGADO.** Quando um fixo é marcado como `pago = true`, debita o saldo. Como o servidor também cria a `despesa_fixa` em `transacoes`, ligado ele causa débito duplo. Desligado por `sql_corrige_saldo_geral.sql`.
+**Legado — deve ficar DESLIGADO.** Quando um fixo é marcado como `pago = true`, debita o saldo. Como o servidor também cria a `despesa_fixa` em `transacoes`, ligado ele causa débito duplo. Desligado pelo item 7 de `sql_2026-12-20_cartoes_e_comprovantes.sql`.
 
 ---
 

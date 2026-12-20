@@ -110,7 +110,7 @@ Widget? previaDaCompra({
   required int parcelas,
   required String forma,
   required String? envelopeId,
-  required ({String nome, double valor}) fatura,
+  required ({String nome, double valor, String mes}) fatura,
 }) {
   if (l == null || total <= 0) return null;
   final d0 = captura?['data_compra']?.toString() ?? '';
@@ -147,7 +147,7 @@ Widget? previaDaCompra({
     ],
     alerta: dispEnv != null && dispEnv - v < 0 ? '${env!['nome_envelope']} fica ${brl(v - dispEnv)} acima do orçado.' : null,
     parcelas: parcelas > 1
-        ? (total: parcelas, valor: valorParcela(total, parcelas), primeira: v, soma: total, meses: [for (var k = 1; k <= parcelas; k++) abvMes(somarMeses(l.mes, k))])
+        ? (total: parcelas, valor: valorParcela(total, parcelas), primeira: v, soma: total, meses: [for (var k = 0; k < parcelas; k++) abvMes(somarMeses(fatura.mes, k))])
         : null,
   );
 }

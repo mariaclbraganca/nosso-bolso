@@ -7,6 +7,8 @@ import '../../core/providers/plano_provider.dart';
 import '../../core/providers/transacoes_provider.dart';
 import '../../core/services/sugestao_envelope_service.dart';
 import '../../core/plano/cartoes.dart';
+import '../../core/plano/fatura_cartao.dart';
+import '../../core/providers/cartoes_provider.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 
@@ -90,4 +92,12 @@ Future<void> gravarCartaoSeFaltou(dynamic criada, String? cartaoId, Object? fami
     // A compra já foi lançada: só avisa (repetir criaria uma compra duplicada).
     avisar('Compra lançada, mas o cartão não foi gravado. Ela conta no cartão principal.', erro: true);
   }
+}
+
+/// Fatura da 2ª parcela: a seguinte à fatura em que a compra de hoje cai
+/// (compra no dia do fechamento já vai para a fatura de dois meses depois).
+String mesSegundaParcela(WidgetRef ref, String? cartaoId) {
+  final cartoes = ref.read(cartoesProvider).valueOrNull ?? const [Cartao.padrao];
+  final c = cartoes.firstWhere((c) => c.id == cartaoId, orElse: () => cartoes.first);
+  return somarMeses(c.mesVencDaCompra(DateTime.now().toIso8601String().substring(0, 10)), 1);
 }
