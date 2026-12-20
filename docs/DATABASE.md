@@ -191,6 +191,23 @@ Categorias de orçamento da família (ex: Mercado, Lazer, Saúde).
 
 ---
 
+#### `cartoes`
+Cartões de crédito da família, cada um com seu ciclo.
+
+| Coluna | Tipo | Descrição |
+|---|---|---|
+| `id` | uuid | PK |
+| `familia_id` | uuid | FK → `familias.id` |
+| `nome` | text | Ex.: Nubank |
+| `dia_fechamento` | int | Compra no dia do fechamento já vai para a fatura seguinte |
+| `dia_vencimento` | int | Se menor que o fechamento, vence no mês seguinte |
+| `titular_id` | uuid | FK → `usuarios.id` |
+| `principal` | boolean | Parcelas e assinaturas contam na fatura do principal |
+
+`gastos_fixos` ganhou `comprovante_url` e `comprovante_em` (arquivo no bucket privado `comprovantes`, pasta `<familia_id>/`).
+
+---
+
 #### `transacoes`
 Toda movimentação financeira do sistema. O trigger `trg_atualiza_saldo` reage a INSERT/UPDATE/DELETE aqui.
 
@@ -200,7 +217,9 @@ Toda movimentação financeira do sistema. O trigger `trg_atualiza_saldo` reage 
 | `familia_id` | uuid | — | — | FK → `familias.id` |
 | `envelope_id` | uuid | — | — | FK → `envelopes.id` (null para receitas) |
 | `usuario_id` | uuid | — | — | FK → `usuarios.id` |
-| `tipo` | text | ✅ | — | `'receita'`, `'despesa'` ou `'abastecimento'` |
+| `tipo` | text | ✅ | — | `'receita'`, `'despesa'`, `'despesa_fixa'` (conta fixa paga) ou `'abastecimento'` (legado) |
+| `forma_pagamento` | text | — | — | `'pix'`, `'debito'`, `'credito'`, `'va'` |
+| `cartao_id` | uuid | — | — | FK → `cartoes.id` (compra no crédito; null = cartão principal) |
 | `valor` | numeric | ✅ | — | Sempre positivo |
 | `data` | date | ✅ | `CURRENT_DATE` | — |
 | `descricao` | text | — | — | — |
@@ -208,10 +227,13 @@ Toda movimentação financeira do sistema. O trigger `trg_atualiza_saldo` reage 
 | `visivel_apenas_admin` | boolean | ✅ | `false` | — |
 | `deleted_at` | timestamptz | — | `null` | Soft delete |
 
-**Regra de negócio dos tipos:**
+**Regra de negócio dos tipos (gatilho v5, conferido em teste em 20/12/2026):**
 - `receita` → soma em `saldo_geral.valor_total_disponivel`
-- `abastecimento` → subtrai de `saldo_geral` e soma em `envelopes.saldo_atual`
-- `despesa` → subtrai de `envelopes.saldo_atual`
+- `despesa` paga no Pix/débito → subtrai do `saldo_geral` (é dinheiro saindo da conta)
+- `despesa` no crédito ou no VA → não mexe no `saldo_geral` (o crédito sai quando a fatura é paga, como conta fixa)
+- `despesa_fixa` (conta fixa paga, criada pelo servidor) → subtrai do `saldo_geral`
+- Lixeira (`deleted_at` preenchido), restaurar e editar valor → o gatilho desfaz/refaz o efeito
+- `envelopes.saldo_atual` **não é mais atualizado** (fica 0). O disponível de cada envelope é calculado no app: valor planejado do mês − despesas do mês no envelope.
 
 ---
 
@@ -225,7 +247,7 @@ Uma linha por família. Representa o dinheiro recebido ainda não distribuído n
 | `valor_total_disponivel` | numeric | Saldo fora dos envelopes |
 | `atualizado_em` | timestamptz | — |
 
-**Regra:** `valor_total_disponivel = Σ receitas − Σ abastecimentos`. Nunca editado diretamente — sempre via trigger.
+**Regra:** `valor_total_disponivel = Σ receitas − Σ despesas Pix/débito − Σ contas fixas pagas`. Nunca editado diretamente — sempre via trigger.
 
 ---
 
@@ -364,21 +386,18 @@ Vínculo Fast Together entre 2 membros + eventos de motivação (só POSITIVOS).
 
 ### Triggers e Funções
 
-#### `trg_atualiza_saldo` → `fn_atualiza_saldo_v3()`
-**Tabela:** `transacoes` | **Eventos:** INSERT, UPDATE, DELETE BEFORE
+#### `trg_atualiza_saldo` (versão v5)
+**Tabela:** `transacoes` | **Eventos:** INSERT, UPDATE, DELETE
 
-Lógica central do sistema financeiro:
+Lógica central do sistema financeiro — só o `saldo_geral` muda:
 
 ```
-INSERT receita      → saldo_geral += valor
-INSERT abastecimento → saldo_geral -= valor; envelope.saldo_atual += valor
-INSERT despesa      → envelope.saldo_atual -= valor
-
-DELETE receita      → saldo_geral -= valor
-DELETE abastecimento → saldo_geral += valor; envelope.saldo_atual -= valor
-DELETE despesa      → envelope.saldo_atual += valor
-
-UPDATE              → reverte o OLD e aplica o NEW
+receita                         → saldo_geral += valor
+despesa (pix/debito)            → saldo_geral -= valor
+despesa_fixa (conta paga)       → saldo_geral -= valor
+despesa (credito/va)            → nada
+UPDATE (inclui deleted_at)      → reverte o OLD e aplica o NEW
+DELETE                          → reverte
 ```
 
 ---
@@ -400,14 +419,14 @@ Cria automaticamente o registro em `saldo_geral` com `valor_total_disponivel = 0
 #### `trg_atualiza_saldo_fixo` → `fn_atualiza_saldo_fixo()`
 **Tabela:** `gastos_fixos` | **Evento:** UPDATE AFTER
 
-Quando um fixo é marcado como `pago = true`, debita o valor do saldo correspondente.
+**Legado — deve ficar DESLIGADO.** Quando um fixo é marcado como `pago = true`, debita o saldo. Como o servidor também cria a `despesa_fixa` em `transacoes`, ligado ele causa débito duplo. Desligado por `sql_corrige_saldo_geral.sql`.
 
 ---
 
 #### `trg_deleta_saldo_fixo` → `fn_deleta_saldo_fixo()`
 **Tabela:** `gastos_fixos` | **Evento:** DELETE AFTER
 
-Reverte o impacto no saldo ao excluir um gasto fixo.
+**Legado — deve ficar DESLIGADO** (mesmo motivo do anterior).
 
 ---
 

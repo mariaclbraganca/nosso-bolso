@@ -37,6 +37,25 @@ class GeminiDecisionService {
     return (escolha: a['choice'] as String, confianca: (a['confidence'] as num?)?.toDouble() ?? 0, probabilidades: probs);
   }
 
+  /// Várias perguntas de escolha sobre a mesma entrada, numa chamada só.
+  /// [perguntas]: id da pergunta → instrução. Devolve id → decisão.
+  static Future<Map<String, Decisao>> escolherCada({
+    required Map<String, String> perguntas,
+    required Map<String, String> opcoes,
+    required Object entrada,
+  }) async {
+    final r = await _perguntar({
+      for (final e in perguntas.entries) e.key: {'type': 'choice', 'instructions': e.value, 'criteria': opcoes},
+    }, entrada, const Duration(seconds: 40));
+    final saida = <String, Decisao>{};
+    for (final id in perguntas.keys) {
+      final a = r?[id];
+      if (a is! Map || a['choice'] == null) continue;
+      saida[id] = (escolha: a['choice'] as String, confianca: (a['confidence'] as num?)?.toDouble() ?? 0, probabilidades: const {});
+    }
+    return saida;
+  }
+
   /// Pergunta de sim/não: probabilidade de "sim" (null = sem resposta).
   static Future<double?> simOuNao({required String instrucoes, required Object entrada}) async {
     final r = await _perguntar({

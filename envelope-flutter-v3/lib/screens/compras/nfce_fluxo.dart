@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/compras_provider.dart';
 import '../../core/services/api_service.dart';
+import '../../core/services/decisao_captura.dart';
 import '../../core/services/gemini_nfce_service.dart';
 import '../../core/services/nfce_scraper.dart';
 import '../sheets/comum.dart';
@@ -60,6 +61,7 @@ Future<bool> processarNota(
     final texto = await NfceScraper.raspar(url);
     onEtapa?.call('A IA está separando os itens…');
     final extraido = await GeminiNfceService.extrairDaNota(texto);
+    await DecisaoCaptura.corrigirCategorias(extraido);
     onEtapa?.call('Salvando a compra…');
     await ApiService.post(
       '/api/v1/compras/salvar_extraido',

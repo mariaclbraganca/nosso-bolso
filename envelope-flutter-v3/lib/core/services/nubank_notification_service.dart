@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'api_service.dart';
+import 'decisao_captura.dart';
 import 'gemini_key_service.dart';
 import 'notificacao_fila_service.dart';
 import 'notificacao_vista_service.dart';
@@ -146,6 +147,13 @@ class NubankNotificationService {
           data: {'de': estabelecimento, 'valor': valor},
         ));
       }
+    }
+
+    // 4. Regex não reconheceu: o Decision 2 diz o tipo (propaganda é ignorada).
+    if (valor == null || estabelecimento == null) {
+      final tipoIa = await DecisaoCaptura.origemDaNotificacao(texto);
+      if (tipoIa == DecisaoCaptura.ignorar) return;
+      if (tipoIa != null) origem = tipoIa;
     }
 
     // 2. Fallback: Gemini parseia o texto quando regex falha
