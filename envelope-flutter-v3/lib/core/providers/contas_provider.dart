@@ -8,7 +8,15 @@ final contasMesProvider = FutureProvider.autoDispose
   final perfil    = ref.watch(perfilUsuarioLogadoProvider).asData?.value;
   final familiaId = perfil?['familia_id'] as String? ?? '';
   if (familiaId.isEmpty) return [];
-  final contas = await FinanceiroExtService.getContas(familiaId, mes: mes);
+  // O servidor gratuito dorme: a 1ª chamada pode estourar o tempo. Tenta de
+  // novo uma vez antes de mostrar o aviso (senão o erro fica até reabrir o app).
+  List<Map<String, dynamic>> contas;
+  try {
+    contas = await FinanceiroExtService.getContas(familiaId, mes: mes);
+  } catch (_) {
+    await Future<void>.delayed(const Duration(seconds: 3));
+    contas = await FinanceiroExtService.getContas(familiaId, mes: mes);
+  }
   // Reagenda alertas de vencimento para todas as contas não pagas
   for (final c in contas) {
     if (c['pago'] == true) continue;

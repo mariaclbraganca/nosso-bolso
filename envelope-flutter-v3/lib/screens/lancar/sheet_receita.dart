@@ -155,7 +155,7 @@ class _SheetReceitaState extends ConsumerState<SheetReceita> {
                     (
                       rotulo: 'Vai sair da reserva até o salário',
                       agora: l.saiDaReservaAteOSalario,
-                      depois: l.saiDaReservaAteOSalario - (_v < l.caixa.faltaNoMes ? _v : l.caixa.faltaNoMes),
+                      depois: _v < l.saiDaReservaAteOSalario ? l.saiDaReservaAteOSalario - _v : 0,
                     ),
                   ],
                   nota: 'Entra no caixa do mês: ajuda a pagar as contas e reduz o que sai da reserva.',

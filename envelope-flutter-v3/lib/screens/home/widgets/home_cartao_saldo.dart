@@ -55,7 +55,9 @@ class HomeCartaoSaldo extends ConsumerWidget {
 
   String? _ultimoLancamento(WidgetRef ref) {
     final eu = ref.watch(perfilUsuarioLogadoProvider).valueOrNull?['id'];
-    final txs = ref.watch(transacoesComDetalhesProvider);
+    // Mais recente primeiro pela hora do lançamento (a lista vem pela data da compra).
+    final txs = [...ref.watch(transacoesComDetalhesProvider)]
+      ..sort((a, b) => (b['created_at']?.toString() ?? '').compareTo(a['created_at']?.toString() ?? ''));
     final agora = DateTime.now();
     for (final t in txs) {
       final criado = DateTime.tryParse(t['created_at']?.toString() ?? '')?.toLocal();

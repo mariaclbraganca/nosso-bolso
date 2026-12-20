@@ -15,8 +15,17 @@ final transacoesStreamProvider = StreamProvider<List<Map<String, dynamic>>>((ref
       .from('transacoes')
       .stream(primaryKey: ['id'])
       .eq('familia_id', perfil['familia_id'])
-      .order('data', ascending: false);
+      .order('data', ascending: false)
+      .map(semRepetidas);
 });
+
+/// Uma linha por id. Ao reabrir o stream logo após um lançamento, o aviso de
+/// INSERT do Realtime pode chegar depois da leitura inicial que já trouxe a
+/// linha — sem isto a compra aparece (e conta) duas vezes.
+List<Map<String, dynamic>> semRepetidas(List<Map<String, dynamic>> rows) {
+  final vistos = <Object?>{};
+  return [for (final r in rows) if (vistos.add(r['id'])) r];
+}
 
 /// Transações filtradas pelo mês selecionado + detalhes resolvidos
 /// Admin vê todas; membro vê apenas as com visivel_apenas_admin = false
