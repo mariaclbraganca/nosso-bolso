@@ -78,14 +78,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
 
     final envelopesAsync = ref.watch(envelopesProvider);
-    // O vale-alimentação tem card próprio logo abaixo do disponível.
-    // Só os ativos (com valor planejado), do maior para o menor; reservas e VA
-    // ficam no Orçamento.
-    final envelopes = ref
-        .watch(envelopesViseisProvider)
-        .where((e) => !ehEnvelopeVa(e) && !ehReserva(e) && ((e['valor_planejado'] as num?) ?? 0) > 0)
-        .toList()
-      ..sort((a, b) => ((b['valor_planejado'] as num?) ?? 0).compareTo((a['valor_planejado'] as num?) ?? 0));
+    // Todos os envelopes (menos os excluídos): primeiro os com orçamento no
+    // mês, do maior para o menor; depois os sem orçamento, em ordem alfabética.
+    double plan(Map<String, dynamic> e) => ((e['valor_planejado'] as num?) ?? 0).toDouble();
+    final envelopes = ref.watch(envelopesViseisProvider).where((e) => e['deleted_at'] == null).toList()
+      ..sort((a, b) => plan(a) == 0 && plan(b) == 0
+          ? ((a['nome_envelope'] as String?) ?? '').compareTo((b['nome_envelope'] as String?) ?? '')
+          : plan(b).compareTo(plan(a)));
 
     return Scaffold(
       body: SafeArea(
@@ -126,6 +125,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     onPressed: () => abrirSheet(context, const SheetRemanejar()),
                     icon: const Icon(Icons.swap_horiz_rounded, size: 16),
                     label: const Text('Transferir'),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => abrirEnvelope(context),
+                    icon: const Icon(Icons.add_rounded, size: 16),
+                    label: const Text('Novo'),
                   ),
                 ],
               ),

@@ -3,10 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/mes_provider.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
-import 'plano_mes_tab.dart';
+import 'futuro_screen.dart';
 import '../sheets/sheet_planejar_mes.dart';
 
-enum AbaPlanos { orcamento, mes }
+/// Planejar: Orçamento do mês e Futuro (próximos meses, parcelas, simulações).
+enum AbaPlanos { orcamento, futuro }
 
 class PlanosScreen extends ConsumerStatefulWidget {
   const PlanosScreen({super.key});
@@ -22,7 +23,7 @@ class _PlanosScreenState extends ConsumerState<PlanosScreen> {
   Widget build(BuildContext context) {
     final abasMap = <AbaPlanos, String>{
       AbaPlanos.orcamento: 'Orçamento',
-      AbaPlanos.mes: 'Resumo',
+      AbaPlanos.futuro: 'Futuro',
     };
 
     return Scaffold(
@@ -44,7 +45,7 @@ class _PlanosScreenState extends ConsumerState<PlanosScreen> {
             Expanded(
               child: switch (_aba) {
                 AbaPlanos.orcamento => const OrcamentoMensal(),
-                AbaPlanos.mes => const PlanoMesTab(),
+                AbaPlanos.futuro => const FuturoScreen(embutido: true),
               },
             ),
           ],

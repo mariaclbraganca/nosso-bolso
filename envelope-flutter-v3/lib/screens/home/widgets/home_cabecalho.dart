@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/providers/compras_provider.dart';
 import '../../../core/providers/mes_provider.dart';
 import '../../../core/providers/usuarios_provider.dart';
-import '../../../core/services/app_navigator.dart';
 import '../../config/config_screen.dart';
 import '../../../ui/theme/nb_theme.dart';
 
@@ -32,7 +30,6 @@ class HomeCabecalho extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final membros = ref.watch(listaUsuariosProvider).valueOrNull ?? [];
-    final pendentes = ref.watch(comprasPendentesProvider).valueOrNull?.length ?? 0;
     final mes = mesLabelLongo(ref.watch(mesAtualProvider));
 
     // Título curto: não quebra mesmo com a fonte do celular aumentada.
@@ -77,26 +74,17 @@ class HomeCabecalho extends ConsumerWidget {
             ),
           ),
         const SizedBox(width: 10),
-        Badge(
-          isLabelVisible: pendentes > 0,
-          backgroundColor: NBColors.estouro,
-          smallSize: 9,
-          child: IconButton.outlined(
-            tooltip: pendentes > 0
-                ? '$pendentes lançamentos para revisar'
-                : 'Lançados automaticamente',
-            style: IconButton.styleFrom(
-              backgroundColor: NBColors.cartao,
-              side: const BorderSide(color: NBColors.linha),
-              fixedSize: const Size(44, 44),
-            ),
-            onPressed: () => abrirDestino(Destino.compras),
-            icon: const Icon(
-              Icons.notifications_none_rounded,
-              color: NBColors.tinta,
-              size: 20,
-            ),
+        IconButton.outlined(
+          tooltip: 'Patrimônio e reserva',
+          style: IconButton.styleFrom(
+            backgroundColor: NBColors.cartao,
+            side: const BorderSide(color: NBColors.linha),
+            fixedSize: const Size(44, 44),
           ),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const PatrimonioScreen()),
+          ),
+          icon: const Icon(Icons.account_balance_outlined, color: NBColors.tinta, size: 20),
         ),
         const SizedBox(width: 8),
         IconButton.outlined(

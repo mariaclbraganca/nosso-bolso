@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/providers/envelopes_provider.dart';
 import '../../core/plano/plano_mes.dart';
 import '../../core/providers/mes_provider.dart';
-import '../../core/providers/orcamento_mes_provider.dart';
 import '../../core/providers/plano_provider.dart';
 import '../../core/providers/transacoes_provider.dart';
-import '../../core/services/api_service.dart';
 import '../../core/utils/moeda.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../planos/widgets/limite_resumo_card.dart';
 import 'comum.dart';
 import 'sheet_envelope.dart';
+import 'widgets/analise_orcamento_card.dart';
+import 'widgets/orcamento_linhas.dart';
 import 'widgets/planejado_real.dart';
 import '../home/widgets/home_cartao_saldo.dart' show nomeMes;
 
@@ -32,31 +31,13 @@ class _OrcamentoMensalState extends ConsumerState<OrcamentoMensal> {
   static final _fmt = NumberFormat.currency(locale: 'pt_BR', symbol: '', decimalDigits: 2);
   final Map<String, TextEditingController> _ctrls = {};
   final Map<String, double> _original = {};
+  final Map<String, double> _antes = {}; // sugestões aplicadas: chave → orçado de antes
   final Set<String> _ativados = {}; // envelopes zerados que a pessoa trouxe para a lista
   bool _salvando = false;
 
   /// Envelopes sem valor planejado: escolher um para dar valor, ou criar um novo.
   Future<void> _adicionar(List<Map<String, dynamic>> inativos) async {
-    final escolha = await showModalBottomSheet<String>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-          const TopoSheet(titulo: 'Adicionar envelope', subtitulo: 'Envelopes sem valor planejado neste mês.'),
-          const SizedBox(height: 8),
-          for (final e in inativos)
-            ListTile(
-              leading: Text(e['emoji'] as String? ?? '📦', style: const TextStyle(fontSize: 22)),
-              title: Text(e['nome_envelope'] as String? ?? ''),
-              onTap: () => Navigator.pop(ctx, e['id'] as String),
-            ),
-          ListTile(
-            leading: const Icon(Icons.add_rounded, color: NBColors.verde),
-            title: const Text('Criar envelope novo', style: TextStyle(color: NBColors.verde)),
-            onTap: () => Navigator.pop(ctx, '_novo'),
-          ),
-        ]),
-      ),
-    );
+    final escolha = await escolherEnvelopeInativo(context, inativos);
     if (escolha == null || !mounted) return;
     if (escolha == '_novo') {
       await abrirSheet(context, const SheetEnvelope());
@@ -67,22 +48,13 @@ class _OrcamentoMensalState extends ConsumerState<OrcamentoMensal> {
 
   /// Copia o orçado do mês anterior para este mês (sem sobrescrever o que já foi ajustado).
   Future<void> _montarDoAnterior() async {
-    final mes = ref.read(mesAtualProvider);
-    try {
-      final r = await ApiService.post('/orcamento/$mes/montar', {});
-      ref.invalidate(orcamentoMesProvider(mes));
-      for (final c in _ctrls.values) {
-        c.dispose();
-      }
-      _ctrls.clear();
-      _original.clear();
-      if (mounted) setState(() {});
-      avisar(r['criados'] == 0
-          ? 'O orçado de ${nomeMes(mes)} já estava montado.'
-          : 'Orçado de ${nomeMes(mes)} montado a partir de ${nomeMes(somarMeses(mes, -1))}.');
-    } catch (e) {
-      avisar(mensagemErro(e), erro: true);
+    if (!await montarOrcamentoDoAnterior(ref)) return;
+    for (final c in _ctrls.values) {
+      c.dispose();
     }
+    _ctrls.clear();
+    _original.clear();
+    if (mounted) setState(() {});
   }
 
   @override
@@ -112,24 +84,11 @@ class _OrcamentoMensalState extends ConsumerState<OrcamentoMensal> {
       return;
     }
     setState(() => _salvando = true);
-    final p = perfilOuErro(ref);
-    final nomes = {for (final e in ref.read(envelopesProvider).valueOrNull ?? const <Map<String, dynamic>>[]) e['id']: e['nome_envelope']};
-    final falhas = <String>[];
     final mes = ref.read(mesAtualProvider);
-    try {
-      // O orçado vale só para este mês; os outros meses não mudam.
-      await ApiService.put('/orcamento/$mes', {
-        'itens': [for (final m in mudados) {'envelope_id': m.key, 'valor_planejado': parseMoeda(m.value.text)}],
-      });
-      for (final m in mudados) {
-        _original[m.key] = parseMoeda(m.value.text);
-      }
-    } catch (e) {
-      debugPrint('[Orçamento] ${p['familia_id']} ${nomes.length} envelopes: $e');
-      falhas.add(mensagemErro(e));
-    }
-    ref.invalidate(orcamentoMesProvider(mes));
-    ref.invalidate(envelopesProvider);
+    final itens = {for (final m in mudados) m.key: parseMoeda(m.value.text)};
+    final falha = await salvarOrcamentoDoMes(ref, mes, itens);
+    if (falha == null) _original.addAll(itens);
+    final falhas = [if (falha != null) falha];
     if (!mounted) return;
     setState(() => _salvando = false);
     if (falhas.isEmpty) {
@@ -182,6 +141,13 @@ class _OrcamentoMensalState extends ConsumerState<OrcamentoMensal> {
           }),
         ),
       ],
+      if (limite != null) ...[
+        const SizedBox(height: NBSpacing.m),
+        PainelAnaliseOrcamento(
+          limite: limite, total: total, envelopes: envelopes, reservas: reservas,
+          medias: medias, ctrls: _ctrls, antes: _antes, onMudou: () => setState(() {}),
+        ),
+      ],
       const SizedBox(height: NBSpacing.l),
       Row(children: [
         Expanded(child: Text('ENVELOPES ATIVOS', style: NBText.eyebrow)),
@@ -189,35 +155,7 @@ class _OrcamentoMensalState extends ConsumerState<OrcamentoMensal> {
       ]),
       const SizedBox(height: NBSpacing.s),
       for (final env in envelopes)
-        Padding(
-          padding: const EdgeInsets.only(bottom: NBSpacing.s),
-          child: Row(
-            children: [
-              Text(env['emoji'] as String? ?? '📦', style: const TextStyle(fontSize: 22)),
-              const SizedBox(width: NBSpacing.s),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(env['nome_envelope'] as String? ?? '', style: NBText.corpo, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  if ((medias[env['id']] ?? 0) > 0) ...[
-                    Text('Média 3 meses: ${brl(medias[env['id']]!)}', style: NBText.legenda.copyWith(fontSize: 12)),
-                    ChipMedia(planejado: parseMoeda(_ctrl(env).text), media: medias[env['id']]!),
-                  ],
-                ]),
-              ),
-              SizedBox(
-                width: 140,
-                child: TextField(
-                  controller: _ctrl(env),
-                  textAlign: TextAlign.end,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [ReaisInputFormatter()],
-                  onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(prefixText: 'R\$ ', hintText: '0,00', isDense: true),
-                ),
-              ),
-            ],
-          ),
-        ),
+        LinhaOrcamentoEnvelope(env: env, ctrl: _ctrl(env), media: medias[env['id']] ?? 0, onChanged: () => setState(() {})),
       if (inativos.isNotEmpty || todos.isEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: NBSpacing.m),
@@ -227,20 +165,7 @@ class _OrcamentoMensalState extends ConsumerState<OrcamentoMensal> {
             label: const Text('Adicionar outro envelope'),
           ),
         ),
-      if (limite != null && limite.limiteVa > 0)
-        CartaoNB(
-          child: Row(children: [
-            const Text('💳', style: TextStyle(fontSize: 22)),
-            const SizedBox(width: NBSpacing.s),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Vale-alimentação', style: NBText.rotulo),
-                Text('Orçamento próprio, fora do salário: ${brl(limite.vaMensal)} + sobra do mês anterior', style: NBText.legenda),
-              ]),
-            ),
-            Text(brl(limite.limiteVa), style: NBText.valorCartao.copyWith(fontSize: 18)),
-          ]),
-        ),
+      if (limite != null && limite.limiteVa > 0) CartaoVaOrcamento(limite: limite),
       const SizedBox(height: NBSpacing.m),
       ReservasMensaisCard(reservas: reservas),
     ];

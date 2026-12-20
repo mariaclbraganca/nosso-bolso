@@ -13,7 +13,10 @@ enum _AbaFuturo { meses, parcelas, simulacoes }
 /// Futuro: o que os próximos meses já têm comprometido, as parcelas e quando
 /// terminam, e as simulações "e se".
 class FuturoScreen extends ConsumerStatefulWidget {
-  const FuturoScreen({super.key});
+  const FuturoScreen({super.key, this.embutido = false});
+
+  /// Dentro de Planejar: sem barra de título própria.
+  final bool embutido;
 
   @override
   ConsumerState<FuturoScreen> createState() => _FuturoScreenState();
@@ -26,7 +29,7 @@ class _FuturoScreenState extends ConsumerState<FuturoScreen> {
   Widget build(BuildContext context) {
     final l = ref.watch(limiteMesProvider).valueOrNull;
     return Scaffold(
-      appBar: AppBar(title: const Text('Futuro')),
+      appBar: widget.embutido ? null : AppBar(title: const Text('Futuro')),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: NBSpacing.margemTela, vertical: 8),

@@ -24,7 +24,7 @@ Future<void> _preparar(BuildContext context) async {
   }
   final prefs = await SharedPreferences.getInstance();
   if (prefs.getBool(_kPermissaoPedida) == true || !context.mounted) return;
-  await showDialog<void>(
+  final ativar = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: NBColors.cartao,
@@ -35,10 +35,17 @@ Future<void> _preparar(BuildContext context) async {
         'Na próxima tela, permita notificações, alarmes e tela cheia.',
         style: NBText.corpo,
       ),
-      actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Ativar'))],
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Agora não')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Ativar')),
+      ],
     ),
   );
+  // Grava a resposta antes de pedir permissões: se o pedido falhar (web,
+  // permissão negada), o aviso não volta a cada abertura. Dá para ativar
+  // depois em Ajustes.
+  await prefs.setBool(_kPermissaoPedida, true);
+  if (ativar != true) return;
   await NotificationService.pedirPermissoesAlarme();
   await NotificationService.agendarAlarmeFechamento();
-  await prefs.setBool(_kPermissaoPedida, true);
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../core/plano/plano_mes.dart';
+import '../../../core/plano/cartoes.dart';
 import '../../../ui/components/nb_components.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../../home/widgets/home_cartao_saldo.dart' show nomeMes;
@@ -48,35 +48,47 @@ class ResumoAPagar extends StatelessWidget {
   }
 }
 
-/// A fatura do cartão que vence no mês, com o valor calculado dos lançamentos.
+/// A fatura de um cartão que vence no mês, com o valor calculado das compras.
 class CartaoFaturaDoMes extends StatelessWidget {
-  const CartaoFaturaDoMes({super.key, required this.mes, required this.valor, this.onPagar});
+  const CartaoFaturaDoMes({super.key, required this.cartao, required this.mes, required this.valor, this.onPagar, this.onVer});
+  final Cartao cartao;
   final String mes;
   final double valor;
   final VoidCallback? onPagar;
+  final VoidCallback? onVer;
 
   @override
   Widget build(BuildContext context) {
-    final ciclo = cicloDaFatura(somarMeses(mes, -1));
+    final ciclo = cartao.ciclo(mes);
+    final fim = DateTime.parse(ciclo.fim).subtract(const Duration(days: 1));
     String d(String iso) => '${iso.substring(8)}/${iso.substring(5, 7)}';
-    return Container(
-      padding: const EdgeInsets.all(NBSpacing.l),
-      decoration: BoxDecoration(color: NBColors.reservaClaro, borderRadius: BorderRadius.circular(NBRadius.cartao)),
-      child: Row(children: [
-        const Icon(Icons.credit_card_rounded, color: NBColors.reserva),
-        const SizedBox(width: NBSpacing.m),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Fatura do cartão · vence 7/${mes.substring(5)}', style: NBText.rotulo.copyWith(color: NBColors.reserva)),
-            Text('Compras de ${d(ciclo.ini)} a ${d(ciclo.fim)} + parcelas e assinaturas',
-                style: NBText.legenda.copyWith(color: NBColors.reserva)),
+    final venc = cartao.vencimento(mes);
+    return Material(
+      color: NBColors.reservaClaro,
+      borderRadius: BorderRadius.circular(NBRadius.cartao),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(NBRadius.cartao),
+        onTap: onVer,
+        child: Padding(
+          padding: const EdgeInsets.all(NBSpacing.l),
+          child: Row(children: [
+            const Icon(Icons.credit_card_rounded, color: NBColors.reserva),
+            const SizedBox(width: NBSpacing.m),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Fatura ${cartao.nome} · vence ${d(venc)}', style: NBText.rotulo.copyWith(color: NBColors.reserva)),
+                Text('Compras de ${d(ciclo.ini)} a ${fim.day.toString().padLeft(2, '0')}/${fim.month.toString().padLeft(2, '0')}'
+                    '${cartao.principal ? ' + parcelas e assinaturas' : ''} · ver compras',
+                    style: NBText.legenda.copyWith(color: NBColors.reserva)),
+              ]),
+            ),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text(brl(valor), style: NBText.valorCartao.copyWith(fontSize: 18, color: NBColors.reserva)),
+              if (onPagar != null) TextButton(onPressed: onPagar, child: const Text('Pagar fatura')),
+            ]),
           ]),
         ),
-        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(brl(valor), style: NBText.valorCartao.copyWith(fontSize: 18, color: NBColors.reserva)),
-          if (onPagar != null) TextButton(onPressed: onPagar, child: const Text('Pagar fatura')),
-        ]),
-      ]),
+      ),
     );
   }
 }

@@ -7,10 +7,11 @@ final navigatorKey = GlobalKey<NavigatorState>();
 // do BuildContext de um sheet que já foi fechado (evita erro de árvore).
 final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
-// Índices da barra de Finanças: Início, Envelopes, [+], Contas e Mais.
+// Índices da barra de Finanças: Início, Extrato, [+ Lançar], Contas e Planejar.
 const int navHome = 0;
-const int navPlanos = 1;
+const int navExtrato = 1;
 const int navContas = 2;
+const int navPlanos = 3;
 
 /// Lugares que outras partes do app (notificações, atalhos do Início) abrem,
 /// trocando de módulo se preciso.
@@ -28,5 +29,6 @@ void abrirDestino(Destino d) => _abrir?.call(d);
 void navegarParaAba(int index) => abrirDestino(switch (index) {
       navPlanos => Destino.envelopes,
       navContas => Destino.contas,
+      navExtrato => Destino.extrato,
       _ => Destino.financas,
     });

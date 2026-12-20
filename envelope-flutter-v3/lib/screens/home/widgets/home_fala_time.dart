@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/plano/falas.dart';
+import '../../../core/plano/humor_astrix.dart';
 import '../../../core/providers/compras_provider.dart';
 import '../../../core/providers/fixos_provider.dart';
 import '../../../core/providers/plano_provider.dart';
 import '../../../core/services/app_navigator.dart';
 import '../../../ui/theme/nb_theme.dart';
+import '../../../ui/unicorn/astrix_animado.dart';
+import '../../../ui/unicorn/astrix_painter.dart';
 import '../../../ui/unicorn/unicorn.dart';
 import '../../lancar/lancar.dart';
 import '../../../ui/components/nb_components.dart';
 import '../../sheets/sheet_remanejar.dart';
 
-/// Uma fala do time no Início, escolhida pelo contexto (regras em falas.dart).
-/// Sem nada útil a dizer, ninguém fala.
+/// O Astrix no Início: o humor dele acompanha as finanças (humor_astrix.dart)
+/// e a fala vem das mesmas regras do time (falas.dart).
 class HomeFalaDoTime extends ConsumerWidget {
   const HomeFalaDoTime({super.key});
 
@@ -26,10 +29,34 @@ class HomeFalaDoTime extends ConsumerWidget {
       pendentes: ref.watch(comprasPendentesProvider).valueOrNull?.length ?? 0,
       hoje: DateTime.now(),
     );
-    if (fala == null) return const SizedBox.shrink();
-    return FalaDoTime(fala: fala, onTap: () => executarAcaoFala(context, fala.acao));
+    final s = situacaoDoAstrix(fala, l);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: NBSpacing.m),
+      child: GestureDetector(
+        onTap: s.acao == AcaoFala.nenhuma ? null : () => executarAcaoFala(context, s.acao),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          AstrixAnimado(mood: astrixMoodDe(s.humor), size: 84),
+          const SizedBox(width: NBSpacing.s),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 34),
+              child: UnicornFala(type: UnicornType.astrix, texto: s.texto, maxWidth: double.infinity),
+            ),
+          ),
+        ]),
+      ),
+    );
   }
 }
+
+AstrixMood astrixMoodDe(HumorFinancas h) => switch (h) {
+      HumorFinancas.bravo => AstrixMood.angry,
+      HumorFinancas.correndo => AstrixMood.run,
+      HumorFinancas.preocupado => AstrixMood.thinking,
+      HumorFinancas.chamando => AstrixMood.wave,
+      HumorFinancas.feliz => AstrixMood.celebrate,
+      HumorFinancas.tranquilo => AstrixMood.idle,
+    };
 
 /// O que tocar na fala faz.
 void executarAcaoFala(BuildContext context, AcaoFala acao) => switch (acao) {

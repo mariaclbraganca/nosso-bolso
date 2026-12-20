@@ -79,8 +79,9 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
     expect(t.takeException(), isNull);
     expect(find.text('Ver a conta ›'), findsOneWidget); // aba Orçamento abre primeiro
-    await abrirAbas(t, ['Resumo']);
-    expect(find.text('Salário'), findsWidgets); // na lista de receitas e no "de onde vem"
+    expect(find.text('Resumo'), findsNothing); // Resumo saiu: Planejar tem Orçamento e Futuro
+    await abrirAbas(t, ['Futuro']);
+    expect(t.takeException(), isNull);
     await abrirAbas(t, ['Orçamento']);
     expect(find.text('Contas'), findsNothing); // Contas fica na barra de Finanças
     expect(find.text('Metas'), findsNothing); // Metas ficam em Patrimônio e reserva

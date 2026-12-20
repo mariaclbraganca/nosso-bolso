@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -195,6 +196,7 @@ class NotificationService {
 
   /// Lembrete de hidratação — dispara uma vez, não repete automaticamente.
   static Future<void> notificarHidratacao() async {
+    if (kIsWeb) return; // sem notificações na web
     if (!await _isEnabled('notif_hidratacao')) return;
 
     await _plugin.show(
@@ -214,6 +216,7 @@ class NotificationService {
 
   /// Resumo financeiro toda segunda-feira às 9h.
   static Future<void> agendarResumoFinanceiro() async {
+    if (kIsWeb) return; // sem notificações na web
     if (!await _isEnabled('notif_financeiro')) return;
 
     final now = tz.TZDateTime.now(tz.local);
@@ -250,6 +253,7 @@ class NotificationService {
     required DateTime vencimento,
     int diasAntes = 2,
   }) async {
+    if (kIsWeb) return; // sem notificações na web
     if (!await _isEnabled('notif_contas')) return;
 
     final alertaEm = vencimento.subtract(Duration(days: diasAntes));
@@ -279,6 +283,7 @@ class NotificationService {
   }
 
   static Future<void> cancelarAlertaConta(int contaId) async {
+    if (kIsWeb) return; // sem notificações na web
     await _plugin.cancel(_NId.contaVencimento + contaId);
   }
 
@@ -288,6 +293,7 @@ class NotificationService {
     List<Map<String, dynamic>> fixos,
     String mes, // formato 'YYYY-MM'
   ) async {
+    if (kIsWeb) return; // sem notificações na web
     if (!await _isEnabled('notif_contas')) return;
 
     final partes = mes.split('-');
@@ -368,6 +374,7 @@ class NotificationService {
 
   /// Cancela todos os alertas de fixos (chamar quando fixo é marcado como pago).
   static Future<void> cancelarAlertasFixo(String fixoId) async {
+    if (kIsWeb) return; // sem notificações na web
     final base = 200 + fixoId.hashCode.abs() % 10000;
     await _plugin.cancel(base);
     await _plugin.cancel(base + 1);
@@ -384,6 +391,7 @@ class NotificationService {
     required String nomeEnvelope,
     required double saldoAtual,
   }) async {
+    if (kIsWeb) return; // sem notificações na web
     if (!await _isEnabled('notif_envelope_negativo')) return;
     final id = 300 + envelopeId.hashCode.abs() % 1000;
     final valorFmt =
@@ -410,6 +418,7 @@ class NotificationService {
 
   /// Dispara notificação imediata se houver compras pendentes de confirmar.
   static Future<void> notificarComprasPendentes(int quantidade) async {
+    if (kIsWeb) return; // sem notificações na web
     if (quantidade <= 0) return;
     await _plugin.show(
       8,
@@ -428,6 +437,7 @@ class NotificationService {
   // ─────────────────────────────────────────────────────────────────────────
 
   static Future<void> notificarCelebracao(String titulo, String corpo) async {
+    if (kIsWeb) return; // sem notificações na web
     await _plugin.show(
       0,
       titulo,

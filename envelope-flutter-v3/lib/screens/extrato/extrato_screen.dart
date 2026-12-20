@@ -11,13 +11,20 @@ import 'lixeira_screen.dart';
 import 'relatorios_tab.dart';
 import 'resumo_mensal_screen.dart';
 import 'widgets/extrato_filtros_bar.dart';
+import '../../core/providers/cartoes_provider.dart';
+import '../../core/providers/envelopes_provider.dart';
+import '../../core/providers/plano_provider.dart' show ehEnvelopeVa;
+import '../planos/planos_screen.dart' show TituloMes;
 import 'widgets/extrato_lista_view.dart';
 import 'widgets/extrato_resumo_header.dart';
 
 enum AbaExtrato { despesas, receitas, aportes, relatorios }
 
 class ExtratoScreen extends ConsumerStatefulWidget {
-  const ExtratoScreen({super.key});
+  const ExtratoScreen({super.key, this.naBarra = false});
+
+  /// Aberta como aba da barra (sem seta de voltar).
+  final bool naBarra;
 
   @override
   ConsumerState<ExtratoScreen> createState() => _ExtratoScreenState();
@@ -30,6 +37,7 @@ class _ExtratoScreenState extends ConsumerState<ExtratoScreen> {
   Timer? _debounce;
   String? _envelopeFiltroId;
   String? _usuarioFiltroId;
+  String? _formaFiltro; // null | 'pix' | 'va' | id do cartão
 
   @override
   void dispose() {
@@ -49,7 +57,8 @@ class _ExtratoScreenState extends ConsumerState<ExtratoScreen> {
   Widget build(BuildContext context) {
     final mes = ref.watch(mesAtualProvider);
     final todasTransacoes = ref.watch(transacoesComDetalhesProvider);
-    final nomeMes = mesLabelLongo(mes);
+    final porCartao = ref.watch(cartaoPorTransacaoProvider);
+    final idsVa = {for (final e in ref.watch(envelopesProvider).valueOrNull ?? const <Map<String, dynamic>>[]) if (ehEnvelopeVa(e)) e['id']};
 
     final transacoesAba = todasTransacoes.where((t) {
       final tipo = t['tipo'] as String? ?? 'despesa';
@@ -57,21 +66,12 @@ class _ExtratoScreenState extends ConsumerState<ExtratoScreen> {
       if (_aba == AbaExtrato.receitas) return tipo == 'receita';
       if (_aba == AbaExtrato.aportes) return tipo == 'abastecimento';
       return true;
-    }).toList();
+    }).where((t) => _formaFiltro == null || formaNoExtrato(t, porCartao, idsVa) == _formaFiltro).toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: GestureDetector(
-          onTap: () => _escolherMes(context, mes),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(nomeMes, style: NBText.secao),
-              const SizedBox(width: 4),
-              const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
-            ],
-          ),
-        ),
+        automaticallyImplyLeading: !widget.naBarra,
+        title: const TituloMes(),
         actions: [
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert_rounded),
@@ -158,6 +158,8 @@ class _ExtratoScreenState extends ConsumerState<ExtratoScreen> {
                         usuarioFiltroId: _usuarioFiltroId,
                         onEnvelopeChanged: (id) => setState(() => _envelopeFiltroId = id),
                         onUsuarioChanged: (id) => setState(() => _usuarioFiltroId = id),
+                        formaFiltro: _formaFiltro,
+                        onFormaChanged: (f) => setState(() => _formaFiltro = f),
                       ),
                       ExtratoListaView(
                         transacoes: transacoesAba,
@@ -173,30 +175,5 @@ class _ExtratoScreenState extends ConsumerState<ExtratoScreen> {
         ),
       ),
     );
-  }
-
-  Future<void> _escolherMes(BuildContext context, String mesAtual) async {
-    final meses = gerarMesesDisponiveis();
-    final escolhido = await showModalBottomSheet<String>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.all(16),
-          children: [
-            const TopoSheet(titulo: 'Escolha o mês'),
-            const SizedBox(height: 12),
-            for (final m in meses)
-              ListTile(
-                title: Text(mesLabelLongo(m), style: NBText.corpo),
-                selected: m == mesAtual,
-                selectedColor: NBColors.verde,
-                onTap: () => Navigator.pop(ctx, m),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (escolhido != null) ref.read(mesAtualProvider.notifier).state = escolhido;
   }
 }

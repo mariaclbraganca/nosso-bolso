@@ -7,6 +7,7 @@ import '../../../core/providers/transacoes_provider.dart';
 import '../../../core/providers/usuarios_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import 'home_contas_mes.dart';
+import 'home_faturas_cartoes.dart';
 
 /// Último dia útil do mês 'YYYY-MM' (sem feriados), como "30/10".
 String ultimoDiaUtil(String mes) {
@@ -133,53 +134,9 @@ class CartaoDisponivel extends StatelessWidget {
         ),
         const SizedBox(height: NBSpacing.m),
         AvisoReservaDoMes(limite: l),
-        if (l.caixa.aindaSaiNoMes > 0) const SizedBox(height: NBSpacing.m),
-        ContasDoMesCard(limite: l),
-        if (l.limiteVa > 0) ...[
-          const SizedBox(height: NBSpacing.m),
-          _CartaoVa(limite: l),
-        ],
+        const SizedBox(height: NBSpacing.m),
+        const HomeFaturasCartoes(),
       ],
-    );
-  }
-}
-
-class _CartaoVa extends StatelessWidget {
-  const _CartaoVa({required this.limite});
-  final LimiteMes limite;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = limite;
-    return Container(
-      padding: const EdgeInsets.all(NBSpacing.l),
-      decoration: BoxDecoration(
-        color: NBColors.cartao,
-        borderRadius: BorderRadius.circular(NBRadius.cartao),
-        border: Border.all(color: NBColors.linha),
-      ),
-      child: Row(children: [
-        Container(
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: NBColors.lavandaClara, borderRadius: BorderRadius.circular(10)),
-          child: Text('VA', style: NBText.rotulo.copyWith(color: NBColors.lavanda)),
-        ),
-        const SizedBox(width: NBSpacing.m),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Vale-alimentação', style: NBText.rotulo),
-            Text(
-              'Gasto ${brl(l.gastoVa)} de ${brl(l.limiteVa)}'
-              '${l.vaSobraAnterior > 0 ? ' (inclui sobra de ${brl(l.vaSobraAnterior)})' : ''}',
-              style: NBText.legenda,
-            ),
-          ]),
-        ),
-        Text(brl(l.disponivelVa),
-            style: NBText.valorCartao.copyWith(fontSize: 18, color: l.disponivelVa < 0 ? NBColors.estouro : NBColors.verde)),
-      ]),
     );
   }
 }

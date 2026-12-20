@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,9 +52,12 @@ Future<void> _iniciar() async {
     await Sentry.captureException(e, stackTrace: st);
   }
 
-  await NotificationService.init();
-  await IfoodNotificationService.init();
-  await NotificationService.agendarTodas();
+  // Notificações e captura só existem no celular; na web o app abre sem elas.
+  if (!kIsWeb) {
+    await NotificationService.init();
+    await IfoodNotificationService.init();
+    await NotificationService.agendarTodas();
+  }
 
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
@@ -88,7 +92,7 @@ class _NossoBolsoAppState extends State<NossoBolsoApp> with WidgetsBindingObserv
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Rede de segurança do listener em background (Android 16): relê a bandeja ao voltar.
-    if (state == AppLifecycleState.resumed) {
+    if (state == AppLifecycleState.resumed && !kIsWeb) {
       ActiveNotificationsService.processarAtivas();
       NotificacaoFilaService.flush();
     }

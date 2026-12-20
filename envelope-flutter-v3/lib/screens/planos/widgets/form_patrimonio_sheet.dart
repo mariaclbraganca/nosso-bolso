@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants.dart';
+import '../../../core/utils/moeda.dart';
 import '../../../core/providers/patrimonio_provider.dart';
 import '../../../core/providers/usuarios_provider.dart';
 import '../../../ui/components/nb_components.dart';
@@ -169,6 +170,7 @@ class _FormPatrimonioSheetState extends ConsumerState<FormPatrimonioSheet> {
               child: TextField(
                 controller: _metaCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [ReaisInputFormatter()], // 50000.00 não vira 5.000.000
                 style: NBText.corpo,
                 decoration: const InputDecoration(labelText: 'META DE SALDO', prefixText: 'R\$ ', hintText: 'opcional'),
               ),

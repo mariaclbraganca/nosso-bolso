@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/plano/cartoes.dart';
+import '../../../core/providers/cartoes_provider.dart';
 import '../../../core/providers/envelopes_provider.dart';
 import '../../../core/providers/usuarios_provider.dart';
 import '../../../ui/components/nb_components.dart';
@@ -11,8 +13,13 @@ class ExtratoFiltrosBar extends ConsumerWidget {
   final String? usuarioFiltroId;
   final ValueChanged<String?> onEnvelopeChanged;
   final ValueChanged<String?> onUsuarioChanged;
+  /// null | 'pix' | 'va' | id de um cartão
+  final String? formaFiltro;
+  final ValueChanged<String?> onFormaChanged;
 
   const ExtratoFiltrosBar({
+    this.formaFiltro,
+    required this.onFormaChanged,
     super.key,
     required this.envelopeFiltroId,
     required this.usuarioFiltroId,
@@ -33,12 +40,29 @@ class ExtratoFiltrosBar extends ConsumerWidget {
         children: [
           ChipNB(
             rotulo: 'Todos',
-            selecionado: envelopeFiltroId == null && usuarioFiltroId == null,
+            selecionado: envelopeFiltroId == null && usuarioFiltroId == null && formaFiltro == null,
             onTap: () {
               onEnvelopeChanged(null);
               onUsuarioChanged(null);
+              onFormaChanged(null);
             },
           ),
+          const SizedBox(width: 8),
+          for (final f in {
+            for (final c in ref.watch(cartoesProvider).valueOrNull ?? const [Cartao.padrao]) c.id: c.nome,
+            'pix': 'Pix/Débito',
+            'va': 'VA',
+          }.entries)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChipNB(
+                rotulo: f.value,
+                selecionado: formaFiltro == f.key,
+                icone: Icon(f.key == 'pix' || f.key == 'va' ? Icons.payments_outlined : Icons.credit_card_rounded,
+                    size: 14, color: NBColors.tintaSuave),
+                onTap: () => onFormaChanged(formaFiltro == f.key ? null : f.key),
+              ),
+            ),
           if (membros.length > 1) ...[
             const SizedBox(width: 8),
             for (final m in membros)

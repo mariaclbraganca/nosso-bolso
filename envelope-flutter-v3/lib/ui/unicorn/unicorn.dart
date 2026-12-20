@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/unicorn_team.dart';
 import '../theme/nb_theme.dart';
+import 'astrix_animado.dart';
 import 'astrix_painter.dart';
 import 'geronimo_painter.dart';
 import 'happy_painter.dart';
@@ -21,7 +22,7 @@ extension UnicornPersona on UnicornType {
       };
 
   Color get acento => switch (this) {
-        UnicornType.astrix => const Color(0xFF7B3FC4),
+        UnicornType.astrix => const Color(0xFFC93478),
         UnicornType.sweet => const Color(0xFFC2456A),
         UnicornType.happy => NBColors.ambarTexto,
         UnicornType.geronimo => const Color(0xFFC25400),
@@ -86,7 +87,8 @@ class _UnicornWidgetState extends State<UnicornWidget> with TickerProviderStateM
 
   static AstrixMood _astrixMood(UnicornMood m) => switch (m) {
         UnicornMood.celebrate || UnicornMood.love => AstrixMood.celebrate,
-        UnicornMood.wave || UnicornMood.chaos => AstrixMood.wave,
+        UnicornMood.chaos => AstrixMood.angry,
+        UnicornMood.wave => AstrixMood.wave,
         UnicornMood.thinking || UnicornMood.focus => AstrixMood.thinking,
         UnicornMood.sad => AstrixMood.sad,
         UnicornMood.idle => AstrixMood.idle,
@@ -98,7 +100,7 @@ class _UnicornWidgetState extends State<UnicornWidget> with TickerProviderStateM
     final sparkle = celebra ? t : 0.0;
     return switch (widget.type) {
       UnicornType.astrix =>
-        AstrixPainter(mood: _astrixMood(widget.mood), t: t, blink: blink, tailWag: wag, sparkle: sparkle),
+        AstrixPainter(mood: _astrixMood(widget.mood), t: t, blink: blink),
       UnicornType.sweet => SweetPainter(mood: widget.mood, t: t, blink: blink, tailWag: wag, sparkle: sparkle),
       UnicornType.happy => HappyPainter(mood: widget.mood, t: t, blink: blink, tailWag: wag, sparkle: sparkle),
       UnicornType.geronimo =>
@@ -118,10 +120,12 @@ class _UnicornWidgetState extends State<UnicornWidget> with TickerProviderStateM
           position: Tween(begin: const Offset(0, 0.15), end: Offset.zero).animate(enter),
           child: AnimatedBuilder(
             animation: Listenable.merge([_idle, _blink]),
-            builder: (_, __) => Transform.scale(
-              scale: 1 + Curves.easeInOut.transform(_idle.value) * 0.025,
-              child: CustomPaint(size: Size(widget.size, h), painter: _painter(_idle.value, _blink.value)),
-            ),
+            builder: (_, __) => widget.type == UnicornType.astrix
+                ? AstrixAnimado(mood: _astrixMood(widget.mood), size: widget.size, animate: widget.animate)
+                : Transform.scale(
+                    scale: 1 + Curves.easeInOut.transform(_idle.value) * 0.025,
+                    child: CustomPaint(size: Size(widget.size, h), painter: _painter(_idle.value, _blink.value)),
+                  ),
           ),
         ),
       ),

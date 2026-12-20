@@ -55,6 +55,11 @@ def registrar_transacao(
         "comprovante_url": payload.comprovante_url,
         "forma_pagamento": payload.forma_pagamento,
     }
+    if payload.cartao_id:  # só envia a coluna quando há cartão (banco antigo sem a coluna segue funcionando)
+        dono = db.table("cartoes").select("id").eq("id", str(payload.cartao_id)).eq("familia_id", fam).execute()
+        if not dono.data:
+            raise HTTPException(status_code=404, detail="Cartão não encontrado nesta família")
+        data["cartao_id"] = str(payload.cartao_id)
     result = db.table("transacoes").insert(data).execute()
     criada = result.data[0]
     if payload.parcelas and payload.parcelas > 1 and payload.tipo == "despesa":

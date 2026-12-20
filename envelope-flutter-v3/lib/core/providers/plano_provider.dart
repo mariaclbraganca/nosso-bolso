@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../plano/cartoes.dart';
+import '../plano/pendentes_fatura.dart';
+import 'cartoes_provider.dart';
 import '../plano/plano_mes.dart';
 import '../services/api_service.dart';
 import 'compras_provider.dart';
@@ -45,31 +48,42 @@ bool _doMes(Map<String, dynamic> p, String mes) {
 }
 
 /// Forma de pagamento de uma despesa. Lançamentos antigos sem forma vieram da
-/// captura do cartão; no envelope de VA, a forma é sempre VA.
-String formaDaDespesa(Map<String, dynamic> t, Set<String> idsVa) =>
-    idsVa.contains(t['envelope_id']) ? 'va' : (t['forma_pagamento'] as String?) ?? 'credito';
+/// captura do cartão; no envelope de VA, a forma é sempre VA. Compra de outro
+/// cartão (campo cartao_id de um cartão não principal, ou o envelope antigo
+/// "Cartão Alanna") é 'outro_cartao': não cai na fatura do Nubank.
+String formaDaDespesa(Map<String, dynamic> t, Set<String> idsVa,
+    {Set<String> idsOutroCartao = const {}, Set<String> cartoesOutros = const {}}) {
+  if (idsVa.contains(t['envelope_id'])) return 'va';
+  final cartao = t['cartao_id'] as String?;
+  if (cartao != null) return cartoesOutros.contains(cartao) ? 'outro_cartao' : 'credito';
+  if (idsOutroCartao.contains(t['envelope_id'])) return 'outro_cartao';
+  return (t['forma_pagamento'] as String?) ?? 'credito';
+}
 
 /// Compras do mês para o limite: despesas confirmadas + capturas do Nubank
 /// ainda sem envelope (já descontam do disponível). A captura vale no mês da
 /// data da COMPRA: uma pendência de outubro não entra no mês nem na fatura de
-/// novembro, mesmo que ainda esteja sem envelope.
+/// novembro, mesmo que ainda esteja sem envelope. Captura que já tem despesa
+/// lançada (mesmo valor, até 1 dia) não conta de novo.
 List<CompraMes> comprasDoMes(
   List<Map<String, dynamic>> transacoes,
   List<Map<String, dynamic>> pendentes,
   Set<String> idsVa, {
   String? mes,
+  Set<String> idsOutroCartao = const {},
+  Set<String> cartoesOutros = const {},
 }) =>
     [
       for (final t in transacoes)
         if (t['tipo'] == 'despesa')
-          (valor: (t['valor'] as num).toDouble(), envelopeId: t['envelope_id'] as String?, forma: formaDaDespesa(t, idsVa)),
-      for (final p in pendentes)
-        if (mes == null || _doMes(p, mes))
           (
-          valor: ((p['valor_total'] ?? p['valor']) as num? ?? 0).toDouble(),
-          envelopeId: null,
-          forma: p['tipo_notificacao'] == 'pix_enviado' ? 'pix' : 'credito',
+          valor: (t['valor'] as num).toDouble(),
+          envelopeId: t['envelope_id'] as String?,
+          forma: formaDaDespesa(t, idsVa, idsOutroCartao: idsOutroCartao, cartoesOutros: cartoesOutros),
         ),
+      for (final p in pendentesSemLancamento(pendentes, transacoes))
+        if (mes == null || _doMes(p, mes))
+          (valor: ((p['valor_total'] ?? p['valor']) as num? ?? 0).toDouble(), envelopeId: null, forma: formaDaCaptura(p)),
     ];
 
 /// O limite de compras do mês selecionado (mesma conta do protótipo aprovado).
@@ -110,6 +124,8 @@ final limiteMesProvider = Provider.autoDispose<AsyncValue<LimiteMes>>((ref) {
       ref.watch(comprasPendentesProvider).valueOrNull ?? const [],
       idsVa,
       mes: mes,
+      idsOutroCartao: {for (final e in todosEnvelopes) if (ehEnvelopeOutroCartao(e)) e['id'] as String},
+      cartoesOutros: {for (final c in ref.watch(cartoesProvider).valueOrNull ?? const <Cartao>[]) if (!c.principal) c.id},
     ),
     vaSobraAnterior: sobraVa,
     dinheiroAnterior: salarioAnterior(receitasAnteriores),

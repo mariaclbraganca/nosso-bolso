@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nosso_bolso_v3/core/plano/cartoes.dart';
+import 'package:nosso_bolso_v3/core/providers/cartoes_provider.dart';
 import 'package:nosso_bolso_v3/core/plano/plano_mes.dart';
 import 'package:nosso_bolso_v3/screens/home/widgets/home_cartao_saldo.dart';
 import 'package:nosso_bolso_v3/ui/theme/nb_theme.dart';
@@ -35,22 +38,27 @@ void main() {
       ],
       dinheiroAnterior: 5370.38,
     );
-    await t.pumpWidget(MaterialApp(
-      theme: nossoBolsoTheme(),
-      home: Scaffold(body: SingleChildScrollView(child: CartaoDisponivel(limite: l))),
+    await t.pumpWidget(ProviderScope(
+      overrides: [
+        cartoesProvider.overrideWith((ref) async => const [Cartao.padrao]),
+        faturaDoCartaoProvider.overrideWith((ref, a) => 2395.99),
+      ],
+      child: MaterialApp(
+        theme: nossoBolsoTheme(),
+        home: Scaffold(body: SingleChildScrollView(child: CartaoDisponivel(limite: l))),
+      ),
     ));
+    await t.pump();
     expect(t.takeException(), isNull);
     expect(find.text('PODE GASTAR AINDA EM OUTUBRO'), findsOneWidget);
     expect(find.text(brl(2666)), findsOneWidget);
     expect(find.text('Vai sair da reserva: ${brl(6861.33)}'), findsOneWidget);
     expect(find.text('para terminar de pagar as contas de outubro · se aluguel da casa cair: ${brl(5711.33)}'), findsOneWidget);
     expect(find.textContaining('novembro'), findsNothing); // o Início fala só de outubro
-    expect(find.text('CONTAS QUE VENCEM EM OUTUBRO'), findsOneWidget);
-    expect(find.text(brl(12231.71)), findsOneWidget);
-    expect(find.text(brl(6861.33)), findsOneWidget); // falta pagar no card de contas
-    expect(find.text('Fatura Nubank 7/11 em formação'), findsOneWidget);
+    // contas ficam na aba Contas; o VA, no envelope dele (sem repetir no Início)
+    expect(find.text('CONTAS QUE VENCEM EM OUTUBRO'), findsNothing);
+    expect(find.text('Vale-alimentação'), findsNothing);
+    expect(find.text('FATURAS DOS CARTÕES'), findsOneWidget);
     expect(find.text(brl(2395.99)), findsOneWidget); // 2.339,99 + 56 no crédito
-    expect(find.text('Vale-alimentação'), findsOneWidget);
-    expect(find.text(brl(720)), findsOneWidget);
   });
 }

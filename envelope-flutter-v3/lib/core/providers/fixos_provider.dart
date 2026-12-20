@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'usuarios_provider.dart';
 import '../constants.dart';
+import '../services/api_service.dart';
 import '../services/notification_service.dart';
 import 'mes_provider.dart';
 import 'envelopes_provider.dart';
@@ -17,10 +18,25 @@ final fixosStreamProvider = StreamProvider<List<Map<String, dynamic>>>((ref) {
       .order('nome');
 });
 
+/// As contas recorrentes do mês nascem no backend: `GET /fixos/?mes=` copia as
+/// recorrentes do mês anterior que ainda não existem. O stream só lê a tabela,
+/// então pedimos uma vez por mês aberto (do mês corrente em diante, para não
+/// criar contas em meses passados). O stream recebe as novas pelo Realtime.
+final _replicarFixosProvider = FutureProvider.family<void, String>((ref, mes) async {
+  final fam = ref.watch(perfilUsuarioLogadoProvider).valueOrNull?['familia_id'] as String?;
+  final agora = DateTime.now();
+  final mesCorrente = '${agora.year}-${agora.month.toString().padLeft(2, '0')}';
+  if (fam == null || mes.compareTo(mesCorrente) < 0) return;
+  try {
+    await ApiService.get('/fixos/', fam, params: {'mes': mes});
+  } catch (_) {/* sem rede: tenta de novo na próxima abertura */}
+});
+
 /// Fixos filtrados pelo mês selecionado — use este na tela e nos cálculos.
 final fixosMesAtualProvider = Provider<List<Map<String, dynamic>>>((ref) {
   final todos = ref.watch(fixosStreamProvider).valueOrNull ?? [];
   final mes   = ref.watch(mesAtualProvider);
+  ref.watch(_replicarFixosProvider(mes));
   final fixosMes = todos.where((f) => f['mes'] == mes && f['deleted_at'] == null).toList();
 
   // Agenda notificações sempre que a lista muda (idempotente por ID)

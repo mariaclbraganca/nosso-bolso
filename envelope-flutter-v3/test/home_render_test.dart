@@ -47,7 +47,7 @@ void main() {
     expect(find.text('Início'), findsOneWidget);
     expect(find.text('Captura do Nubank e iFood desligada'), findsOneWidget);
     await t.scrollUntilVisible(find.text('Mercado'), 300);
-    expect(find.text('Reserva'), findsNothing); // só envelopes ativos; reservas ficam no Orçamento
+    expect(find.text('Reserva'), findsOneWidget); // o Início mostra todos os envelopes (decisão de 12/2026)
     expect(find.textContaining('Saldo em conta'), findsNothing);
     expect(find.text('Transferir'), findsOneWidget); // o orçamento fica na aba Envelopes
   });
