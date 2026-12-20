@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 
-/// Lista horizontal de envelopes com saldo, para escolher um.
+/// Lista horizontal de envelopes com o disponível do mês, para escolher um.
 class SeletorEnvelope extends StatelessWidget {
   const SeletorEnvelope({
     super.key,
     required this.envelopes,
     required this.selecionadoId,
     required this.onSelect,
+    required this.disponivel,
     this.excluirId,
   });
 
@@ -16,6 +17,9 @@ class SeletorEnvelope extends StatelessWidget {
   final String? selecionadoId;
   final ValueChanged<String> onSelect;
   final String? excluirId;
+
+  /// Quanto o envelope ainda tem no mês (orçado − gasto). Negativo = estourou.
+  final double Function(Map<String, dynamic>) disponivel;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +39,7 @@ class SeletorEnvelope extends StatelessWidget {
         itemBuilder: (_, i) {
           final e = EstadoEnvelope(lista[i]);
           final id = lista[i]['id'] as String;
+          final disp = disponivel(lista[i]);
           final sel = id == selecionadoId;
           return SizedBox(
             width: 128,
@@ -63,10 +68,10 @@ class SeletorEnvelope extends StatelessWidget {
                             overflow: TextOverflow.ellipsis)),
                   ]),
                   const SizedBox(height: 4),
-                  Text(brl(e.saldo),
+                  Text(brl(disp),
                       style: NBText.corpo.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: e.estourado
+                          color: disp < 0
                               ? NBColors.estouro
                               : NBColors.tintaSuave)),
                 ],
