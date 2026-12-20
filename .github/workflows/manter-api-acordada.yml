@@ -1,0 +1,18 @@
+name: Manter a API acordada
+
+# O plano gratuito do Render dorme após ~15 min sem uso e leva ~1 min para
+# acordar. Este aviso a cada 10 min mantém o app respondendo rápido.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  acordar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Chamar o health check
+        run: |
+          curl -s -o /dev/null -w "HTTP %{http_code} em %{time_total}s\n" \
+            --max-time 120 "https://nosso-bolso-api.onrender.com/" || true
