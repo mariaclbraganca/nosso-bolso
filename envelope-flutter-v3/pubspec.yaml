@@ -1,7 +1,7 @@
 name: nosso_bolso_v3
-description: "Nosso Bolso v3 â€” interface papel e tinta"
+description: "Nosso Bolso v3 Ã¢â‚¬â€ interface papel e tinta"
 publish_to: 'none'
-version: 3.0.3+4
+version: 3.0.4+5
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
