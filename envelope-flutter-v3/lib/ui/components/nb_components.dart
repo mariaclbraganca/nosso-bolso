@@ -183,7 +183,7 @@ class BarraProgresso extends StatelessWidget {
 class EstadoEnvelope {
   EstadoEnvelope(Map<String, dynamic> env, {this.gastoMes = 0.0})
       : natureza = NaturezaEnvelope.from(env),
-        nome = (env['nome_envelope'] as String?) ?? 'Categoria',
+        nome = ((env['nome_envelope'] as String?) ?? 'Categoria') + (env['temporaria_mes'] != null ? ' · temporária' : ''),
         emoji = env['emoji'] as String?,
         saldo = _num(env['saldo_atual']),
         planejado = _num(env['valor_planejado']),

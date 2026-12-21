@@ -1,3 +1,4 @@
+import re
 from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import Optional
 from datetime import date
@@ -115,11 +116,19 @@ class EnvelopeCreate(BaseModel):
     is_reserva: bool = False
     valor_objetivo: Optional[float] = None
     natureza: Optional[str] = None
+    temporaria_mes: Optional[str] = None  # 'YYYY-MM': categoria só deste mês
 
     @field_validator('natureza')
     @classmethod
     def natureza_valida(cls, v):
         return _valida_natureza(v)
+
+    @field_validator('temporaria_mes')
+    @classmethod
+    def mes_valido(cls, v):
+        if v is not None and not re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])', v):
+            raise ValueError('temporaria_mes deve ser YYYY-MM')
+        return v
 
 class EnvelopeUpdate(BaseModel):
     nome_envelope: Optional[str] = None
@@ -129,6 +138,7 @@ class EnvelopeUpdate(BaseModel):
     is_reserva: Optional[bool] = None
     valor_objetivo: Optional[float] = None
     natureza: Optional[str] = None
+    tornar_fixa: Optional[bool] = None  # tira a marca de temporária
 
     @field_validator('valor_planejado')
     @classmethod

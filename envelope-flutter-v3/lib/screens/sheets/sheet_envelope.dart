@@ -7,6 +7,7 @@ import '../../core/utils/moeda.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import 'comum.dart';
+import 'tornar_fixa.dart';
 import 'sheet_remanejar.dart';
 
 const _emojis = ['📦', '🛒', '🏠', '🚗', '⛽', '💊', '🍔', '🎮', '💡', '🧼', '🎓', '✈️', '🐕', '🎵', '💄', '🏋️', '🎁', '💰'];
@@ -208,6 +209,7 @@ class _SheetEnvelopeState extends ConsumerState<SheetEnvelope> {
         ],
         if (_editando) ...[
           const SizedBox(height: NBSpacing.l),
+          BotaoTornarFixa(envelope: widget.envelope!),
           TextButton.icon(
             onPressed: _salvando ? null : _excluir,
             icon: const Icon(Icons.archive_outlined, color: NBColors.estouro),

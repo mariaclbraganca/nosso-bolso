@@ -36,9 +36,12 @@ final saldoGeralProvider = StreamProvider<double>((ref) {
 final envelopesViseisProvider = Provider<List<Map<String, dynamic>>>((ref) {
   final perfil = ref.watch(perfilUsuarioLogadoProvider).asData?.value;
   final isAdmin = perfil?['role'] == 'admin';
-  final orcado = ref.watch(orcamentoMesProvider(ref.watch(mesAtualProvider))).valueOrNull ?? const <String, double>{};
+  final mes = ref.watch(mesAtualProvider);
+  final orcado = ref.watch(orcamentoMesProvider(mes)).valueOrNull ?? const <String, double>{};
   // Excluir envelope é soft delete (deleted_at): o excluído sai de todas as telas.
-  final ativos = (ref.watch(envelopesProvider).valueOrNull ?? []).where((e) => e['deleted_at'] == null).toList();
+  final ativos = (ref.watch(envelopesProvider).valueOrNull ?? [])
+      .where((e) => e['deleted_at'] == null && valeNoMes(e, mes))
+      .toList();
   final todos = aplicarOrcadoDoMes(ativos, orcado);
   if (isAdmin) return todos;
   return todos.where((e) => e['visivel_apenas_admin'] != true).toList();

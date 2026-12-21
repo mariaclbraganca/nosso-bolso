@@ -24,3 +24,10 @@ List<Map<String, dynamic>> aplicarOrcadoDoMes(List<Map<String, dynamic>> envelop
       for (final e in envelopes)
         if (orcado.containsKey(e['id'])) {...e, 'valor_planejado': orcado[e['id']]} else e,
     ];
+
+/// Categoria temporária (`temporaria_mes`) só aparece no mês dela; as fixas,
+/// em todos. No histórico (Extrato, relatórios) ela continua com o nome.
+bool valeNoMes(Map<String, dynamic> e, String mes) {
+  final t = e['temporaria_mes'] as String?;
+  return t == null || t == mes;
+}

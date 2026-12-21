@@ -12,6 +12,7 @@ import '../../core/utils/moeda.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../sheets/comum.dart';
+import 'categoria_temporaria.dart';
 import 'lancar_campos.dart';
 import 'lancar_previa.dart';
 import '../../core/plano/cartoes.dart';
@@ -40,6 +41,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
   String? _cartaoId; // null = cartão principal
   bool _salvando = false;
   String? _dica; // de onde veio o envelope pré-selecionado
+  bool _temporaria = false; // a descrição vira uma categoria só deste mês
 
   static const _formas = {'credito': 'Crédito', 'pix': 'Pix/Débito', 'va': 'Vale-alimentação'};
 
@@ -75,14 +77,12 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
 
   Future<void> _salvar() async {
     final envs = ref.read(envelopesViseisProvider);
-    final envId = _forma == 'va' ? (_envelopeVa(envs)?['id'] as String?) : _envelopeId;
+    final temp = _temporaria && _forma != 'va';
+    var envId = _forma == 'va' ? (_envelopeVa(envs)?['id'] as String?) : _envelopeId;
     if (_total <= 0) return avisar('Informe o valor da compra.', erro: true);
-    if (envId == null) {
-      return avisar(
-          _forma == 'va'
-              ? 'Crie a categoria "Vale Alimentação" para lançar compras no VA.'
-              : 'Escolha a categoria da compra.',
-          erro: true);
+    if (temp && _descricao.text.trim().isEmpty) return avisar('Escreva a descrição: ela vira o nome da categoria.', erro: true);
+    if (envId == null && !temp) {
+      return avisar(_forma == 'va' ? 'Crie a categoria "Vale Alimentação" para lançar compras no VA.' : 'Escolha a categoria da compra.', erro: true);
     }
     final p = perfilOuErro(ref);
     final desc = _descricao.text.trim();
@@ -96,6 +96,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
     final cartaoEscolhido = _forma == 'credito' && _cartaoId != null && _cartaoId != Cartao.padrao.id ? _cartaoId : null;
     setState(() => _salvando = true);
     try {
+      if (temp) envId = await categoriaTemporaria(ref, desc);
       if (widget.captura != null) {
         await ApiService.post('/api/v1/compras/confirmar', {
           'compra_id': widget.captura!['compra_id'],
@@ -158,16 +159,14 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
           subtitulo: captura ? 'Capturada do Nubank. Escolha a categoria e se foi parcelada.' : null,
         ),
         const SizedBox(height: NBSpacing.l),
-        CampoValor(
-            controller: _valor,
-            rotulo: 'VALOR TOTAL DA COMPRA',
-            autofocus: !captura,
-            onChanged: (_) => setState(() {})),
+        CampoValor(controller: _valor, rotulo: 'VALOR TOTAL DA COMPRA', autofocus: !captura, onChanged: (_) => setState(() {})),
         const SizedBox(height: NBSpacing.m),
-        TextField(
+        CampoDescricaoCompra(
           controller: _descricao,
           readOnly: captura,
-          decoration: const InputDecoration(labelText: 'DESCRIÇÃO', hintText: 'Ex.: Supermercado Tático'),
+          temporaria: _temporaria,
+          mostrarChave: _forma != 'va',
+          onTemporaria: (v) => setState(() => _temporaria = v),
         ),
         const SizedBox(height: NBSpacing.l),
         Text('FORMA DE PAGAMENTO', style: NBText.eyebrow),
@@ -181,7 +180,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
             onCartao: (c) => setState(() => _cartaoId = c),
             onParcelas: (n) => setState(() => _parcelas = n),
           ),
-        if (_forma != 'va')
+        if (_forma != 'va' && !_temporaria)
           EscolhaEnvelope(
             envelopes: envs,
             envelopeId: _envelopeId,
@@ -193,8 +192,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
           ),
         if (previa != null) ...[const SizedBox(height: NBSpacing.l), previa],
       ],
-      botao: BotaoPrincipal(
-          rotulo: captura ? 'Confirmar compra' : 'Lançar compra', carregando: _salvando, onPressed: _salvar),
+      botao: BotaoPrincipal(rotulo: captura ? 'Confirmar compra' : 'Lançar compra', carregando: _salvando, onPressed: _salvar),
     );
   }
 }

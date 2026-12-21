@@ -37,6 +37,8 @@ def criar_envelope(
         "natureza": payload.natureza or ('reserva' if payload.is_reserva else 'consumo'),
         "saldo_atual": 0  # Regra de Ouro: Sempre inicia em 0
     }
+    if payload.temporaria_mes:  # categoria só deste mês (some nos seguintes)
+        data["temporaria_mes"] = payload.temporaria_mes
     result = db.table("envelopes").insert(data).execute()
     return result.data[0]
 
@@ -50,6 +52,8 @@ def editar_envelope(
     familia_id = assert_mesma_familia(user, familia_id)
     db = get_supabase()
     update_data = {k: v for k, v in payload.model_dump().items() if v is not None}
+    if update_data.pop("tornar_fixa", None):
+        update_data["temporaria_mes"] = None
     if not update_data:
         raise HTTPException(status_code=400, detail="Nenhum campo para atualizar")
 
