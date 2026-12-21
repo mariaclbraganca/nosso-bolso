@@ -1,6 +1,12 @@
 from dotenv import load_dotenv
 load_dotenv()
 
+# A família está no Brasil: "hoje" é o dia de Brasília, não o do servidor (UTC).
+import os, time
+os.environ["TZ"] = "America/Sao_Paulo"
+if hasattr(time, "tzset"):
+    time.tzset()
+
 from fastapi import Depends, FastAPI
 from auth import AuthUser, get_current_user
 from fastapi.middleware.cors import CORSMiddleware

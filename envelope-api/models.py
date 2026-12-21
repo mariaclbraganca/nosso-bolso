@@ -10,7 +10,7 @@ class TransacaoCreate(BaseModel):
     usuario_id: UUID
     envelope_id: Optional[UUID] = None
     descricao: Optional[str] = None
-    data: date = date.today()
+    data: date = Field(default_factory=date.today)
     familia_id: UUID
     comprovante_url: Optional[str] = None
     forma_pagamento: Optional[str] = None  # credito|debito|pix|dinheiro|va
@@ -57,7 +57,7 @@ class ReceitaCreate(BaseModel):
     valor: float
     usuario_id: UUID
     descricao: Optional[str] = None
-    data: date = date.today()
+    data: date = Field(default_factory=date.today)
     familia_id: UUID
 
     @field_validator('valor')
@@ -206,7 +206,7 @@ class ParcelaCreate(BaseModel):
     descricao: str
     valor_total: float
     num_parcelas: int
-    data_primeira: date = date.today()
+    data_primeira: date = Field(default_factory=date.today)
     familia_id: UUID
     usuario_id: UUID
     envelope_id: Optional[UUID] = None
