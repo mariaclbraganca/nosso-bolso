@@ -150,7 +150,7 @@ class _OrcamentoMensalState extends ConsumerState<OrcamentoMensal> {
       ],
       const SizedBox(height: NBSpacing.l),
       Row(children: [
-        Expanded(child: Text('ENVELOPES ATIVOS', style: NBText.eyebrow)),
+        Expanded(child: Text('CATEGORIAS ATIVAS', style: NBText.eyebrow)),
         Text(brl(total), style: NBText.secao),
       ]),
       const SizedBox(height: NBSpacing.s),

@@ -61,7 +61,7 @@ class EscolhaEnvelope extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SizedBox(height: NBSpacing.l),
-        Text(dica == null ? 'ENVELOPE' : 'ENVELOPE · ${dica!.toUpperCase()}', style: NBText.eyebrow),
+        Text(dica == null ? 'CATEGORIA' : 'CATEGORIA · ${dica!.toUpperCase()}', style: NBText.eyebrow),
         const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final e in envelopes)

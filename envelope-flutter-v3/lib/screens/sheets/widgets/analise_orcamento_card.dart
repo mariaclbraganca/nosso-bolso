@@ -46,7 +46,7 @@ class AnaliseOrcamentoCard extends StatelessWidget {
         Text(texto, style: NBText.legenda),
         if (a.riscos.isNotEmpty) ...[
           const SizedBox(height: NBSpacing.m),
-          Text('ENVELOPES QUE PODEM ESTOURAR', style: NBText.eyebrow),
+          Text('CATEGORIAS QUE PODEM ESTOURAR', style: NBText.eyebrow),
           for (final r in a.riscos)
             LinhaPrevia(
               rotulo: '${r.env.nome} · previsto ${brl(r.env.orcado)}, média ${brl(r.env.media)}',
