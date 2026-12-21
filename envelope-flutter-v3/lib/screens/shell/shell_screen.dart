@@ -4,6 +4,7 @@ import '../../core/services/app_navigator.dart';
 import '../lancar/lancar.dart';
 import 'escolha_modulo_screen.dart';
 import '../../core/providers/aviso_pode_gastar_provider.dart';
+import '../../ui/components/aviso_versao_nova.dart';
 import 'financas_shell.dart';
 import 'modulos_saude.dart';
 
@@ -75,18 +76,19 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   Widget build(BuildContext context) {
     final modulo = ref.watch(moduloProvider);
     ref.watch(avisoPodeGastarProvider); // aviso das 11h30 com o pode gastar
-    ref.watch(avisoPodeGastarProvider); // aviso das 11h30 com o pode gastar
     return PopScope(
       canPop: modulo == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _voltar();
       },
-      child: switch (modulo) {
-        null => EscolhaModuloScreen(onEscolher: (m) => ref.read(moduloProvider.notifier).state = m),
-        Modulo.financas => const FinancasShell(),
-        Modulo.alimentacao => AlimentacaoShell(onVoltar: _voltar),
-        Modulo.exercicios => ExerciciosShell(onVoltar: _voltar),
-      },
+      child: AvisoVersaoNova(
+        child: switch (modulo) {
+          null => EscolhaModuloScreen(onEscolher: (m) => ref.read(moduloProvider.notifier).state = m),
+          Modulo.financas => const FinancasShell(),
+          Modulo.alimentacao => AlimentacaoShell(onVoltar: _voltar),
+          Modulo.exercicios => ExerciciosShell(onVoltar: _voltar),
+        },
+      ),
     );
   }
 }
