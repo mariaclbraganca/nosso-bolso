@@ -24,7 +24,7 @@ class ConfigScreen extends ConsumerWidget {
       builder: (ctx) => AlertDialog(
         backgroundColor: NBColors.cartao,
         title: Text('Sair da conta?', style: NBText.secao),
-        content: Text('Você vai precisar entrar de novo para ver os envelopes.', style: NBText.corpo),
+        content: Text('Você vai precisar entrar de novo para ver as categorias.', style: NBText.corpo),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           TextButton(

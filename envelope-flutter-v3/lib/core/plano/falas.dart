@@ -17,6 +17,9 @@ Fala _f(UnicornType quem, UnicornMood humor, String texto, [AcaoFala acao = Acao
     (quem: quem, humor: humor, texto: texto, acao: acao);
 
 const _meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+/// 'yyyy-MM' → 'dezembro'.
+String nomeDoMes(String mes) => _meses[int.parse(mes.substring(5, 7)) - 1];
 const _semana = ['na segunda', 'na terça', 'na quarta', 'na quinta', 'na sexta', 'no sábado', 'no domingo'];
 
 String _pct(double f) => '${(f * 100).round()}%';
@@ -47,12 +50,12 @@ Fala? falaDoInicio({
   if (estourados.length == 1) {
     final e = estourados.first;
     return _f(UnicornType.geronimo, UnicornMood.chaos,
-        '${e['nome_envelope'] ?? 'Um envelope'} passou ${brl(-l.disponivelDe(e))} do orçado. Toque para transferir de outro envelope.',
+        '${e['nome_envelope'] ?? 'Uma categoria'} passou ${brl(-l.disponivelDe(e))} do orçado. Toque para transferir de outra categoria.',
         AcaoFala.transferir);
   }
   if (estourados.length > 1) {
     return _f(UnicornType.geronimo, UnicornMood.chaos,
-        '${estourados.length} envelopes passaram do orçado. Toque para transferir entre eles.', AcaoFala.transferir);
+        '${estourados.length} categorias passaram do orçado. Toque para transferir entre elas.', AcaoFala.transferir);
   }
 
   // 2. Geronimo: conta que vence em até 2 dias
@@ -80,7 +83,7 @@ Fala? falaDoInicio({
     return _f(
       UnicornType.astrix,
       UnicornMood.wave,
-      pendentes == 1 ? '1 compra está sem envelope. Toque para confirmar.' : '$pendentes compras estão sem envelope. Toque para confirmar.',
+      pendentes == 1 ? '1 compra está sem categoria. Toque para confirmar.' : '$pendentes compras estão sem categoria. Toque para confirmar.',
       AcaoFala.confirmarCompras,
     );
   }
@@ -117,11 +120,11 @@ Fala falaDaCompra({required LimiteMes? l, Map<String, dynamic>? envelope, requir
         : _f(UnicornType.astrix, UnicornMood.wave, 'Lançado no VA. Restam ${brl(resta)} no vale-alimentação.');
   }
   if (envelope == null) return _f(UnicornType.astrix, UnicornMood.wave, 'Compra lançada.');
-  final nome = envelope['nome_envelope'] as String? ?? 'o envelope';
+  final nome = envelope['nome_envelope'] as String? ?? 'a categoria';
   final resta = l.disponivelDe(envelope) - valor;
   return resta < 0
       ? _f(UnicornType.geronimo, UnicornMood.chaos,
-          '$nome passou ${brl(-resta)} do orçado. Dá para transferir de outro envelope em Envelopes.', AcaoFala.transferir)
+          '$nome passou ${brl(-resta)} do orçado. Dá para transferir de outra categoria em Categorias.', AcaoFala.transferir)
       : _f(UnicornType.astrix, UnicornMood.wave, 'Dentro do orçado: ainda cabem ${brl(resta)} em $nome.');
 }
 

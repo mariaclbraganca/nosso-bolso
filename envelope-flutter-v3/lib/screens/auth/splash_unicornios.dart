@@ -13,7 +13,7 @@ class SplashUnicornios extends ConsumerStatefulWidget {
   final Duration duracao;
 
   static const time = [
-    (UnicornType.astrix, UnicornMood.wave, 'Astrix', 'Cuido das finanças: cada centavo no envelope certo.'),
+    (UnicornType.astrix, UnicornMood.wave, 'Astrix', 'Cuido das finanças: cada centavo na categoria certa.'),
     (UnicornType.sweet, UnicornMood.love, 'Sweet', 'Comemoro cada conquista de vocês, grande ou pequena.'),
     (UnicornType.happy, UnicornMood.celebrate, 'Happy', 'Trago o foco e a energia para bater as metas.'),
     (UnicornType.geronimo, UnicornMood.focus, 'Geronimo', 'Aviso antes de o dinheiro apertar. Pode contar comigo!'),

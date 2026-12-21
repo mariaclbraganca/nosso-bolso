@@ -67,7 +67,7 @@ class SheetEnvelopeDetalhe extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final env = ref.watch(envelopesProvider).valueOrNull?.where((e) => e['id'] == envelopeId).firstOrNull;
     if (env == null) {
-      return const SizedBox(height: 240, child: UnicornCarregando(texto: 'Abrindo o envelope…'));
+      return const SizedBox(height: 240, child: UnicornCarregando(texto: 'Abrindo a categoria…'));
     }
     final gasto = ref.watch(gastosPorEnvelopeNoMesProvider)[envelopeId] ?? 0.0;
     final e = EstadoEnvelope(env, gastoMes: gasto);
@@ -95,7 +95,7 @@ class SheetEnvelopeDetalhe extends ConsumerWidget {
                     const SizedBox(width: NBSpacing.s),
                     Expanded(child: Text(e.nome, style: NBText.tituloTela.copyWith(fontSize: 24))),
                     IconButton(
-                      tooltip: 'Editar envelope',
+                      tooltip: 'Editar categoria',
                       icon: const Icon(Icons.edit_outlined),
                       onPressed: () => trocar(SheetEnvelope(envelope: env)),
                     ),
@@ -169,7 +169,7 @@ class SheetEnvelopeDetalhe extends ConsumerWidget {
                 onTentar: () => ref.invalidate(transacoesDoEnvelopeProvider(envelopeId)),
               ),
               data: (lista) => lista.isEmpty
-                  ? const UnicornVazio(titulo: 'Nenhum lançamento ainda', texto: 'Os gastos deste envelope aparecem aqui.')
+                  ? const UnicornVazio(titulo: 'Nenhum lançamento ainda', texto: 'Os gastos desta categoria aparecem aqui.')
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(NBSpacing.margemTela, 0, NBSpacing.margemTela, NBSpacing.xxl),
                       itemCount: lista.length,

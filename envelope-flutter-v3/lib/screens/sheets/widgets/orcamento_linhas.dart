@@ -18,7 +18,7 @@ Future<String?> escolherEnvelopeInativo(BuildContext context, List<Map<String, d
       context: context,
       builder: (ctx) => SafeArea(
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-          const TopoSheet(titulo: 'Adicionar envelope', subtitulo: 'Envelopes sem valor planejado neste mês.'),
+          const TopoSheet(titulo: 'Adicionar categoria', subtitulo: 'Categorias sem valor planejado neste mês.'),
           const SizedBox(height: 8),
           for (final e in inativos)
             ListTile(
@@ -28,7 +28,7 @@ Future<String?> escolherEnvelopeInativo(BuildContext context, List<Map<String, d
             ),
           ListTile(
             leading: const Icon(Icons.add_rounded, color: NBColors.verde),
-            title: const Text('Criar envelope novo', style: TextStyle(color: NBColors.verde)),
+            title: const Text('Criar categoria nova', style: TextStyle(color: NBColors.verde)),
             onTap: () => Navigator.pop(ctx, '_novo'),
           ),
         ]),
@@ -119,7 +119,7 @@ Future<String?> salvarOrcamentoDoMes(WidgetRef ref, String mes, Map<String, doub
       'itens': [for (final e in itens.entries) {'envelope_id': e.key, 'valor_planejado': e.value}],
     });
   } catch (e) {
-    debugPrint('[Orçamento] $mes ${itens.length} envelopes: $e');
+    debugPrint('[Orçamento] $mes ${itens.length} categorias: $e');
     falha = mensagemErro(e);
   }
   ref.invalidate(orcamentoMesProvider(mes));

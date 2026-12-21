@@ -64,7 +64,7 @@ class _PerfilFamiliaScreenState extends ConsumerState<PerfilFamiliaScreen> {
         backgroundColor: NBColors.cartao,
         title: Text('Sair da família $familia?', style: NBText.secao),
         content: Text(
-          'Você deixa de ver os envelopes e lançamentos dela. Para voltar, precisa do código de acesso.',
+          'Você deixa de ver as categorias e lançamentos dela. Para voltar, precisa do código de acesso.',
           style: NBText.corpo,
         ),
         actions: [

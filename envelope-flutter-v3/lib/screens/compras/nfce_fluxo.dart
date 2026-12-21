@@ -75,7 +75,7 @@ Future<bool> processarNota(
     ref.invalidate(comprasPendentesProvider);
     ref.invalidate(comprasFalhasProvider);
     avisar(compraIdVinculo == null
-        ? 'Nota lida. Escolha o envelope para confirmar.'
+        ? 'Nota lida. Escolha a categoria para confirmar.'
         : 'Cupom vinculado: os itens entraram na compra.');
     return true;
   } catch (e) {

@@ -145,7 +145,7 @@ class FolhaContaOrcamento extends StatelessWidget {
             for (final i in itensDaFatura(l.compromissos, l.mesFatura))
               ('${i.descricao} · ${i.parcela == null ? 'assinatura' : '${i.parcela}/${i.total}'}', i.valor),
           ]),
-          LinhaValorNB('Envelopes planejados', totalOrcado),
+          LinhaValorNB('Categorias planejadas', totalOrcado),
           const Divider(height: 16),
           LinhaValorNB(diferenca < 0 ? 'Falta dinheiro (sai da reserva)' : 'Ainda pode distribuir', diferenca.abs(),
               forte: true, cor: diferenca < 0 ? NBColors.ambarTexto : NBColors.verde),
@@ -171,7 +171,7 @@ class FolhaContaOrcamento extends StatelessWidget {
               ),
           ],
           const SizedBox(height: NBSpacing.s),
-          Text('Para mudar algum valor: envelopes nesta tela; contas em Contas; parcelas em Mais › Futuro; salário em Resumo.',
+          Text('Para mudar algum valor: categorias nesta tela; contas em Contas; parcelas em Mais › Futuro; salário em Resumo.',
               style: cinza),
         ]),
       ),

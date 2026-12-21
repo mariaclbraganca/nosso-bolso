@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/mes_provider.dart';
+import '../../core/providers/resumo_mes_provider.dart';
 import '../../core/providers/transacoes_provider.dart';
 import '../../core/utils/extrato_calculos.dart';
 import '../../ui/components/nb_components.dart';
@@ -13,12 +14,12 @@ class ResumoMensalScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mes = ref.watch(mesAtualProvider);
-    final stats = ref.watch(statsPorMesProvider(mes));
+    final r = ref.watch(resumoMesProvider);
     final transacoes = ref.watch(transacoesComDetalhesProvider);
     final calculo = ExtratoCalculos.calcular(transacoes);
 
-    final comprometido = ExtratoCalculos.pctComprometido(stats.totalReceita, stats.totalDespesa);
-    final status = ExtratoCalculos.statusFinanceiro(stats.totalReceita, stats.totalDespesa);
+    final comprometido = ExtratoCalculos.pctComprometido(r.ganho, r.gasto);
+    final status = ExtratoCalculos.statusFinanceiro(r.ganho, r.gasto);
     final top = ExtratoCalculos.topEnvelopes(calculo.porEnvelope, n: 5);
     final nomeMes = mesLabelLongo(mes);
 
@@ -55,7 +56,7 @@ class ResumoMensalScreen extends ConsumerWidget {
                       Text(
                         status == 'alerta'
                             ? 'As saídas superaram os ganhos. Remaneje reservas para cobrir.'
-                            : '${comprometido.toStringAsFixed(0)}% da renda foi comprometida com os envelopes.',
+                            : '${comprometido.toStringAsFixed(0)}% da renda foi comprometida com as categorias.',
                         style: NBText.corpo.copyWith(fontSize: 13),
                       ),
                     ],
@@ -70,15 +71,15 @@ class ResumoMensalScreen extends ConsumerWidget {
           CartaoNB(
             child: Column(
               children: [
-                LinhaPrevia(rotulo: 'Receitas do mês', valor: stats.totalReceita, corValor: NBColors.verde),
-                LinhaPrevia(rotulo: 'Total de despesas', valor: stats.totalDespesa, corValor: NBColors.tinta),
+                LinhaPrevia(rotulo: 'Ganho', valor: r.ganho, corValor: NBColors.verde),
+                LinhaPrevia(rotulo: 'Gasto (compras + contas pagas)', valor: r.gasto, corValor: NBColors.tinta),
                 const Divider(height: 16),
-                LinhaPrevia(rotulo: 'Saldo final', valor: stats.saldo, corValor: stats.saldo < 0 ? NBColors.estouro : NBColors.verde),
+                LinhaPrevia(rotulo: 'Sobrando', valor: r.sobrando, corValor: r.sobrando < 0 ? NBColors.estouro : NBColors.verde),
               ],
             ),
           ),
           const SizedBox(height: NBSpacing.l),
-          const CabecalhoSecao(titulo: 'Envelopes com maiores despesas'),
+          const CabecalhoSecao(titulo: 'Categorias com maiores despesas'),
           const SizedBox(height: NBSpacing.s),
           if (top.isEmpty)
             const Padding(

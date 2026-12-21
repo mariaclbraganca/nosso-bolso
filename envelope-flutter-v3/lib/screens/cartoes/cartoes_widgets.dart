@@ -98,7 +98,7 @@ class ListaComprasCartao extends StatelessWidget {
                       [
                         if (nomeDe[c.usuarioId] != null) nomeDe[c.usuarioId]!,
                         if (nomeCartao[c.cartaoId] != null) nomeCartao[c.cartaoId]!,
-                        if (c.pendente) 'sem envelope',
+                        if (c.pendente) 'sem categoria',
                       ].join(' · '),
                       style: NBText.legenda.copyWith(color: c.pendente ? NBColors.ambarTexto : NBColors.tintaSuave),
                     ),

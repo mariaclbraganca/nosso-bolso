@@ -64,7 +64,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       for (final env in novosNegativos(_negativosAvisados, envelopes)) {
         NotificationService.notificarEnvelopeNegativo(
           envelopeId: env['id'] as String,
-          nomeEnvelope: env['nome_envelope'] as String? ?? 'Envelope',
+          nomeEnvelope: env['nome_envelope'] as String? ?? 'Categoria',
           saldoAtual: (env['saldo_atual'] as num).toDouble(),
         );
       }
@@ -120,7 +120,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: NBSpacing.l),
               Row(
                 children: [
-                  Expanded(child: Text('Envelopes', style: NBText.secao)),
+                  Expanded(child: Text('Categorias', style: NBText.secao)),
                   TextButton.icon(
                     onPressed: () => abrirSheet(context, const SheetRemanejar()),
                     icon: const Icon(Icons.swap_horiz_rounded, size: 16),
@@ -137,14 +137,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               if (envelopesAsync.isLoading && envelopes.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(NBSpacing.x3),
-                  child: UnicornCarregando(texto: 'Contando os envelopes…'),
+                  child: UnicornCarregando(texto: 'Contando as categorias…'),
                 )
               else if (envelopes.isEmpty)
                 UnicornVazio(
-                  titulo: 'Nenhum envelope ainda',
+                  titulo: 'Nenhuma categoria ainda',
                   texto: 'Crie o primeiro e comece a separar o dinheiro da família.',
                   acao: () => abrirEnvelope(context),
-                  rotuloAcao: 'Criar envelope',
+                  rotuloAcao: 'Criar categoria',
                 )
               else
                 HomeGradeEnvelopes(envelopes: envelopes),

@@ -3,10 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 class NBColors {
-  static const papel = Color(0xFFF3EFE6);
-  static const cartao = Color(0xFFFFFDF8);
-  static const afundado = Color(0xFFE9E3D6);
-  static const linha = Color(0xFFDED7C8);
+  static const papel = Color(0xFFE3F0FA); // azul bebê (fundo do app)
+  static const cartao = Color(0xFFFFFFFF);
+  static const afundado = Color(0xFFD4E6F4);
+  static const linha = Color(0xFFC9DCEC);
   static const tinta = Color(0xFF1A2420);
   static const tintaSuave = Color(0xFF5A635E);
 

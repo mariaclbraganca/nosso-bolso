@@ -47,7 +47,7 @@ void main() {
     final semContas = <Map<String, dynamic>>[];
     final p = falaDoInicio(l: mes(c: semContas), contas: semContas, pendentes: 2, hoje: seg5)!;
     expect(p.quem, UnicornType.astrix);
-    expect(p.texto, '2 compras estão sem envelope. Toque para confirmar.');
+    expect(p.texto, '2 compras estão sem categoria. Toque para confirmar.');
     // 850 de 1.700 = 50% do orçamento no dia 5 (16% do mês)
     final r = falaDoInicio(
       l: mes(c: semContas, compras: const [(valor: 850, envelopeId: 'mercado', forma: 'credito')]),

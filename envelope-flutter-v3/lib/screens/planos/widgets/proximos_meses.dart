@@ -29,14 +29,14 @@ class ProximosMeses extends StatelessWidget {
         Text('PRÓXIMOS MESES', style: NBText.eyebrow),
         Text(
           'Livre: salário − contas do mês seguinte − parcelas que ainda faltam. '
-          'Depois dos envelopes: com os ${brl(l.totalOrcado)} planejados hoje.',
+          'Depois das categorias: com os ${brl(l.totalOrcado)} planejados hoje.',
           style: NBText.legenda,
         ),
         const SizedBox(height: 8),
         Row(children: [
           const Expanded(flex: 4, child: SizedBox()),
           Expanded(flex: 5, child: Text('Livre', textAlign: TextAlign.end, style: NBText.legenda)),
-          Expanded(flex: 6, child: Text('Depois dos envelopes', textAlign: TextAlign.end, style: NBText.legenda)),
+          Expanded(flex: 6, child: Text('Depois das categorias', textAlign: TextAlign.end, style: NBText.legenda)),
         ]),
         for (var i = 0; i < meses.length; i++)
           Padding(
@@ -50,9 +50,9 @@ class ProximosMeses extends StatelessWidget {
         const Divider(height: 12),
         Text(
           virada != null
-              ? 'Com os envelopes de hoje, o salário volta a cobrir tudo em ${nomeMes(virada)}.'
+              ? 'Com as categorias de hoje, o salário volta a cobrir tudo em ${nomeMes(virada)}.'
               : 'No ritmo atual, falta ${brl(-depois.last)} por mês mesmo depois que as parcelas acabam. '
-                  'Para fechar sem a reserva: aumentar a renda ou reduzir contas fixas e envelopes.',
+                  'Para fechar sem a reserva: aumentar a renda ou reduzir contas fixas e categorias.',
           style: NBText.rotulo.copyWith(color: virada != null ? NBColors.verde : NBColors.estouro),
         ),
       ]),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/app_navigator.dart';
 import '../lancar/lancar.dart';
 import 'escolha_modulo_screen.dart';
+import '../../core/providers/aviso_pode_gastar_provider.dart';
 import 'financas_shell.dart';
 import 'modulos_saude.dart';
 
@@ -73,6 +74,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   @override
   Widget build(BuildContext context) {
     final modulo = ref.watch(moduloProvider);
+    ref.watch(avisoPodeGastarProvider); // aviso das 11h30 com o pode gastar
+    ref.watch(avisoPodeGastarProvider); // aviso das 11h30 com o pode gastar
     return PopScope(
       canPop: modulo == null,
       onPopInvokedWithResult: (didPop, _) {

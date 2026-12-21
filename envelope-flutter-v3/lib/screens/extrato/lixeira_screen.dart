@@ -124,7 +124,7 @@ class LixeiraScreen extends ConsumerWidget {
               final id = t['id'].toString();
               final desc = (t['descricao'] as String?)?.trim();
               final valor = (t['valor'] as num?)?.toDouble() ?? 0.0;
-              final env = (t['envelopes'] as Map?)?['nome_envelope'] as String? ?? 'Sem envelope';
+              final env = (t['envelopes'] as Map?)?['nome_envelope'] as String? ?? 'Sem categoria';
               final deleted = DateTime.tryParse(t['deleted_at']?.toString() ?? '');
 
               return CartaoNB(

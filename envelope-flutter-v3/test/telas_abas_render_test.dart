@@ -91,7 +91,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
     expect(t.takeException(), isNull);
     expect(find.text('PRÓXIMOS MESES'), findsOneWidget);
-    expect(find.text('Depois dos envelopes'), findsOneWidget);
+    expect(find.text('Depois das categorias'), findsOneWidget);
     await abrirAbas(t, ['Parcelas', 'Simulações']);
     expect(find.text('Simular um cenário'), findsOneWidget);
   });

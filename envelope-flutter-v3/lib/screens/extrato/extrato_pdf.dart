@@ -186,7 +186,7 @@ Future<void> exportarPdf(
             pw.Text('${pctDespesa.toStringAsFixed(1)}% da receita comprometida com despesas',
                 style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600)),
             pw.SizedBox(height: 24),
-            pw.Text('Despesas por envelope', style: pw.TextStyle(
+            pw.Text('Despesas por categoria', style: pw.TextStyle(
               fontSize: 11, fontWeight: pw.FontWeight.bold,
             )),
             pw.SizedBox(height: 10),
@@ -379,7 +379,7 @@ Future<void> exportarPdf(
           pw.SizedBox(height: 20),
         ],
         if (rowsAbast.isNotEmpty) ...[
-          _secHeader('Aportes em Envelopes', fmt.format(totalAbast), const PdfColor.fromInt(0xFF1565C0)),
+          _secHeader('Aportes em categorias', fmt.format(totalAbast), const PdfColor.fromInt(0xFF1565C0)),
           pw.SizedBox(height: 6),
           _tabela(rowsAbast, fmt, mostrarEnvelope: true),
           pw.SizedBox(height: 20),
@@ -510,7 +510,7 @@ Future<AnaliseIA> _analisarComGemini({
     ..sort((a, b) => ((b['valor'] as num?) ?? 0).compareTo((a['valor'] as num?) ?? 0));
   final top5 = despesas.take(5).map((t) =>
       '  - ${t['descricao']}: ${fmt.format((t['valor'] as num?)?.toDouble() ?? 0)}'
-      ' (${(t['envelopes'] as Map?)?['nome_envelope'] ?? 'sem envelope'})').join('\n');
+      ' (${(t['envelopes'] as Map?)?['nome_envelope'] ?? 'sem categoria'})').join('\n');
 
   final pctDespesa = totalReceita > 0 ? (totalDespesa / totalReceita * 100) : 0.0;
 

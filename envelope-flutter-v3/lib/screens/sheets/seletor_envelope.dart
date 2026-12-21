@@ -27,7 +27,7 @@ class SeletorEnvelope extends StatelessWidget {
         .where((e) => e['id'] != excluirId && e['deleted_at'] == null)
         .toList();
     if (lista.isEmpty) {
-      return Text('Nenhum envelope ainda. Crie um em Planos.',
+      return Text('Nenhuma categoria ainda. Crie uma em Planos.',
           style: NBText.legenda);
     }
     return SizedBox(

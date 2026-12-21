@@ -142,7 +142,7 @@ Widget? previaDaCompra({
     titulo: parcelas > 1 ? 'Efeito desta compra neste mês' : 'Efeito desta compra',
     linhas: [
       (rotulo: 'Pode gastar ainda no mês', agora: agora, depois: agora - v),
-      if (env != null) (rotulo: 'Envelope ${env['nome_envelope']}', agora: dispEnv!, depois: dispEnv - v),
+      if (env != null) (rotulo: 'Categoria ${env['nome_envelope']}', agora: dispEnv!, depois: dispEnv - v),
       if (forma == 'credito') (rotulo: 'Fatura ${fatura.nome}', agora: fatura.valor, depois: fatura.valor + v),
     ],
     alerta: dispEnv != null && dispEnv - v < 0 ? '${env!['nome_envelope']} fica ${brl(v - dispEnv)} acima do orçado.' : null,

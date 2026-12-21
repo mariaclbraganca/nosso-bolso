@@ -120,7 +120,7 @@ class CartaoDisponivel extends StatelessWidget {
               l.podeGastar < 0
                   ? 'Acima do orçamento de ${brl(l.totalOrcado)} · já gastou ${brl(gasto)}'
                   : 'do orçamento de ${brl(l.totalOrcado)} · já gastou ${brl(gasto)}'
-                      '${l.pendenteDeEnvelope > 0 ? ' (${brl(l.pendenteDeEnvelope)} pendente de envelope)' : ''}',
+                      '${l.pendenteDeEnvelope > 0 ? ' (${brl(l.pendenteDeEnvelope)} pendente de categoria)' : ''}',
               style: legenda,
             ),
             const SizedBox(height: 10),

@@ -32,7 +32,7 @@ Future<void> _preparar(BuildContext context) async {
       backgroundColor: NBColors.cartao,
       title: Text('Lembrete das 23h30', style: NBText.secao),
       content: Text(
-        'Todo dia às 23h30 o celular toca e abre as compras do dia que ainda estão sem envelope. '
+        'Todo dia às 23h30 o celular toca e abre as compras do dia que ainda estão sem categoria. '
         'Leva 30 segundos.\n\n'
         'Na próxima tela, permita notificações, alarmes e tela cheia.',
         style: NBText.corpo,

@@ -80,8 +80,8 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
     if (envId == null) {
       return avisar(
           _forma == 'va'
-              ? 'Crie o envelope "Vale Alimentação" para lançar compras no VA.'
-              : 'Escolha o envelope da compra.',
+              ? 'Crie a categoria "Vale Alimentação" para lançar compras no VA.'
+              : 'Escolha a categoria da compra.',
           erro: true);
     }
     final p = perfilOuErro(ref);
@@ -155,7 +155,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
       filhos: [
         TopoSheet(
           titulo: captura ? 'Confirmar compra' : 'Registrar compra',
-          subtitulo: captura ? 'Capturada do Nubank. Escolha o envelope e se foi parcelada.' : null,
+          subtitulo: captura ? 'Capturada do Nubank. Escolha a categoria e se foi parcelada.' : null,
         ),
         const SizedBox(height: NBSpacing.l),
         CampoValor(

@@ -460,7 +460,7 @@ Responda SOMENTE com este JSON (sem markdown):
   "resumo": "string de 1-2 linhas para o card fechado",
   "insights": [
     {
-      "categoria": "string (nome do envelope ou tema como 'Receita', 'Projeção')",
+      "categoria": "string (nome da categoria ou tema como 'Receita', 'Projeção')",
       "tipo": "positivo|negativo|neutro",
       "mensagem": "string clara com valores reais",
       "valor_referencia": number_ou_null,

@@ -59,7 +59,7 @@ class _SheetEnvelopeState extends ConsumerState<SheetEnvelope> {
 
   Future<void> _salvar() async {
     final nome = _nome.text.trim();
-    if (nome.isEmpty) return avisar('Dê um nome ao envelope.', erro: true);
+    if (nome.isEmpty) return avisar('Dê um nome à categoria.', erro: true);
     final planejado = parseMoeda(_planejado.text);
     final objetivo = parseMoeda(_objetivo.text);
     if (_natureza == NaturezaEnvelope.objetivo && objetivo <= 0) {
@@ -82,7 +82,7 @@ class _SheetEnvelopeState extends ConsumerState<SheetEnvelope> {
         await ApiService.post('/envelopes/', {...dados, 'familia_id': p['familia_id']});
       }
       ref.invalidate(envelopesProvider);
-      avisar(_editando ? 'Envelope "$nome" atualizado.' : 'Envelope "$nome" criado. Abasteça para começar a usar.');
+      avisar(_editando ? 'Categoria "$nome" atualizada.' : 'Categoria "$nome" criada. Abasteça para começar a usar.');
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       avisar(mensagemErro(e), erro: true);
@@ -101,8 +101,8 @@ class _SheetEnvelopeState extends ConsumerState<SheetEnvelope> {
         title: Text('Excluir ${estado.nome}?', style: NBText.secao),
         content: Text(
           estado.saldo != 0
-              ? 'Ele ainda tem ${brl(estado.saldo)}. Esse valor fica preso no envelope arquivado. '
-                  'Remaneje para outro envelope antes de excluir.'
+              ? 'Ela ainda tem ${brl(estado.saldo)}. Esse valor fica preso na categoria arquivada. '
+                  'Remaneje para outra categoria antes de excluir.'
               : 'Ele sai da lista. Os lançamentos antigos continuam no extrato.',
           style: NBText.corpo,
         ),
@@ -141,8 +141,8 @@ class _SheetEnvelopeState extends ConsumerState<SheetEnvelope> {
     return CascaSheet(
       filhos: [
         TopoSheet(
-          titulo: _editando ? 'Editar envelope' : 'Novo envelope',
-          subtitulo: _editando ? null : 'Todo envelope nasce vazio. Depois você abastece com o saldo geral.',
+          titulo: _editando ? 'Editar categoria' : 'Nova categoria',
+          subtitulo: _editando ? null : 'Toda categoria nasce vazia. Depois você abastece com o saldo geral.',
         ),
         const SizedBox(height: NBSpacing.l),
         TextField(
@@ -211,12 +211,12 @@ class _SheetEnvelopeState extends ConsumerState<SheetEnvelope> {
           TextButton.icon(
             onPressed: _salvando ? null : _excluir,
             icon: const Icon(Icons.archive_outlined, color: NBColors.estouro),
-            label: const Text('Excluir envelope', style: TextStyle(color: NBColors.estouro)),
+            label: const Text('Excluir categoria', style: TextStyle(color: NBColors.estouro)),
           ),
         ],
       ],
       botao: BotaoPrincipal(
-        rotulo: _editando ? 'Salvar alterações' : 'Criar envelope',
+        rotulo: _editando ? 'Salvar alterações' : 'Criar categoria',
         carregando: _salvando,
         onPressed: _salvar,
       ),

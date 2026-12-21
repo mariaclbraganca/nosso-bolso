@@ -63,7 +63,7 @@ AnaliseOrcamento analisarOrcamento({
       sugs.add((
         chave: sobe,
         titulo: 'Subir ${e.nome} para a média',
-        texto: 'Previsto ${_r(baseSub)}, média ${_r(e.media)}: assim o envelope não estoura no meio do mês.',
+        texto: 'Previsto ${_r(baseSub)}, média ${_r(e.media)}: assim a categoria não estoura no meio do mês.',
         efeito: -(alvo - baseSub),
         envelopeId: e.id,
         alvo: alvo,

@@ -20,7 +20,7 @@ void main() {
   testWidgets('Novo envelope: meta só para reserva/objetivo e objetivo exige meta', (t) async {
     await abrir(t);
     expect(t.takeException(), isNull);
-    expect(find.text('Novo envelope'), findsOneWidget);
+    expect(find.text('Nova categoria'), findsOneWidget);
     expect(find.text('Meta total'), findsNothing);
 
     await t.tap(find.text('Objetivo'));
@@ -28,7 +28,7 @@ void main() {
     expect(find.text('Meta total'), findsOneWidget);
 
     await t.enterText(find.widgetWithText(TextField, 'Nome (ex.: Mercado)'), 'Viagem');
-    await t.tap(find.text('Criar envelope'));
+    await t.tap(find.text('Criar categoria'));
     await t.pumpAndSettle();
     expect(find.text('Informe quanto quer juntar neste objetivo.'), findsOneWidget);
   });
@@ -39,11 +39,11 @@ void main() {
       'valor_planejado': 1200, 'saldo_atual': 412.3,
     });
     expect(t.takeException(), isNull);
-    expect(find.text('Editar envelope'), findsOneWidget);
+    expect(find.text('Editar categoria'), findsOneWidget);
     expect(find.text('Mercado'), findsOneWidget);
     expect(find.text('1.200,00'), findsOneWidget);
-    await t.ensureVisible(find.text('Excluir envelope'));
-    await t.tap(find.text('Excluir envelope'));
+    await t.ensureVisible(find.text('Excluir categoria'));
+    await t.tap(find.text('Excluir categoria'));
     await t.pumpAndSettle();
     expect(find.textContaining('412,30'), findsOneWidget);
     expect(find.text('Transferir orçamento'), findsOneWidget);

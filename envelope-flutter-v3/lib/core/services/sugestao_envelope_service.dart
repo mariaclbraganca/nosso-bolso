@@ -52,9 +52,9 @@ Future<EnvelopeSugerido?> sugerirEnvelope({
         '${t['descricao']} → ${envelopes.where((e) => e['id'] == t['envelope_id']).firstOrNull?['nome_envelope'] ?? '?'}',
   ].take(40).join('\n');
   final r = await GeminiDecisionService.escolher(
-    instrucoes: 'Em qual envelope do orçamento da família esta compra deve entrar?',
+    instrucoes: 'Em qual categoria do orçamento da família esta compra deve entrar?',
     entrada: 'Compra: "$descricao", ${valor.toStringAsFixed(2)} reais.\n'
-        'Compras anteriores da família (descrição → envelope):\n$exemplos',
+        'Compras anteriores da família (descrição → categoria):\n$exemplos',
     opcoes: {for (final e in porId.entries) e.key: (e.value['nome_envelope'] as String? ?? '')},
   );
   if (r == null || porId[r.escolha] == null) return null;

@@ -74,7 +74,7 @@ class _SheetRemanejarState extends ConsumerState<SheetRemanejar> {
       filhos: [
         const TopoSheet(
           titulo: 'Transferir orçamento',
-          subtitulo: 'Move parte do orçamento de um envelope para outro. O total orçado do mês não muda.',
+          subtitulo: 'Move parte do orçamento de uma categoria para outra. O total orçado do mês não muda.',
         ),
         const SizedBox(height: NBSpacing.xl),
         const Rotulo('De'),

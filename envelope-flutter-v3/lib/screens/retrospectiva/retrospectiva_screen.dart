@@ -111,7 +111,7 @@ class _RetrospectivaScreenState extends ConsumerState<RetrospectivaScreen> {
                 child: Column(
                   children: [
                     LinhaPrevia(rotulo: 'Receitas', valor: receita, corValor: NBColors.verde),
-                    LinhaPrevia(rotulo: 'Despesas por envelope', valor: -consumo),
+                    LinhaPrevia(rotulo: 'Despesas por categoria', valor: -consumo),
                     LinhaPrevia(rotulo: 'Contas fixas pagas', valor: -compromisso),
                     const Divider(height: 16),
                     LinhaPrevia(rotulo: 'Resultado do mês', valor: resultado, corValor: NBColors.verde),
@@ -129,7 +129,7 @@ class _RetrospectivaScreenState extends ConsumerState<RetrospectivaScreen> {
               if (!azul) ...[
                 const SizedBox(height: NBSpacing.l),
                 const PainelIA(
-                  texto: 'Para o próximo mês fechar no azul, olhe os envelopes que mais passaram do '
+                  texto: 'Para o próximo mês fechar no azul, olhe as categorias que mais passaram do '
                       'planejado e ajuste o plano. Cada real que sobra vira reserva.',
                 ),
               ],
@@ -157,7 +157,7 @@ class _LinhaEnvelope extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(e['nome_envelope'] as String? ?? 'Envelope', style: NBText.rotulo)),
+              Expanded(child: Text(e['nome_envelope'] as String? ?? 'Categoria', style: NBText.rotulo)),
               Text('${brl(gasto, curto: true)} / ${brl(plan, curto: true)}', style: NBText.legenda),
             ],
           ),

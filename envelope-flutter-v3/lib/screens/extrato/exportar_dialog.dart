@@ -34,7 +34,7 @@ class _ExportarDialogState extends ConsumerState<ExportarDialog> {
     setState(() => _gerando = true);
     try {
       final rows = <List<dynamic>>[
-        ['Data', 'Tipo', 'Descrição', 'Valor', 'Envelope', 'Membro', 'Forma'],
+        ['Data', 'Tipo', 'Descrição', 'Valor', 'Categoria', 'Membro', 'Forma'],
       ];
 
       for (final t in widget.transacoes) {
@@ -75,7 +75,7 @@ class _ExportarDialogState extends ConsumerState<ExportarDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(NBRadius.cartao)),
       title: Text('Exportar Extrato', style: NBText.secao),
       content: Text(
-        '${widget.transacoes.length} lançamentos de ${widget.mes}. O PDF traz resumo, envelopes e uma análise da IA; '
+        '${widget.transacoes.length} lançamentos de ${widget.mes}. O PDF traz resumo, categorias e uma análise da IA; '
         'o CSV abre em planilhas.',
         style: NBText.corpo.copyWith(color: NBColors.tintaSuave),
       ),

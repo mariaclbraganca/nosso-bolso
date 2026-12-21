@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/services/ifood_notification_service.dart';
+import '../../core/services/aviso_pode_gastar.dart';
 import '../../core/services/notification_service.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
@@ -80,7 +81,7 @@ class _NotificacoesScreenState extends ConsumerState<NotificacoesScreen> with Wi
                 const Divider(indent: 16),
                 _LinhaCaptura(
                   nome: 'iFood Benefícios',
-                  texto: 'Compras aprovadas viram gastos pendentes para escolher o envelope.',
+                  texto: 'Compras aprovadas viram gastos pendentes para escolher a categoria.',
                   ativo: captura,
                 ),
               ],
@@ -154,12 +155,14 @@ final _grupos = <(String, List<_Lembrete>)>[
     _Lembrete('notif_hidratacao', 'Hidratação', 'Quando ainda não registrou água no dia', (_) async {}),
   ]),
   ('LEMBRETES DO DINHEIRO', [
+    _Lembrete(AvisoPodeGastar.chave, 'Quanto ainda pode gastar', 'Todo dia às 11h30',
+        (on) async { if (!on) await AvisoPodeGastar.cancelar(); }),
     _Lembrete('notif_fechamento_dia', 'Alarme do fechamento do dia', 'Todo dia às 23h30',
         (_) => NotificationService.agendarAlarmeFechamento()),
-    _Lembrete('notif_financeiro', 'Resumo semanal', 'Segunda-feira às 9h, como estão os envelopes',
+    _Lembrete('notif_financeiro', 'Resumo semanal', 'Segunda-feira às 9h, como estão as categorias',
         (on) => on ? NotificationService.agendarResumoFinanceiro() : NotificationService.cancelarResumoFinanceiro()),
     _Lembrete('notif_contas', 'Contas a vencer', '2 dias antes de cada vencimento', (_) async {}),
-    _Lembrete('notif_envelope_negativo', 'Envelope no vermelho', 'Quando um envelope fica negativo', (_) async {}),
+    _Lembrete('notif_envelope_negativo', 'Categoria no vermelho', 'Quando uma categoria fica negativa', (_) async {}),
   ]),
 ];
 

@@ -229,7 +229,7 @@ class NotificationService {
     await _plugin.zonedSchedule(
       _NId.resumoFinanceiro,
       'Semana nova, dinheiro organizado 💰',
-      'Confira como estão seus envelopes esta semana.',
+      'Confira como estão suas categorias esta semana.',
       dt,
       NotificationDetails(
         android: _androidChannel('financeiro', 'Resumo Financeiro'),
@@ -398,12 +398,12 @@ class NotificationService {
         'R\$ ${saldoAtual.abs().toStringAsFixed(2).replaceAll('.', ',')}';
     await _plugin.show(
       id,
-      'Envelope no negativo 🔴',
+      'Categoria no negativo 🔴',
       '$nomeEnvelope está $valorFmt negativo',
       NotificationDetails(
         android: _androidChannel(
           'envelope_negativo',
-          'Envelope Negativo',
+          'Categoria negativa',
           importance: Importance.high,
           priority: Priority.high,
         ),

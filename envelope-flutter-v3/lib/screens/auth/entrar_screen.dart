@@ -95,7 +95,7 @@ class _EntrarScreenState extends ConsumerState<EntrarScreen> {
                     padding: const EdgeInsets.only(bottom: 40),
                     child: UnicornFala(
                       type: UnicornType.astrix,
-                      texto: criar ? 'Bem-vindo! Vamos montar os envelopes da família.' : 'Oi de novo! Seus envelopes estão te esperando.',
+                      texto: criar ? 'Bem-vindo! Vamos montar as categorias da família.' : 'Oi de novo! Suas categorias estão te esperando.',
                     ),
                   ),
                 ),
@@ -104,7 +104,7 @@ class _EntrarScreenState extends ConsumerState<EntrarScreen> {
             const SizedBox(height: NBSpacing.xxl),
             Text('Nosso Bolso', style: NBText.saldo.copyWith(fontSize: 40, color: NBColors.verde)),
             const SizedBox(height: 4),
-            Text('O dinheiro da família, em envelopes.', style: NBText.corpo.copyWith(color: NBColors.tintaSuave)),
+            Text('O dinheiro da família, em categorias.', style: NBText.corpo.copyWith(color: NBColors.tintaSuave)),
             const SizedBox(height: NBSpacing.xxl),
             Segmentado<_Modo>(
               opcoes: const {_Modo.entrar: 'Entrar', _Modo.criar: 'Criar conta'},

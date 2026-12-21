@@ -52,7 +52,7 @@ class PlanejadoXRealCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('PLANEJADO × GASTO REAL', style: NBText.eyebrow),
         const SizedBox(height: 4),
-        _linha('Planejado nos envelopes', planejado),
+        _linha('Planejado nas categorias', planejado),
         _linha('Média real dos últimos 3 meses', mediaReal),
         const SizedBox(height: 4),
         Text(texto, style: NBText.corpo.copyWith(fontSize: 13.5)),

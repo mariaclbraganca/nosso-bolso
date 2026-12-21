@@ -54,7 +54,7 @@ final transacoesComDetalhesProvider = Provider<List<Map<String, dynamic>>>((ref)
       ...t,
       'usuarios': {'nome': usr['nome'] ?? '?'},
       'envelopes': {
-        'nome_envelope': env['nome_envelope'] ?? 'Sem envelope',
+        'nome_envelope': env['nome_envelope'] ?? 'Sem categoria',
         'emoji': env['emoji'] ?? '💰'
       },
     };
@@ -75,42 +75,8 @@ final gastosPorEnvelopeNoMesProvider = Provider<Map<String, double>>((ref) {
   return mapa;
 });
 
-/// Record para estatísticas rápidas
-class MesStats {
-  final double totalReceita;
-  final double totalDespesa;
-  final double totalAbastecido;
-  final double saldo;
-  MesStats({this.totalReceita = 0, this.totalDespesa = 0, this.totalAbastecido = 0, this.saldo = 0});
-}
 
 /// Provider para estatísticas de um mês específico (SPEC-09)
-final statsPorMesProvider = Provider.family<MesStats, String>((ref, mes) {
-  final transacoes = ref.watch(transacoesStreamProvider).valueOrNull ?? [];
-
-  double rec = 0;
-  double desp = 0;
-  double abast = 0;
-  double contas = 0; // contas fixas pagas no mês (a fatura do cartão não entra: o gasto dela já está nos envelopes)
-
-  for (var t in transacoes) {
-    if (t['deleted_at'] != null) continue;
-    final data = t['data']?.toString() ?? t['created_at']?.toString() ?? '';
-    if (data.startsWith(mes)) {
-      final val = (t['valor'] as num?)?.toDouble() ?? 0.0;
-      if (t['tipo'] == 'receita') rec += val;
-      if (t['tipo'] == 'despesa') desp += val;
-      if (t['tipo'] == 'abastecimento') abast += val;
-      if (t['tipo'] == 'despesa_fixa' && !(t['descricao']?.toString().trim().toLowerCase().startsWith('fatura') ?? false)) {
-        contas += val;
-      }
-    }
-  }
-
-  // Mesmo resultado do fechamento: receitas − gastos nos envelopes − contas pagas.
-  return MesStats(totalReceita: rec, totalDespesa: desp + contas, totalAbastecido: abast, saldo: rec - desp - contas);
-});
-
 /// Provedor para Paginação Infinita via API FastAPI (SPEC-12)
 class PagedTransacoesNotifier extends AsyncNotifier<List<Map<String, dynamic>>> {
   int _currentPage = 1;

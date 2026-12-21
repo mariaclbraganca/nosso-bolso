@@ -118,7 +118,7 @@ class _SheetNovoLancamentoState extends ConsumerState<SheetNovoLancamento> {
         if (pendentes.isNotEmpty) ...[
           const SizedBox(height: NBSpacing.m),
           Text('COMPRAS A CONFIRMAR', style: NBText.eyebrow),
-          Text('Chegaram pelo Nubank ou pela nota fiscal; falta escolher o envelope.', style: NBText.legenda),
+          Text('Chegaram pelo Nubank ou pela nota fiscal; falta escolher a categoria.', style: NBText.legenda),
           const SizedBox(height: 4),
           for (final c in pendentes) ComprasPendenteCard(compra: c),
         ],

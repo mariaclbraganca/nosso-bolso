@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/providers/mes_provider.dart';
-import '../../../core/providers/transacoes_provider.dart';
+import '../../../core/providers/resumo_mes_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 
-/// Card de resumo financeiro do mês (Entradas, Saídas e Saldo)
+/// Resumo do mês: Ganho, Gasto (compras + contas pagas) e Sobrando.
 class ExtratoResumoHeader extends ConsumerWidget {
   const ExtratoResumoHeader({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mes = ref.watch(mesAtualProvider);
-    final stats = ref.watch(statsPorMesProvider(mes));
-    final saldo = stats.saldo;
+
+    final r = ref.watch(resumoMesProvider);
+    final saldo = r.sobrando;
     final negativo = saldo < 0;
 
     return Container(
@@ -49,8 +48,8 @@ class ExtratoResumoHeader extends ConsumerWidget {
             children: [
               Expanded(
                 child: _ColunaInfo(
-                  titulo: 'Receitas',
-                  valor: stats.totalReceita,
+                  titulo: 'Ganho',
+                  valor: r.ganho,
                   corValor: NBColors.verde,
                   icone: Icons.arrow_downward_rounded,
                   corIcone: NBColors.verde,
@@ -59,8 +58,8 @@ class ExtratoResumoHeader extends ConsumerWidget {
               Container(width: 1, height: 36, color: NBColors.linha),
               Expanded(
                 child: _ColunaInfo(
-                  titulo: 'Despesas',
-                  valor: stats.totalDespesa,
+                  titulo: 'Gasto',
+                  valor: r.gasto,
                   corValor: NBColors.tinta,
                   icone: Icons.arrow_upward_rounded,
                   corIcone: NBColors.tintaSuave,
@@ -69,7 +68,7 @@ class ExtratoResumoHeader extends ConsumerWidget {
               Container(width: 1, height: 36, color: NBColors.linha),
               Expanded(
                 child: _ColunaInfo(
-                  titulo: 'Resultado líquido',
+                  titulo: 'Sobrando',
                   valor: saldo,
                   corValor: negativo ? NBColors.estouro : NBColors.verde,
                   icone: negativo ? Icons.warning_amber_rounded : Icons.account_balance_wallet_outlined,

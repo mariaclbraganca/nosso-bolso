@@ -18,7 +18,7 @@ import '../planos/planos_screen.dart' show TituloMes;
 import 'widgets/extrato_lista_view.dart';
 import 'widgets/extrato_resumo_header.dart';
 
-enum AbaExtrato { despesas, receitas, aportes, relatorios }
+enum AbaExtrato { despesas, receitas, relatorios }
 
 class ExtratoScreen extends ConsumerStatefulWidget {
   const ExtratoScreen({super.key, this.naBarra = false});
@@ -64,7 +64,6 @@ class _ExtratoScreenState extends ConsumerState<ExtratoScreen> {
       final tipo = t['tipo'] as String? ?? 'despesa';
       if (_aba == AbaExtrato.despesas) return tipo == 'despesa';
       if (_aba == AbaExtrato.receitas) return tipo == 'receita';
-      if (_aba == AbaExtrato.aportes) return tipo == 'abastecimento';
       return true;
     }).where((t) => _formaFiltro == null || formaNoExtrato(t, porCartao, idsVa) == _formaFiltro).toList();
 
@@ -108,11 +107,16 @@ class _ExtratoScreenState extends ConsumerState<ExtratoScreen> {
                 opcoes: const {
                   AbaExtrato.despesas: 'Despesas',
                   AbaExtrato.receitas: 'Receitas',
-                  AbaExtrato.aportes: 'Aportes',
                   AbaExtrato.relatorios: 'Relatórios',
                 },
                 valor: _aba,
-                onChanged: (a) => setState(() => _aba = a),
+                // Filtro de cartão/envelope é de despesa: ao trocar de aba ele
+                // sai, senão a aba Receitas abre vazia (receita não tem nenhum).
+                onChanged: (a) => setState(() {
+                  _aba = a;
+                  _envelopeFiltroId = null;
+                  _formaFiltro = null;
+                }),
               ),
             ),
             const SizedBox(height: 10),
@@ -138,7 +142,7 @@ class _ExtratoScreenState extends ConsumerState<ExtratoScreen> {
                           onChanged: _onBuscaChanged,
                           style: NBText.corpo,
                           decoration: InputDecoration(
-                            hintText: 'Buscar por descrição ou envelope...',
+                            hintText: 'Buscar por descrição ou categoria...',
                             prefixIcon: const Icon(Icons.search_rounded, size: 20),
                             suffixIcon: _buscaCtrl.text.isNotEmpty
                                 ? IconButton(
@@ -153,7 +157,7 @@ class _ExtratoScreenState extends ConsumerState<ExtratoScreen> {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      ExtratoFiltrosBar(
+                      if (_aba == AbaExtrato.despesas) ExtratoFiltrosBar(
                         envelopeFiltroId: _envelopeFiltroId,
                         usuarioFiltroId: _usuarioFiltroId,
                         onEnvelopeChanged: (id) => setState(() => _envelopeFiltroId = id),

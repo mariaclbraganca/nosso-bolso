@@ -162,7 +162,7 @@ class _OrcamentoMensalState extends ConsumerState<OrcamentoMensal> {
           child: OutlinedButton.icon(
             onPressed: () => _adicionar(inativos),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Adicionar outro envelope'),
+            label: const Text('Adicionar outra categoria'),
           ),
         ),
       if (limite != null && limite.limiteVa > 0) CartaoVaOrcamento(limite: limite),

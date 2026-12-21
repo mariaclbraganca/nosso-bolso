@@ -30,11 +30,11 @@ class AnaliseOrcamentoCard extends StatelessWidget {
         : 'Não fecha: faltam ${brl(-a.sobra)}';
     final texto = a.fecha
         ? (a.riscos.isEmpty
-            ? 'Os envelopes cobrem o que vocês costumam gastar. Veja o que fazer com a sobra.'
-            : 'Fecha, mas ${a.riscos.length} envelope(s) estão abaixo do que vocês costumam gastar.')
+            ? 'As categorias cobrem o que vocês costumam gastar. Veja o que fazer com a sobra.'
+            : 'Fecha, mas ${a.riscos.length} categoria(s) estão abaixo do que vocês costumam gastar.')
         : (a.riscos.isEmpty
             ? 'O orçado passa do que entra no mês. Veja onde ajustar.'
-            : 'Além de não fechar, ${a.riscos.length} envelope(s) podem estourar (${brl(a.estouroPrevisto)}).');
+            : 'Além de não fechar, ${a.riscos.length} categoria(s) podem estourar (${brl(a.estouroPrevisto)}).');
     return CartaoNB(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
