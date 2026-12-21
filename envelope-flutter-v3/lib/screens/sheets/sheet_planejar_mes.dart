@@ -15,6 +15,7 @@ import 'sheet_envelope.dart';
 import 'widgets/analise_orcamento_card.dart';
 import 'widgets/orcamento_linhas.dart';
 import 'widgets/planejado_real.dart';
+import 'widgets/sugestao_orcamento_do_mes.dart';
 import '../home/widgets/home_cartao_saldo.dart' show nomeMes;
 
 /// Orçamento mensal: quanto vai para cada envelope, comparado ao limite de
@@ -49,9 +50,7 @@ class _OrcamentoMensalState extends ConsumerState<OrcamentoMensal> {
   /// Copia o orçado do mês anterior para este mês (sem sobrescrever o que já foi ajustado).
   Future<void> _montarDoAnterior() async {
     if (!await montarOrcamentoDoAnterior(ref)) return;
-    for (final c in _ctrls.values) {
-      c.dispose();
-    }
+    for (final c in _ctrls.values) { c.dispose(); }
     _ctrls.clear();
     _original.clear();
     if (mounted) setState(() {});
@@ -59,9 +58,7 @@ class _OrcamentoMensalState extends ConsumerState<OrcamentoMensal> {
 
   @override
   void dispose() {
-    for (final c in _ctrls.values) {
-      c.dispose();
-    }
+    for (final c in _ctrls.values) { c.dispose(); }
     super.dispose();
   }
 
@@ -92,7 +89,7 @@ class _OrcamentoMensalState extends ConsumerState<OrcamentoMensal> {
     if (!mounted) return;
     setState(() => _salvando = false);
     if (falhas.isEmpty) {
-      avisar('Orçado de ${nomeMes(mes)} salvo (${mudados.length} ${mudados.length == 1 ? 'envelope' : 'envelopes'}).');
+      avisar('Orçado de ${nomeMes(mes)} salvo (${mudados.length} ${mudados.length == 1 ? 'categoria' : 'categorias'}).');
       if (widget.emFolha) Navigator.pop(context, true);
     } else {
       avisar('Não salvou — ${falhas.join(' · ')}', erro: true);
@@ -147,6 +144,9 @@ class _OrcamentoMensalState extends ConsumerState<OrcamentoMensal> {
           limite: limite, total: total, envelopes: envelopes, reservas: reservas,
           medias: medias, ctrls: _ctrls, antes: _antes, onMudou: () => setState(() {}),
         ),
+        const SizedBox(height: NBSpacing.m),
+        SugestaoOrcamentoDoMes(categorias: todos, disponivel: limite.limite, atual: (id) => parseMoeda(_ctrls[id]?.text ?? ''),
+            onAplicar: (id, v) => setState(() => (_ativados.add(id), _ctrls[id]?.text = v > 0 ? _fmt.format(v).trim() : ''))),
       ],
       const SizedBox(height: NBSpacing.l),
       Row(children: [
