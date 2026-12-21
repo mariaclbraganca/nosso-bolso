@@ -40,7 +40,7 @@ class ResumoAPagar extends StatelessWidget {
         linha('Falta pagar', falta, cor: falta > 0 ? NBColors.estouro : NBColors.verde, forte: true),
         const Divider(height: 16),
         linha('Dinheiro disponível', saldo),
-        Text('Reserva + receitas recebidas − contas pagas pelo app.', style: NBText.legenda),
+        Text('Dinheiro nas contas da família agora (sem a reserva).', style: NBText.legenda),
         linha('Falta cobrir com a receita do mês', faltaCobrir,
             cor: faltaCobrir > 0 ? NBColors.estouro : NBColors.verde, forte: true),
       ]),

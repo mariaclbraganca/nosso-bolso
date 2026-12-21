@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/transacoes_provider.dart';
+import '../../../core/providers/va_categoria.dart';
 import '../../../ui/components/nb_components.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../../sheets/sheet_envelope.dart';
@@ -24,12 +25,15 @@ class HomeGradeEnvelopes extends ConsumerWidget {
             for (final env in envelopes)
               SizedBox(
                 width: largura,
-                child: CartaoEnvelope(
-                  env: env,
-                  gastoMes: gastos[env['id']] ?? 0.0,
+                child: Builder(builder: (context) {
+                  final va = categoriaComVa(ref, env, gastos[env['id']] ?? 0.0);
+                  return CartaoEnvelope(
+                  env: va.env,
+                  gastoMes: va.gasto,
                   onTap: () => abrirDetalheEnvelope(context, env['id'] as String),
                   onLongPress: () => abrirEnvelope(context, envelope: env),
-                ),
+                  );
+                }),
               ),
           ],
         );

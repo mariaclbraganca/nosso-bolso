@@ -13,6 +13,7 @@ import '../../ui/unicorn/unicorn.dart';
 import '../shell/barra_modulo.dart';
 import '../sheets/sheet_envelope.dart';
 import '../sheets/sheet_remanejar.dart';
+import 'widgets/home_dinheiro_contas.dart';
 import 'widgets/home_aviso_captura.dart';
 import 'widgets/home_cabecalho.dart';
 import 'widgets/home_cartao_saldo.dart';
@@ -113,6 +114,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const HomeCabecalho(),
               const SizedBox(height: NBSpacing.l),
               const HomeCartaoSaldo(),
+              const SizedBox(height: NBSpacing.m),
+              const HomeDinheiroContas(),
               const SizedBox(height: NBSpacing.l),
               const HomeJejumChip(),
               const HomeAvisoCaptura(),

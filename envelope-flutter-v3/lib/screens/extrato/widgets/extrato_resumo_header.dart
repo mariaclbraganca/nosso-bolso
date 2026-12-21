@@ -77,6 +77,14 @@ class ExtratoResumoHeader extends ConsumerWidget {
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          Text(
+            'Sobrando é o resultado do mês: tudo o que a família ganhou menos tudo o que gastou '
+            '(compras em qualquer forma + contas pagas). Não é o dinheiro nas contas: as compras '
+            'no crédito só saem quando a fatura for paga, e a fatura paga neste mês já contou no '
+            'mês das compras. O dinheiro que vocês têm agora está no Início, em "Dinheiro nas contas agora".',
+            style: NBText.legenda,
+          ),
         ],
       ),
     );

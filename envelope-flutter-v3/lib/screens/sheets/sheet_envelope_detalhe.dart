@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/providers/va_categoria.dart';
 import 'package:intl/intl.dart';
 import '../../core/constants.dart';
 import '../../core/providers/envelopes_provider.dart';
@@ -69,8 +70,8 @@ class SheetEnvelopeDetalhe extends ConsumerWidget {
     if (env == null) {
       return const SizedBox(height: 240, child: UnicornCarregando(texto: 'Abrindo a categoria…'));
     }
-    final gasto = ref.watch(gastosPorEnvelopeNoMesProvider)[envelopeId] ?? 0.0;
-    final e = EstadoEnvelope(env, gastoMes: gasto);
+    final va = categoriaComVa(ref, env, ref.watch(gastosPorEnvelopeNoMesProvider)[envelopeId] ?? 0.0);
+    final e = EstadoEnvelope(va.env, gastoMes: va.gasto);
     final transacoes = ref.watch(transacoesDoEnvelopeProvider(envelopeId));
 
     void trocar(Widget sheet) {
@@ -120,7 +121,7 @@ class SheetEnvelopeDetalhe extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text('Despesas do mês', style: NBText.legenda),
-                        Text(brl(gasto), style: NBText.corpo.copyWith(fontWeight: FontWeight.w700)),
+                        Text(brl(va.gasto), style: NBText.corpo.copyWith(fontWeight: FontWeight.w700)),
                         if (e.planejado > 0) Text('de ${brl(e.planejado, curto: true)}', style: NBText.legenda),
                       ],
                     ),
