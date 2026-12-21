@@ -8,6 +8,10 @@ import '../../core/utils/moeda.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../sheets/comum.dart';
+import '../../core/plano/cartoes.dart';
+import '../../core/providers/cartoes_provider.dart';
+import 'edit_forma_cartao.dart';
+import '../../core/providers/plano_provider.dart' show ehEnvelopeVa;
 
 /// Sheet para editar uma transação existente no design papel e tinta
 class EditTransacaoSheet extends ConsumerStatefulWidget {
@@ -25,6 +29,9 @@ class _EditTransacaoSheetState extends ConsumerState<EditTransacaoSheet> {
   String? _envelopeId;
   DateTime _data = DateTime.now();
   bool _salvando = false;
+  late String _forma = (widget.transacao['forma_pagamento'] as String?) ?? 'pix';
+  late String? _cartaoId = widget.transacao['cartao_id'] as String?;
+  bool get _ehCompra => widget.transacao['tipo'] == 'despesa';
 
   static final _fmt = NumberFormat.currency(locale: 'pt_BR', symbol: '', decimalDigits: 2);
 
@@ -61,6 +68,7 @@ class _EditTransacaoSheetState extends ConsumerState<EditTransacaoSheet> {
       'valor': _v,
       'data': DateFormat('yyyy-MM-dd').format(_data),
       if (!isReceita && _envelopeId != null) 'envelope_id': _envelopeId,
+      if (_ehCompra) ...camposFormaCartao(original: widget.transacao, forma: _forma, cartaoId: _cartaoAtual(_cartoes), cartoes: _cartoes),
     };
 
     setState(() => _salvando = true);
@@ -80,9 +88,14 @@ class _EditTransacaoSheetState extends ConsumerState<EditTransacaoSheet> {
     }
   }
 
+  List<Cartao> get _cartoes => ref.read(cartoesProvider).valueOrNull ?? const [Cartao.padrao];
+  String _cartaoAtual(List<Cartao> cs) =>
+      _cartaoId ?? (cs.where((c) => c.principal).firstOrNull ?? cs.first).id;
+
   @override
   Widget build(BuildContext context) {
     final envelopes = ref.watch(envelopesViseisProvider);
+    final cartoes = ref.watch(cartoesProvider).valueOrNull ?? const [Cartao.padrao];
     final isReceita = (widget.transacao['tipo']?.toString() ?? '') == 'receita';
     final fmtData = DateFormat("d 'de' MMMM 'de' yyyy", 'pt_BR');
 
@@ -149,9 +162,15 @@ class _EditTransacaoSheetState extends ConsumerState<EditTransacaoSheet> {
             ),
           ),
         ),
+        if (_ehCompra)
+          EditFormaCartao(forma: _forma, cartaoId: _cartaoAtual(cartoes), cartoes: cartoes,
+              onForma: (f) => setState(() {
+                _forma = f; // VA sempre cai na categoria do VA
+                if (f == 'va') _envelopeId = envelopes.where(ehEnvelopeVa).firstOrNull?['id'] as String? ?? _envelopeId;
+              }), onCartao: (c) => setState(() => _cartaoId = c)),
         if (!isReceita) ...[
           const SizedBox(height: NBSpacing.l),
-          Text('ENVELOPE', style: NBText.eyebrow),
+          Text('CATEGORIA', style: NBText.eyebrow),
           const SizedBox(height: 8),
           SizedBox(
             height: 38,
@@ -173,11 +192,7 @@ class _EditTransacaoSheetState extends ConsumerState<EditTransacaoSheet> {
           ),
         ],
       ],
-      botao: BotaoPrincipal(
-        rotulo: 'Salvar alterações',
-        carregando: _salvando,
-        onPressed: _salvar,
-      ),
+      botao: BotaoPrincipal(rotulo: 'Salvar alterações', carregando: _salvando, onPressed: _salvar),
     );
   }
 }

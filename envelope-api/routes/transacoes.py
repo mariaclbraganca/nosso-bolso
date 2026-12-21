@@ -235,6 +235,12 @@ def editar_transacao(
     if 'data' in update_data:
         update_data['data'] = str(update_data['data'])
 
+    # Trocar a forma ou o cartão: o gatilho reverte o lançamento antigo e aplica o novo.
+    if 'cartao_id' in update_data:
+        update_data['cartao_id'] = str(update_data['cartao_id'])
+    if update_data.pop('limpar_cartao', None) or update_data.get('forma_pagamento') not in (None, 'credito'):
+        update_data['cartao_id'] = None
+
     # BOLA Fix: Sempre incluir familia_id em operações de escrita
     result = db.table("transacoes").update(update_data) \
         .eq("id", transacao_id) \

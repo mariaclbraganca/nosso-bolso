@@ -94,6 +94,16 @@ class TransacaoUpdate(BaseModel):
     descricao: Optional[str] = None
     envelope_id: Optional[UUID] = None
     data: Optional[date] = None
+    forma_pagamento: Optional[str] = None
+    cartao_id: Optional[UUID] = None
+    limpar_cartao: Optional[bool] = None  # crédito no cartão principal (sem cartao_id)
+
+    @field_validator('forma_pagamento')
+    @classmethod
+    def forma_valida(cls, v):
+        if v is not None and v not in ('pix', 'debito', 'credito', 'va'):
+            raise ValueError('forma_pagamento deve ser pix, debito, credito ou va')
+        return v
 
     @field_validator('valor')
     @classmethod
