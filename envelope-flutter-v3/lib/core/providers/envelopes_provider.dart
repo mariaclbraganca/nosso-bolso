@@ -42,7 +42,7 @@ final envelopesViseisProvider = Provider<List<Map<String, dynamic>>>((ref) {
   final ativos = (ref.watch(envelopesProvider).valueOrNull ?? [])
       .where((e) => e['deleted_at'] == null && valeNoMes(e, mes))
       .toList();
-  final todos = aplicarOrcadoDoMes(ativos, orcado);
+  final todos = aplicarOrcadoDoMes(ativos, orcado, ref.watch(estimativasMesProvider(mes)).valueOrNull ?? const {});
   if (isAdmin) return todos;
   return todos.where((e) => e['visivel_apenas_admin'] != true).toList();
 });

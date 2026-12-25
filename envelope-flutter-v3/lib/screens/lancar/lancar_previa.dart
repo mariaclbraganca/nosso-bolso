@@ -137,15 +137,17 @@ Widget? previaDaCompra({
   final jaContada = captura == null ? 0.0 : (captura['valor_total'] as num).toDouble();
   final agora = l.podeGastar + jaContada;
   final env = l.envelopes.where((e) => e['id'] == envelopeId).firstOrNull;
+  final semOrcado = env != null && l.orcadoDe(env) <= 0;
   final dispEnv = env == null ? null : l.disponivelDe(env);
   return PreviaImpacto(
     titulo: parcelas > 1 ? 'Efeito desta compra neste mês' : 'Efeito desta compra',
     linhas: [
-      (rotulo: 'Pode gastar ainda no mês', agora: agora, depois: agora - v),
-      if (env != null) (rotulo: 'Categoria ${env['nome_envelope']}', agora: dispEnv!, depois: dispEnv - v),
+      (rotulo: 'Pode gastar ainda no mês', agora: agora, depois: semOrcado ? agora : agora - v),
+      if (semOrcado) (rotulo: 'Fora do orçamento', agora: l.foraDoOrcamento, depois: l.foraDoOrcamento + v),
+      if (env != null && !semOrcado) (rotulo: 'Categoria ${env['nome_envelope']}', agora: dispEnv!, depois: dispEnv - v),
       if (forma == 'credito') (rotulo: 'Fatura ${fatura.nome}', agora: fatura.valor, depois: fatura.valor + v),
     ],
-    alerta: dispEnv != null && dispEnv - v < 0 ? '${env!['nome_envelope']} fica ${brl(v - dispEnv)} acima do orçado.' : null,
+    alerta: dispEnv != null && !semOrcado && dispEnv - v < 0 ? '${env!['nome_envelope']} fica ${brl(v - dispEnv)} acima do orçado.' : null,
     parcelas: parcelas > 1
         ? (total: parcelas, valor: valorParcela(total, parcelas), primeira: v, soma: total, meses: [for (var k = 0; k < parcelas; k++) abvMes(somarMeses(fatura.mes, k))])
         : null,

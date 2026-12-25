@@ -187,7 +187,8 @@ class EstadoEnvelope {
         emoji = env['emoji'] as String?,
         saldo = _num(env['saldo_atual']),
         planejado = _num(env['valor_planejado']),
-        objetivo = _num(env['valor_objetivo']);
+        objetivo = _num(env['valor_objetivo']),
+        estimativa = _num(env['estimativa_mes']);
 
   final NaturezaEnvelope natureza;
   final String nome;
@@ -195,6 +196,7 @@ class EstadoEnvelope {
   final double saldo;
   final double planejado;
   final double objetivo;
+  final double estimativa;
   final double gastoMes;
 
   /// Consumo: estoura quando o gasto do mês passa do teto. Reserva/objetivo
@@ -261,7 +263,7 @@ class CartaoEnvelope extends StatelessWidget {
       switch (e.natureza) {
         case NaturezaEnvelope.consumo:
           if (e.semPlanejamento) {
-            legenda = Text('Sem orçamento definido', style: NBText.legenda);
+            legenda = Text(e.estimativa > 0 ? 'Estimativa de ${brl(e.estimativa)}' : 'Sem orçamento definido', style: NBText.legenda);
           } else {
 
             final pct = (e.fracaoGasta * 100).round();
@@ -455,7 +457,7 @@ class SeloNB extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (ia) ...[const EstrelaIA(tamanho: 11, cor: NBColors.ambarTexto), const SizedBox(width: 3)],
-          Text(texto, style: NBText.legenda.copyWith(fontSize: 11, fontWeight: FontWeight.w700, color: cor)),
+          Flexible(child: Text(texto, style: NBText.legenda.copyWith(fontSize: 11, fontWeight: FontWeight.w700, color: cor))),
         ],
       ),
     );

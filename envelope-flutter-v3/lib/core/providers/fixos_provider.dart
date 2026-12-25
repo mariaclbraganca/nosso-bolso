@@ -45,6 +45,16 @@ final fixosMesAtualProvider = Provider<List<Map<String, dynamic>>>((ref) {
   return fixosMes;
 });
 
+/// Contas mensais de um mês qualquer (o Planejar olha o mês seguinte sem
+/// trocar o mês do app).
+final fixosDoMesProvider = Provider.family<List<Map<String, dynamic>>, String>((ref, mes) {
+  ref.watch(_replicarFixosProvider(mes));
+  return [
+    for (final f in ref.watch(fixosStreamProvider).valueOrNull ?? const <Map<String, dynamic>>[])
+      if (f['mes'] == mes && f['deleted_at'] == null) f,
+  ];
+});
+
 /// Total reservado = soma dos fixos PENDENTES do mês atual (pago=false)
 final totalReservadoProvider = Provider<double>((ref) {
   final fixos = ref.watch(fixosMesAtualProvider);

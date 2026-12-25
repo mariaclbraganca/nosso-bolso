@@ -5,7 +5,7 @@ import '../../core/services/app_navigator.dart';
 import '../../ui/components/aviso_topo.dart';
 import '../../ui/theme/nb_theme.dart';
 
-void avisar(String texto, {bool erro = false}) {
+void avisar(String texto, {bool erro = false, VoidCallback? desfazer}) {
   // Erro aparece no topo, por cima do formulário aberto (o SnackBar ficaria atrás).
   if (erro && avisarNoTopo(texto, cor: NBColors.estouro)) return;
   scaffoldMessengerKey.currentState
@@ -13,6 +13,9 @@ void avisar(String texto, {bool erro = false}) {
     ..showSnackBar(SnackBar(
       content: Text(texto),
       backgroundColor: erro ? NBColors.estouro : NBColors.tinta,
+      duration: Duration(seconds: desfazer == null ? 4 : 6),
+      persist: false,
+      action: desfazer == null ? null : SnackBarAction(label: 'Desfazer', textColor: NBColors.ambar, onPressed: desfazer),
     ));
 }
 

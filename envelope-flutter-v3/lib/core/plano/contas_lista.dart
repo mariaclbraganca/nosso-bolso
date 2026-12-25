@@ -38,3 +38,9 @@ List<Map<String, dynamic>> juntarContas(List<Map<String, dynamic>> fixos, List<M
   });
   return todas;
 }
+
+/// Data 'YYYY-MM-DD' do dia no mês (31 em fevereiro vira o último dia).
+String dataNoMes(String mes, int dia) {
+  final ultimo = DateTime(int.parse(mes.substring(0, 4)), int.parse(mes.substring(5, 7)) + 1, 0).day;
+  return '$mes-${(dia < ultimo ? dia : ultimo).toString().padLeft(2, '0')}';
+}

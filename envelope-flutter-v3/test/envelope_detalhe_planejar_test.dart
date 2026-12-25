@@ -3,11 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:nosso_bolso_v3/core/providers/envelopes_provider.dart';
-import 'package:nosso_bolso_v3/core/plano/plano_mes.dart';
-import 'package:nosso_bolso_v3/core/providers/plano_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/transacoes_provider.dart';
 import 'package:nosso_bolso_v3/screens/sheets/sheet_envelope_detalhe.dart';
-import 'package:nosso_bolso_v3/screens/sheets/sheet_planejar_mes.dart';
 import 'package:nosso_bolso_v3/ui/theme/nb_theme.dart';
 
 final envelopes = [
@@ -44,43 +41,5 @@ void main() {
     }
     expect(find.text('Assaí'), findsOneWidget);
     expect(find.text('Abastecimento'), findsOneWidget);
-  });
-
-  testWidgets('Orçamento mensal compara o total orçado com o limite de compras', (t) async {
-    t.view.physicalSize = const Size(1200, 4000);
-    t.view.devicePixelRatio = 2.5;
-    addTearDown(t.view.reset);
-    final limite = LimiteMes(
-      mes: '2026-10',
-      receitas: const [
-        {'tipo': 'dinheiro', 'valor': 5000.0},
-      ],
-      contasDoMes: const [
-        {'nome': 'Aluguel', 'valor': 2000.0, 'recorrente': true},
-      ],
-      compromissos: const [
-        {'descricao': 'Dentista', 'valor': 500.0, 'mes_fatura': '2026-11', 'parcela_atual': 1, 'total_parcelas': 2},
-      ],
-      envelopes: envelopes,
-      compras: const [],
-    );
-    await t.pumpWidget(app(const SingleChildScrollView(child: SheetPlanejarMes()),
-        extras: [limiteMesProvider.overrideWith((ref) => AsyncValue.data(limite))]));
-    await t.pumpAndSettle();
-    expect(t.takeException(), isNull);
-    expect(find.text('AINDA PODE DISTRIBUIR'), findsOneWidget);
-    expect(find.text(brl(1000)), findsOneWidget); // 5000 − (2500 + 1500)
-    expect(find.text('Entra ${brl(5000)}  ·  Sai ${brl(4000)}'), findsOneWidget);
-    expect(find.text(brl(-1500)), findsNothing); // sem números negativos
-
-    await t.enterText(find.widgetWithText(TextField, '300,00'), '2000');
-    await t.pumpAndSettle();
-    expect(find.text('FALTA DINHEIRO PARA NOVEMBRO'), findsOneWidget);
-    expect(find.text(brl(700)), findsOneWidget); // 5000 − (2500 + 3200)
-
-    await t.tap(find.text('Ver a conta ›'));
-    await t.pumpAndSettle();
-    expect(find.text('ENTRADAS CONFIRMADAS (+)'), findsOneWidget);
-    expect(find.text('Falta dinheiro (sai da reserva)'), findsOneWidget);
   });
 }

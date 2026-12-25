@@ -3,12 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/providers/envelopes_provider.dart';
+import '../../core/providers/mes_provider.dart';
 import '../../core/providers/plano_provider.dart';
 import '../../core/providers/transacoes_provider.dart';
-import '../../core/services/api_service.dart';
 import '../../core/utils/moeda.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
+import '../planejar/salvar_orcado.dart';
 import 'comum.dart';
 import 'seletor_envelope.dart';
 
@@ -46,11 +47,14 @@ class _SheetRemanejarState extends ConsumerState<SheetRemanejar> {
     }
     setState(() => _salvando = true);
     try {
-      final p = perfilOuErro(ref);
       double orc(Map<String, dynamic> e) => (e['valor_planejado'] as num?)?.toDouble() ?? 0;
-      await ApiService.put('/envelopes/${origem['id']}?familia_id=${p['familia_id']}', {'valor_planejado': orc(origem) - _v});
-      await ApiService.put('/envelopes/${destino['id']}?familia_id=${p['familia_id']}', {'valor_planejado': orc(destino) + _v});
-      ref.invalidate(envelopesProvider);
+      // Só neste mês: o orçado dos outros meses não muda.
+      final falha = await salvarOrcadoDoMes(
+        ProviderScope.containerOf(context, listen: false),
+        ref.read(mesAtualProvider),
+        {origem['id'] as String: orc(origem) - _v, destino['id'] as String: orc(destino) + _v},
+      );
+      if (falha != null) return avisar(falha, erro: true);
       HapticFeedback.mediumImpact();
       avisar('${brl(_v)} de orçamento: ${origem['nome_envelope']} → ${destino['nome_envelope']}');
       if (mounted) Navigator.of(context).pop(true);

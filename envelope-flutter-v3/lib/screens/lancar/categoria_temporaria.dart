@@ -61,7 +61,7 @@ class CampoDescricaoCompra extends StatelessWidget {
               child: Text(
                 nome.isEmpty
                     ? 'Escreva a descrição: ela vira o nome da categoria.'
-                    : 'Vai criar a categoria "$nome" só para ${nomeDoMes(mesDeHoje())}. Ela conta no "pode gastar".',
+                    : 'Vai criar a categoria "$nome" só para ${nomeDoMes(mesDeHoje())}. O gasto aparece como fora do orçamento.',
                 style: NBText.legenda,
               ),
             );

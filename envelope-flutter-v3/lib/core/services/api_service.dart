@@ -128,9 +128,10 @@ class ApiService {
   }
 
   /// DELETE genérico com familia_id opcional
-  static Future<void> delete(String endpoint, {String? familiaId}) async {
+  static Future<void> delete(String endpoint, {String? familiaId, Map<String, String>? params}) async {
     final uri = Uri.parse('$baseUrl$endpoint').replace(queryParameters: {
       if (familiaId != null) 'familia_id': familiaId,
+      ...?params,
     });
 
     final response = await http.delete(uri, headers: _headers());

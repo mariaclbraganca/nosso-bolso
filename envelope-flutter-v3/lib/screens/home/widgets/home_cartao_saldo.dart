@@ -99,7 +99,7 @@ class CartaoDisponivel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = limite;
-    final gasto = l.comprasDoMes + l.pendenteDeEnvelope;
+    final gasto = l.gastoNoOrcamento + l.pendenteDeEnvelope;
     final usado = l.totalOrcado > 0 ? (gasto / l.totalOrcado).clamp(0.0, 1.0) : 1.0;
     const branco = Colors.white;
     final legenda = NBText.legenda.copyWith(color: const Color(0xE6FFFFFF));
@@ -128,6 +128,18 @@ class CartaoDisponivel extends StatelessWidget {
               borderRadius: BorderRadius.circular(99),
               child: LinearProgressIndicator(value: usado, minHeight: 8, color: branco, backgroundColor: const Color(0x38FFFFFF)),
             ),
+            if (l.foraDoOrcamento > 0.004) ...[
+              const SizedBox(height: 8),
+              Text('Fora do orçamento: ${brl(l.foraDoOrcamento)} em categorias sem orçado', style: legenda),
+            ],
+            if (l.semCobertura > 0.004) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Estimativas sem cobertura: ${brl(l.semCobertura)}'
+                '${l.estimativaAcimaDoQueResta > 0.004 ? '. Passa ${brl(l.estimativaAcimaDoQueResta)} do que resta.' : ''}',
+                style: legenda,
+              ),
+            ],
             if (aoVivo != null) ...[
               const SizedBox(height: 8),
               Text(aoVivo!, style: legenda, maxLines: 1, overflow: TextOverflow.ellipsis),

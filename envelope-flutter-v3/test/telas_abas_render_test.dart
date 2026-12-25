@@ -2,7 +2,10 @@ import 'package:nosso_bolso_v3/ui/theme/nb_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nosso_bolso_v3/core/providers/plano_mensal_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/plano_provider.dart';
+import 'package:nosso_bolso_v3/core/providers/transacoes_provider.dart';
+import 'package:nosso_bolso_v3/screens/home/widgets/home_cartao_saldo.dart' show nomeMes;
 import 'package:nosso_bolso_v3/core/providers/compras_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/contas_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/mes_provider.dart';
@@ -75,10 +78,20 @@ void main() {
       compromissosCartaoProvider.overrideWith((ref) async => <Map<String, dynamic>>[]),
   ];
   testWidgets('Envelopes: todas as abas', (t) async {
-    await t.pumpWidget(ProviderScope(overrides: planos, child: MaterialApp(theme: nossoBolsoTheme(), home: const PlanosScreen())));
+    final hoje = mesDeHoje();
+    await t.pumpWidget(ProviderScope(overrides: [
+      ...planos,
+      orcadoGravadoProvider.overrideWith((ref, mes) async => {'e1': 900.0}),
+      estadoPlanoProvider.overrideWith((ref, mes) async => {'salvo': false, 'pendentes': [], 'contas': {}}),
+      transacoesStreamProvider.overrideWith((ref) => Stream.value([
+            {'id': 't1', 'tipo': 'despesa', 'valor': 250, 'envelope_id': 'e1', 'forma_pagamento': 'pix', 'data': '$hoje-02'},
+            {'id': 't2', 'tipo': 'despesa', 'valor': 999, 'envelope_id': 'e1', 'forma_pagamento': 'pix', 'data': '$hoje-02', 'deleted_at': 'x'},
+          ])),
+    ], child: MaterialApp(theme: nossoBolsoTheme(), home: const PlanosScreen())));
     await t.pump(const Duration(milliseconds: 500));
     expect(t.takeException(), isNull);
-    expect(find.text('Ver a conta ›'), findsOneWidget); // aba Orçamento abre primeiro
+    expect(find.text('Plano de ${nomeMes(hoje)}'), findsOneWidget); // aba Orçamento abre primeiro
+    expect(find.text('Gasto ${brl(250)} · restam ${brl(650)}'), findsOneWidget); // orçado do mês, sem a excluída
     expect(find.text('Resumo'), findsNothing); // Resumo saiu: Planejar tem Orçamento e Futuro
     await abrirAbas(t, ['Futuro']);
     expect(t.takeException(), isNull);

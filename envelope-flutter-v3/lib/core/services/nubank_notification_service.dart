@@ -1,13 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_notification_listener/flutter_notification_listener.dart';
-import 'package:http/http.dart' as http;
 import 'package:sentry_flutter/sentry_flutter.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'api_service.dart';
+import 'boleto_nubank.dart';
 import 'decisao_captura.dart';
+import 'envio_captura.dart';
 import 'gemini_key_service.dart';
-import 'notificacao_fila_service.dart';
 import 'notificacao_vista_service.dart';
 import '../utils/moeda.dart';
 
@@ -95,6 +93,10 @@ class NubankNotificationService {
       return;
     }
 
+    // 0. Boleto novo ou pago: vai para as contas, nunca para as compras.
+    final boleto = lerAvisoBoleto(texto);
+    if (boleto != null) return enviarAvisoBoleto(boleto, quando);
+
     String? estabelecimento;
     double? valor;
     String origem = 'nubank';
@@ -149,6 +151,13 @@ class NubankNotificationService {
       }
     }
 
+    // Aviso de boleto com texto que o app ainda não conhece: nunca vira compra.
+    if (valor == null && texto.toLowerCase().contains('boleto')) {
+      await Sentry.captureMessage('[Nubank] Aviso de boleto não reconhecido',
+          level: SentryLevel.warning, withScope: (scope) => scope.setContexts('info', {'texto': texto}));
+      return;
+    }
+
     // 4. Regex não reconheceu: o Decision 2 diz o tipo (propaganda é ignorada).
     if (valor == null || estabelecimento == null) {
       final tipoIa = await DecisaoCaptura.origemDaNotificacao(texto);
@@ -191,7 +200,7 @@ class NubankNotificationService {
       'nubank_pix_enviado' => 'pix_enviado',
       _ => 'compra',
     };
-    await _criarCompraPendente(estabelecimento, valor, hoje, origem, tipo, quando);
+    await _criarCompraPendente(estabelecimento, valor, hoje, tipo, quando);
   }
 
   /// Usa Gemini para extrair valor e estabelecimento de textos que o regex não capturou.
@@ -250,89 +259,18 @@ Regras:
     String estabelecimento,
     double valor,
     String data,
-    String origem,
     String tipo,
     DateTime notificadoEm,
   ) async {
-    const endpoint = '/api/v1/compras/notificacao-nubank';
     // notificado_em: horário local da notificação; o servidor junta as capturas
     // da mesma compra (celular do titular e do cartão adicional).
-    final bodyBase = {
+    await enviarCaptura('/api/v1/compras/notificacao-nubank', {
       'estabelecimento': estabelecimento,
       'valor': valor,
       'data': data,
       'tipo': tipo,
       'notificado_em': notificadoEm.toIso8601String().split('.').first,
-    };
-    try {
-      // Em background o Supabase pode não existir neste isolate — acessar
-      // .client lança LateInitializationError. Protege e trata como sem sessão.
-      Session? session;
-      try {
-        session = Supabase.instance.client.auth.currentSession;
-      } catch (_) {
-        session = null;
-      }
-      if (session == null) {
-        // App capturou em background sem sessão. NÃO perde: enfileira p/ enviar
-        // quando o app abrir. (Requisito: zero gasto perdido.)
-        await NotificacaoFilaService.enfileirar(endpoint, bodyBase);
-        return;
-      }
-
-      // Tenta pegar do metadata da sessão (caminho rápido)
-      String familiaId = session.user.userMetadata?['familia_id'] as String? ?? '';
-
-      // Fallback: busca direto na tabela de usuários se o metadata estiver vazio
-      if (familiaId.isEmpty) {
-        final row = await Supabase.instance.client
-            .from('usuarios')
-            .select('familia_id')
-            .eq('id', session.user.id)
-            .maybeSingle();
-        familiaId = row?['familia_id'] as String? ?? '';
-      }
-
-      if (familiaId.isEmpty) {
-        // Sem família resolvida agora → enfileira em vez de descartar.
-        await NotificacaoFilaService.enfileirar(endpoint, bodyBase);
-        return;
-      }
-
-      final body = {
-        ...bodyBase,
-        'familia_id': familiaId,
-        'usuario_id': session.user.id,
-      };
-      final resp = await http
-          .post(
-            Uri.parse('${ApiService.baseUrl}$endpoint'),
-            headers: ApiService.authHeaders(json: true),
-            body: jsonEncode(body),
-          )
-          .timeout(const Duration(seconds: 20));
-
-      // 201 = criado; 200 = duplicata ignorada ou receita lançada
-      if (resp.statusCode == 201 || resp.statusCode == 200) {
-        debugPrint('[Nubank] Processado ($tipo): $estabelecimento R\$$valor');
-        await NotificacaoFilaService.flush(); // drena fila acumulada
-      } else if (resp.statusCode >= 500 ||
-          resp.statusCode == 408 ||
-          resp.statusCode == 429) {
-        // Falha transitória → não perde a compra: enfileira p/ retry.
-        await NotificacaoFilaService.enfileirar(endpoint, body);
-      } else {
-        await Sentry.captureMessage('[Nubank] API retornou ${resp.statusCode}',
-            level: SentryLevel.error,
-            withScope: (s) => s.setContexts(
-                'info', {'body': resp.body, 'origem': origem}));
-      }
-    } catch (e, st) {
-      // Rede caiu no meio → enfileira p/ reenviar quando reconectar.
-      debugPrint('[Nubank] Erro ao criar compra pendente, enfileirando: $e');
-      await NotificacaoFilaService.enfileirar('/api/v1/compras/notificacao-nubank', bodyBase);
-      await Sentry.captureException(e, stackTrace: st);
-    }
+    });
   }
 
   static double? _parseValor(String raw) {

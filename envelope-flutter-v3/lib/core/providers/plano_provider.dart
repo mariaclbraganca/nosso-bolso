@@ -97,7 +97,8 @@ final limiteMesProvider = Provider.autoDispose<AsyncValue<LimiteMes>>((ref) {
   if (!receitas.hasValue || !compromissos.hasValue) return const AsyncValue.loading();
 
   final orcado = ref.watch(orcamentoMesProvider(mes)).valueOrNull ?? const <String, double>{};
-  final todosEnvelopes = aplicarOrcadoDoMes(ref.watch(envelopesProvider).valueOrNull ?? const <Map<String, dynamic>>[], orcado)
+  final estimativas = ref.watch(estimativasMesProvider(mes)).valueOrNull ?? const <String, double>{};
+  final todosEnvelopes = aplicarOrcadoDoMes(ref.watch(envelopesProvider).valueOrNull ?? const <Map<String, dynamic>>[], orcado, estimativas)
       .where((e) => e['deleted_at'] == null && valeNoMes(e, mes))
       .toList();
   final idsVa = {for (final e in todosEnvelopes) if (ehEnvelopeVa(e)) e['id'] as String};

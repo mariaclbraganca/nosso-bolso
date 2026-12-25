@@ -12,7 +12,7 @@ import '../../ui/theme/nb_theme.dart';
 import '../../ui/unicorn/unicorn.dart';
 import 'comum.dart';
 import '../lancar/lancar.dart';
-import 'sheet_planejar_mes.dart';
+import '../planejar/sheets/sheet_orcado_categoria.dart';
 import 'sheet_envelope.dart';
 import 'sheet_remanejar.dart';
 
@@ -70,7 +70,9 @@ class SheetEnvelopeDetalhe extends ConsumerWidget {
     if (env == null) {
       return const SizedBox(height: 240, child: UnicornCarregando(texto: 'Abrindo a categoria…'));
     }
-    final va = categoriaComVa(ref, env, ref.watch(gastosPorEnvelopeNoMesProvider)[envelopeId] ?? 0.0);
+    // O saldo usa o orçado do mês aberto; editar continua com o valor padrão.
+    final doMes = ref.watch(envelopesViseisProvider).where((e) => e['id'] == envelopeId).firstOrNull ?? env;
+    final va = categoriaComVa(ref, doMes, ref.watch(gastosPorEnvelopeNoMesProvider)[envelopeId] ?? 0.0);
     final e = EstadoEnvelope(va.env, gastoMes: va.gasto);
     final transacoes = ref.watch(transacoesDoEnvelopeProvider(envelopeId));
 
@@ -138,7 +140,7 @@ class SheetEnvelopeDetalhe extends ConsumerWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: _Acao(Icons.tune_rounded, 'Orçamento', () => trocar(const SheetPlanejarMes())),
+                      child: _Acao(Icons.tune_rounded, 'Orçamento', () => trocar(SheetOrcadoCategoria(envelopeId: envelopeId))),
                     ),
                     const SizedBox(width: NBSpacing.s),
                     Expanded(

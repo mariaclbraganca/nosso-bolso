@@ -140,14 +140,26 @@ class LimiteMes {
   double get saldoADistribuir => limite - totalOrcado;
   double get resultadoPrevisto => limite - totalOrcado;
   double get resultadoProjetado =>
-      limite -
-      envelopes.fold(0.0, (s, e) => s + (realizadoDe(e) > orcadoDe(e) ? realizadoDe(e) : orcadoDe(e))) -
-      pendenteDeEnvelope;
+      limite - envelopes.fold(0.0, (s, e) => s + _usoDe(e) + semCoberturaDe(e)) - pendenteDeEnvelope;
+
+  double _usoDe(Map<String, dynamic> e) => realizadoDe(e) > orcadoDe(e) ? realizadoDe(e) : orcadoDe(e);
+  double estimativaDe(Map<String, dynamic> env) => _n(env['estimativa_mes']);
+
+  /// Parte da estimativa que ainda não tem orçado nem virou gasto.
+  double semCoberturaDe(Map<String, dynamic> e) => _max0(estimativaDe(e) - _usoDe(e));
+  double get semCobertura => envelopes.fold(0.0, (s, e) => s + semCoberturaDe(e));
+  double get estimativaAcimaDoQueResta => semCobertura > 0 ? _max0(semCobertura - _max0(podeGastar)) : 0;
+
   /// Falta dinheiro no ciclo do salário (sai da reserva no mês seguinte).
   double get faltaNoCiclo => _max0(-resultadoProjetado);
 
-  /// Pode gastar ainda: o orçado nos envelopes menos o que já foi gasto.
-  double get podeGastar => totalOrcado - comprasDoMes - pendenteDeEnvelope;
+  /// Gasto nas categorias com orçado ou estimativa; o resto é fora do orçamento.
+  double get gastoNoOrcamento => envelopes.where((e) => orcadoDe(e) > 0 || estimativaDe(e) > 0).fold(0.0, (s, e) => s + realizadoDe(e));
+  double get foraDoOrcamento => _max0(comprasDoMes - gastoNoOrcamento);
+
+  /// Pode gastar ainda: o que resta nas categorias com orçado. Compra em
+  /// categoria sem orçado aparece à parte e não come o que foi separado.
+  double get podeGastar => totalOrcado - gastoNoOrcamento - pendenteDeEnvelope;
 
   /// Até o próximo salário: o que falta nas contas do mês + no ciclo.
   double get saiDaReservaAteOSalario => caixa.faltaNoMes + faltaNoCiclo;

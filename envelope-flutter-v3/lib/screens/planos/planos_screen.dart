@@ -4,7 +4,7 @@ import '../../core/providers/mes_provider.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import 'futuro_screen.dart';
-import '../sheets/sheet_planejar_mes.dart';
+import '../planejar/planejar_tab.dart';
 
 /// Planejar: Orçamento do mês e Futuro (próximos meses, parcelas, simulações).
 enum AbaPlanos { orcamento, futuro }
@@ -28,7 +28,8 @@ class _PlanosScreenState extends ConsumerState<PlanosScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const TituloMes(),
+        // O Orçamento tem os próprios meses; o mês do app vale só no Futuro.
+        title: _aba == AbaPlanos.orcamento ? const Text('Planejar') : const TituloMes(),
       ),
       body: SafeArea(
         bottom: false,
@@ -44,7 +45,7 @@ class _PlanosScreenState extends ConsumerState<PlanosScreen> {
             ),
             Expanded(
               child: switch (_aba) {
-                AbaPlanos.orcamento => const OrcamentoMensal(),
+                AbaPlanos.orcamento => const PlanejarTab(),
                 AbaPlanos.futuro => const FuturoScreen(embutido: true),
               },
             ),
