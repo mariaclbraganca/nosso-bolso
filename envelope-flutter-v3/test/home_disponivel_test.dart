@@ -61,4 +61,36 @@ void main() {
     expect(find.text('FATURAS DOS CARTÕES'), findsOneWidget);
     expect(find.text(brl(2395.99)), findsOneWidget); // 2.339,99 + 56 no crédito
   });
+
+  testWidgets('Mês que passou do orçado fica negativo e explica o motivo', (t) async {
+    final l = LimiteMes(
+      mes: '2026-10',
+      receitas: const [{'tipo': 'dinheiro', 'valor': 9000.0}],
+      contasDoMes: const [],
+      compromissos: const [],
+      envelopes: const [
+        {'id': 'm', 'valor_planejado': 1000},
+        {'id': 's', 'valor_planejado': 0},
+      ],
+      compras: const [
+        (valor: 1010, envelopeId: 'm', forma: 'pix'),
+        (valor: 2400, envelopeId: 's', forma: 'pix'),
+      ],
+    );
+    expect(l.selo, SeloMes.acimaDoOrcamento);
+    await t.pumpWidget(ProviderScope(
+      overrides: [
+        cartoesProvider.overrideWith((ref) async => const [Cartao.padrao]),
+        faturaDoCartaoProvider.overrideWith((ref, a) => 0),
+      ],
+      child: MaterialApp(
+        theme: nossoBolsoTheme(),
+        home: Scaffold(body: SingleChildScrollView(child: CartaoDisponivel(limite: l))),
+      ),
+    ));
+    await t.pump();
+    expect(find.text(brl(-2410)), findsOneWidget);
+    expect(find.text('Acima do orçamento de ${brl(1000)} · já gastou ${brl(3410)}'), findsOneWidget);
+    expect(find.text('${brl(2400)} foram em categorias sem orçado'), findsOneWidget);
+  });
 }

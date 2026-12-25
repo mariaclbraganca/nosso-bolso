@@ -90,7 +90,7 @@ Fala? falaDoInicio({
 
   // 4. Astrix: gasto acima do ritmo do mês
   if (ehMesAtual && l.totalOrcado > 0) {
-    final usado = (l.gastoNoOrcamento + l.pendenteDeEnvelope) / l.totalOrcado;
+    final usado = (l.comprasDoMes + l.pendenteDeEnvelope) / l.totalOrcado;
     final tempo = hoje.day / DateTime(hoje.year, hoje.month + 1, 0).day;
     if (usado > tempo + 0.10) {
       return _f(UnicornType.astrix, UnicornMood.thinking,

@@ -30,7 +30,7 @@ void main() {
     }
   });
 
-  test('Compra em categoria sem orçado não come o pode gastar', () {
+  test('Compra em categoria sem orçado também desconta do pode gastar', () {
     final l = LimiteMes(
       mes: '2026-12',
       receitas: const [],
@@ -46,7 +46,7 @@ void main() {
         (valor: 50, envelopeId: null, forma: 'credito'),
       ],
     );
-    expect(l.podeGastar, 650); // 1000 − 300 − 50 sem categoria
+    expect(l.podeGastar, -750); // 1000 − 300 − 1400 − 50 sem categoria
     expect(l.foraDoOrcamento, 1400);
   });
 }

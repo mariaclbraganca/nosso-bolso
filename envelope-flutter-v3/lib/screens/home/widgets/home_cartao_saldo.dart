@@ -99,7 +99,7 @@ class CartaoDisponivel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = limite;
-    final gasto = l.gastoNoOrcamento + l.pendenteDeEnvelope;
+    final gasto = l.comprasDoMes + l.pendenteDeEnvelope;
     final usado = l.totalOrcado > 0 ? (gasto / l.totalOrcado).clamp(0.0, 1.0) : 1.0;
     const branco = Colors.white;
     final legenda = NBText.legenda.copyWith(color: const Color(0xE6FFFFFF));
@@ -130,7 +130,7 @@ class CartaoDisponivel extends StatelessWidget {
             ),
             if (l.foraDoOrcamento > 0.004) ...[
               const SizedBox(height: 8),
-              Text('Fora do orçamento: ${brl(l.foraDoOrcamento)} em categorias sem orçado', style: legenda),
+              Text('${brl(l.foraDoOrcamento)} foram em categorias sem orçado', style: legenda),
             ],
             if (l.semCobertura > 0.004) ...[
               const SizedBox(height: 8),

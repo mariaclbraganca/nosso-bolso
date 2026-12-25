@@ -153,13 +153,13 @@ class LimiteMes {
   /// Falta dinheiro no ciclo do salário (sai da reserva no mês seguinte).
   double get faltaNoCiclo => _max0(-resultadoProjetado);
 
-  /// Gasto nas categorias com orçado ou estimativa; o resto é fora do orçamento.
+  /// Gasto nas categorias com orçado ou estimativa. O resto só explica o excesso.
   double get gastoNoOrcamento => envelopes.where((e) => orcadoDe(e) > 0 || estimativaDe(e) > 0).fold(0.0, (s, e) => s + realizadoDe(e));
   double get foraDoOrcamento => _max0(comprasDoMes - gastoNoOrcamento);
 
-  /// Pode gastar ainda: o que resta nas categorias com orçado. Compra em
-  /// categoria sem orçado aparece à parte e não come o que foi separado.
-  double get podeGastar => totalOrcado - gastoNoOrcamento - pendenteDeEnvelope;
+  /// Pode gastar ainda: o orçado menos TODO gasto do mês, com ou sem orçado na
+  /// categoria. Negativo = quanto a família passou do que planejou.
+  double get podeGastar => totalOrcado - comprasDoMes - pendenteDeEnvelope;
 
   /// Até o próximo salário: o que falta nas contas do mês + no ciclo.
   double get saiDaReservaAteOSalario => caixa.faltaNoMes + faltaNoCiclo;

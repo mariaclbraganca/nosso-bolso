@@ -142,12 +142,15 @@ Widget? previaDaCompra({
   return PreviaImpacto(
     titulo: parcelas > 1 ? 'Efeito desta compra neste mês' : 'Efeito desta compra',
     linhas: [
-      (rotulo: 'Pode gastar ainda no mês', agora: agora, depois: semOrcado ? agora : agora - v),
-      if (semOrcado) (rotulo: 'Fora do orçamento', agora: l.foraDoOrcamento, depois: l.foraDoOrcamento + v),
+      (rotulo: 'Pode gastar ainda no mês', agora: agora, depois: agora - v),
       if (env != null && !semOrcado) (rotulo: 'Categoria ${env['nome_envelope']}', agora: dispEnv!, depois: dispEnv - v),
       if (forma == 'credito') (rotulo: 'Fatura ${fatura.nome}', agora: fatura.valor, depois: fatura.valor + v),
     ],
-    alerta: dispEnv != null && !semOrcado && dispEnv - v < 0 ? '${env!['nome_envelope']} fica ${brl(v - dispEnv)} acima do orçado.' : null,
+    alerta: semOrcado
+        ? '${env['nome_envelope']} não tem orçado: o gasto sai do que resta no mês.'
+        : dispEnv != null && dispEnv - v < 0
+            ? '${env!['nome_envelope']} fica ${brl(v - dispEnv)} acima do orçado.'
+            : null,
     parcelas: parcelas > 1
         ? (total: parcelas, valor: valorParcela(total, parcelas), primeira: v, soma: total, meses: [for (var k = 0; k < parcelas; k++) abvMes(somarMeses(fatura.mes, k))])
         : null,
