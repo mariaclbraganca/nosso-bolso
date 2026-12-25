@@ -24,8 +24,8 @@ String _norm(Object? s) => (s as String? ?? '')
     .replaceAll(RegExp('[éê]'), 'e')
     .trim();
 
-/// A conta é a fatura de um cartão? ("Fatura Aruã", "Fatura Nubank",
-/// "Cartão Alanna" quando há um cartão com esse nome.)
+/// A conta é a fatura de um cartão? ("Fatura Azul", "Fatura Nubank",
+/// "Cartão Bia" quando há um cartão com esse nome.)
 bool ehContaDeCartao(Map<String, dynamic> conta, Iterable<String> nomesCartoes) {
   final n = _norm(conta['nome']);
   return n.startsWith('fatura') || nomesCartoes.any((c) => _norm(c) == n);

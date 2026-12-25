@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode, defaultTargetPlatform, TargetPlatform;
 import 'package:http/http.dart' as http;
 import '../constants.dart';
+import 'sino_familia.dart';
 
 /// Erro de API que carrega a mensagem `detail` do backend e o status HTTP.
 ///
@@ -94,6 +95,7 @@ class ApiService {
     );
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
+      SinoFamilia.gravou();
       return jsonDecode(response.body);
     }
     throw ApiException(_extrairDetail(response.body, response.statusCode), response.statusCode);
@@ -108,6 +110,7 @@ class ApiService {
     );
 
     if (response.statusCode == 200) {
+      SinoFamilia.gravou();
       return jsonDecode(response.body);
     }
     throw Exception('Falha ao atualizar: ${response.body}');
@@ -122,6 +125,7 @@ class ApiService {
     );
 
     if (response.statusCode == 200) {
+      SinoFamilia.gravou();
       return jsonDecode(response.body);
     }
     throw ApiException(_extrairDetail(response.body, response.statusCode), response.statusCode);
@@ -139,6 +143,7 @@ class ApiService {
       final error = jsonDecode(response.body);
       throw error['detail'] ?? 'Erro ao deletar';
     }
+    SinoFamilia.gravou();
   }
 
   /// Headers públicos para uso em chamadas diretas com http.get/post/etc.

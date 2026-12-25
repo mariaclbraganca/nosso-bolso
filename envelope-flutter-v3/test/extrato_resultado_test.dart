@@ -15,12 +15,12 @@ void main() {
     {'nome': 'Energia', 'valor': 300.0, 'pago': true}, // paga sem lançamento
     {'nome': 'Internet', 'valor': 100.0, 'pago': false, 'valor_pago': 40.0}, // paga em parte
     {'nome': 'Gás', 'valor': 90.0, 'pago': false},
-    {'nome': 'Fatura Aruã', 'valor': 7000.0, 'pago': true},
-    {'nome': 'Cartão Alanna', 'valor': 300.0, 'pago': true},
+    {'nome': 'Fatura Azul', 'valor': 7000.0, 'pago': true},
+    {'nome': 'Cartão Bia', 'valor': 300.0, 'pago': true},
   ];
 
   test('Resumo: gasto = compras + contas pagas, sem faturas de cartão', () {
-    final r = calcularResumoMes(transacoes: txs, mes: '2026-10', contas: contas, nomesCartoes: ['Nubank', 'Cartão Alanna']);
+    final r = calcularResumoMes(transacoes: txs, mes: '2026-10', contas: contas, nomesCartoes: ['Nubank', 'Cartão Bia']);
     expect(r.ganho, 3000);
     expect(r.compras, 1000);
     expect(r.contasPagas, 1140); // 800 + 300 + 40
@@ -30,7 +30,7 @@ void main() {
 
   test('Conta com nome de cartão ou começando com "Fatura" é fatura', () {
     expect(ehContaDeCartao({'nome': 'Fatura Nubank'}, const []), isTrue);
-    expect(ehContaDeCartao({'nome': 'cartao alanna'}, ['Cartão Alanna']), isTrue);
-    expect(ehContaDeCartao({'nome': 'Condomínio'}, ['Cartão Alanna']), isFalse);
+    expect(ehContaDeCartao({'nome': 'cartao bia'}, ['Cartão Bia']), isTrue);
+    expect(ehContaDeCartao({'nome': 'Condomínio'}, ['Cartão Bia']), isFalse);
   });
 }

@@ -23,7 +23,7 @@ void main() {
         {'nome': 'Aluguel da casa', 'tipo': 'eventual', 'valor': 1150.0, 'recebido': false},
       ],
       contasDoMes: const [
-        {'nome': 'Fatura Aruã', 'valor': 7058.46, 'valor_pago': 5370.38},
+        {'nome': 'Fatura Azul', 'valor': 7058.46, 'valor_pago': 5370.38},
         {'nome': 'Recorrentes', 'valor': 5173.25, 'recorrente': true},
       ],
       compromissos: const [

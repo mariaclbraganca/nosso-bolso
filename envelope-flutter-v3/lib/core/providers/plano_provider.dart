@@ -50,7 +50,7 @@ bool _doMes(Map<String, dynamic> p, String mes) {
 /// Forma de pagamento de uma despesa. Lançamentos antigos sem forma vieram da
 /// captura do cartão; no envelope de VA, a forma é sempre VA. Compra de outro
 /// cartão (campo cartao_id de um cartão não principal, ou o envelope antigo
-/// "Cartão Alanna") é 'outro_cartao': não cai na fatura do Nubank.
+/// "Cartão Bia") é 'outro_cartao': não cai na fatura do Nubank.
 String formaDaDespesa(Map<String, dynamic> t, Set<String> idsVa,
     {Set<String> idsOutroCartao = const {}, Set<String> cartoesOutros = const {}}) {
   if (idsVa.contains(t['envelope_id'])) return 'va';

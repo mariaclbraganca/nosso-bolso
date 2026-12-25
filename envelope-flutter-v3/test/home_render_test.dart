@@ -15,7 +15,7 @@ import 'package:nosso_bolso_v3/ui/theme/nb_theme.dart';
 class _Perfil extends PerfilUsuarioNotifier {
   @override
   Future<Map<String, dynamic>?> build() async =>
-      {'id': 'u1', 'familia_id': 'f1', 'role': 'admin', 'nome': 'Frederico', 'familias': {'nome': 'Filhos de Rá'}};
+      {'id': 'u1', 'familia_id': 'f1', 'role': 'admin', 'nome': 'Ana', 'familias': {'nome': 'Família Teste'}};
 }
 
 void main() {
@@ -31,8 +31,8 @@ void main() {
         envelopesProvider.overrideWith((ref) => Stream.value(envelopes)),
         saldoGeralProvider.overrideWith((ref) => Stream.value(1240.0)),
         listaUsuariosProvider.overrideWith((ref) => Stream.value([
-              {'id': 'u1', 'nome': 'Frederico'},
-              {'id': 'u2', 'nome': 'Alanna'},
+              {'id': 'u1', 'nome': 'Ana'},
+              {'id': 'u2', 'nome': 'Bia'},
             ])),
         transacoesStreamProvider.overrideWith((ref) => Stream.value(<Map<String, dynamic>>[])),
         comprasPendentesProvider.overrideWith((ref) async => []),

@@ -430,7 +430,7 @@ class ChipNB extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icone != null) ...[icone!, const SizedBox(width: 6)],
-                Text(rotulo, style: NBText.rotulo.copyWith(fontSize: 14, color: selecionado ? NBColors.papel : NBColors.tinta)),
+                Flexible(child: Text(rotulo, style: NBText.rotulo.copyWith(fontSize: 14, color: selecionado ? NBColors.papel : NBColors.tinta))),
               ],
             ),
           ),

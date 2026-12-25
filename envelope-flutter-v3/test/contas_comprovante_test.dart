@@ -7,7 +7,7 @@ import 'package:nosso_bolso_v3/screens/planos/contas_tab.dart';
 
 void main() {
   const nu = Cartao(id: 'n', nome: 'Nubank', diaFechamento: 30, diaVencimento: 7, principal: true);
-  const al = Cartao(id: 'a', nome: 'Cartão Alanna', diaFechamento: 7, diaVencimento: 14);
+  const al = Cartao(id: 'a', nome: 'Cartão Bia', diaFechamento: 7, diaVencimento: 14);
 
   test('sem IA: casa a conta pelo valor que falta, só se for única', () {
     final contas = [
@@ -22,19 +22,19 @@ void main() {
 
   test('fatura já lançada como conta não aparece duas vezes', () {
     final cartoes = [nu, al];
-    expect(faturaJaLancada(nu, cartoes, [{'nome': 'Fatura Aruã'}]), isTrue);
-    expect(faturaJaLancada(nu, cartoes, [{'nome': 'Fatura Cartão Alanna'}]), isFalse);
-    expect(faturaJaLancada(al, cartoes, [{'nome': 'Cartão Alanna'}]), isTrue);
+    expect(faturaJaLancada(nu, cartoes, [{'nome': 'Fatura Azul'}]), isTrue);
+    expect(faturaJaLancada(nu, cartoes, [{'nome': 'Fatura Cartão Bia'}]), isFalse);
+    expect(faturaJaLancada(al, cartoes, [{'nome': 'Cartão Bia'}]), isTrue);
     expect(faturaJaLancada(al, cartoes, [{'nome': 'Fatura Nubank'}]), isFalse);
-    expect(faturaJaLancada(al, cartoes, [{'nome': 'Fatura Cartão Alanna'}]), isTrue);
+    expect(faturaJaLancada(al, cartoes, [{'nome': 'Fatura Cartão Bia'}]), isTrue);
     // nomes reais de dezembro/2026, com e sem a tabela de cartões
-    final dez = [{'nome': 'Fatura Aruã'}, {'nome': 'Cartão Alanna'}];
+    final dez = [{'nome': 'Fatura Azul'}, {'nome': 'Cartão Bia'}];
     expect(faturaJaLancada(nu, cartoes, dez), isTrue);
     expect(faturaJaLancada(al, cartoes, dez), isTrue);
     expect(faturaJaLancada(Cartao.padrao, const [Cartao.padrao], dez), isTrue);
-    expect(faturaJaLancada(Cartao.padrao, const [Cartao.padrao], [{'nome': 'Cartão Alanna'}]), isFalse);
-    // pagar a fatura da Alanna pelo app não esconde a do Nubank
-    expect(faturaJaLancada(nu, cartoes, [{'nome': 'Fatura Cartão Alanna'}]), isFalse);
+    expect(faturaJaLancada(Cartao.padrao, const [Cartao.padrao], [{'nome': 'Cartão Bia'}]), isFalse);
+    // pagar a fatura da Bia pelo app não esconde a do Nubank
+    expect(faturaJaLancada(nu, cartoes, [{'nome': 'Fatura Cartão Bia'}]), isFalse);
   });
 
   test('ids aceitos pela API do Decision 2', () {

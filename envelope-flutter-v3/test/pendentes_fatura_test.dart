@@ -5,7 +5,7 @@ import 'package:nosso_bolso_v3/core/providers/plano_provider.dart';
 void main() {
   final transacoes = <Map<String, dynamic>>[
     {'id': 't1', 'tipo': 'despesa', 'valor': 20.0, 'data': '2026-12-02', 'envelope_id': 'mercado'},
-    {'id': 't2', 'tipo': 'despesa', 'valor': 4.30, 'data': '2026-12-03', 'envelope_id': 'alanna'},
+    {'id': 't2', 'tipo': 'despesa', 'valor': 4.30, 'data': '2026-12-03', 'envelope_id': 'bia'},
   ];
 
   group('pendentesSemLancamento', () {
@@ -34,9 +34,9 @@ void main() {
   });
 
   test('envelope de outro cartão não entra no crédito do Nubank, mas conta no mês', () {
-    expect(ehEnvelopeOutroCartao({'nome_envelope': 'Cartão Alanna'}), isTrue);
+    expect(ehEnvelopeOutroCartao({'nome_envelope': 'Cartão Bia'}), isTrue);
     expect(ehEnvelopeOutroCartao({'nome_envelope': 'Mercado'}), isFalse);
-    final compras = comprasDoMes(transacoes, const [], const {}, idsOutroCartao: {'alanna'});
+    final compras = comprasDoMes(transacoes, const [], const {}, idsOutroCartao: {'bia'});
     expect(compras.map((c) => c.forma), ['credito', 'outro_cartao']);
   });
 

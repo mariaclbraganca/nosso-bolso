@@ -27,10 +27,7 @@ class _PlanosScreenState extends ConsumerState<PlanosScreen> {
     };
 
     return Scaffold(
-      appBar: AppBar(
-        // O Orçamento tem os próprios meses; o mês do app vale só no Futuro.
-        title: _aba == AbaPlanos.orcamento ? const Text('Planejar') : const TituloMes(),
-      ),
+      appBar: AppBar(title: const Text('Planejar')),
       body: SafeArea(
         bottom: false,
         child: Column(

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/plano/plano_mes.dart';
 import '../../../core/providers/mes_provider.dart';
 import '../../../core/providers/plano_provider.dart';
 import '../../../core/providers/usuarios_provider.dart';
@@ -9,7 +8,6 @@ import '../../../core/services/api_service.dart';
 import '../../../core/utils/moeda.dart';
 import '../../../ui/components/nb_components.dart';
 import '../../../ui/theme/nb_theme.dart';
-import '../../../ui/unicorn/unicorn.dart';
 import '../../sheets/comum.dart';
 
 String _valorTexto(num? v) => v == null || v == 0 ? '' : v.toStringAsFixed(2).replaceAll('.', ',');
@@ -230,78 +228,4 @@ class _SheetCompromissoState extends ConsumerState<SheetCompromisso> {
       botao: BotaoPrincipal(rotulo: 'Salvar', carregando: _salvando, onPressed: _salvar),
     );
   }
-}
-
-/// Lista de parcelas e assinaturas ativas, com quantas faltam e o fim.
-class CompromissosScreen extends StatelessWidget {
-  const CompromissosScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Lançamentos futuros')),
-        body: const ListaCompromissos(),
-      );
-}
-
-/// Parcelas e assinaturas das próximas faturas (arrastar para remover).
-class ListaCompromissos extends ConsumerWidget {
-  const ListaCompromissos({super.key});
-
-  Future<void> _remover(WidgetRef ref, Map<String, dynamic> c) async {
-    try {
-      await ApiService.delete('/plano/cartao/${c['id']}');
-      ref.invalidate(compromissosCartaoProvider);
-    } catch (e) {
-      avisar(mensagemErro(e), erro: true);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final mesFatura = somarMeses(ref.watch(mesAtualProvider), 1);
-    return ref.watch(compromissosCartaoProvider).when(
-            loading: () => const UnicornCarregando(),
-            error: (e, _) => UnicornErro(mensagem: mensagemErro(e), onTentar: () => ref.invalidate(compromissosCartaoProvider)),
-            data: (lista) {
-              final ativos = [
-                for (final c in lista)
-                  if (itemNaFatura(c, mesFatura) != null || mesesEntre(mesFatura, c['mes_fatura'] as String) > 0) c,
-              ];
-              if (ativos.isEmpty) {
-                return const UnicornVazio(titulo: 'Nenhum lançamento futuro', texto: 'Não há parcelas nem assinaturas nas próximas faturas.');
-              }
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(NBSpacing.margemTela, NBSpacing.s, NBSpacing.margemTela, NBSpacing.x4),
-                children: [
-                  for (final c in ativos)
-                    Dismissible(
-                      key: ValueKey(c['id']),
-                      direction: DismissDirection.endToStart,
-                      background: Container(
-                        alignment: Alignment.centerRight,
-                        padding: const EdgeInsets.only(right: 20),
-                        child: const Icon(Icons.delete_outline, color: NBColors.estouro),
-                      ),
-                      onDismissed: (_) => _remover(ref, c),
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(c['descricao'] as String? ?? '', style: NBText.corpo),
-                        subtitle: Text(_fimDoCompromisso(c), style: NBText.legenda),
-                        trailing: Text(brl((c['valor'] as num?) ?? 0), style: NBText.rotulo),
-                      ),
-                    ),
-                ],
-              );
-            },
-          );
-  }
-}
-
-/// "assinatura" ou "última parcela na fatura de março de 2027".
-String _fimDoCompromisso(Map<String, dynamic> c) {
-  final total = (c['total_parcelas'] as num?)?.toInt();
-  if (total == null) return 'Assinatura · cobrança mensal';
-  final atual = (c['parcela_atual'] as num).toInt();
-  final ultima = somarMeses(c['mes_fatura'] as String, total - atual);
-  return 'Última parcela na fatura de ${mesLabelLongo(ultima).toLowerCase()}';
 }

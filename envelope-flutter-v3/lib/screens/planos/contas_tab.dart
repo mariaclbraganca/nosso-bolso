@@ -25,8 +25,8 @@ export '../../core/plano/contas_lista.dart';
 
 String _norm(Object? s) => (s as String? ?? '').toLowerCase().replaceAll(RegExp('[ãâá]'), 'a').trim();
 
-/// A fatura deste cartão já virou conta no mês? ("Fatura Nubank", "Fatura Aruã"
-/// para o principal; "Cartão Alanna" ou "Fatura Cartão Alanna" para os outros.)
+/// A fatura deste cartão já virou conta no mês? ("Fatura Nubank", "Fatura Azul"
+/// para o principal; "Cartão Bia" ou "Fatura Cartão Bia" para os outros.)
 bool faturaJaLancada(Cartao cartao, List<Cartao> todos, List<Map<String, dynamic>> contas) {
   final outros = [for (final c in todos) if (c.id != cartao.id) _norm(c.nome).replaceFirst('cartao ', '')];
   final meu = _norm(cartao.nome).replaceFirst('cartao ', '');

@@ -172,14 +172,4 @@ class LimiteMes {
 
   double get economiaEmEnvelopes =>
       envelopes.fold(0.0, (s, e) => s + (disponivelDe(e) > 0 ? disponivelDe(e) : 0));
-
-  /// Limite dos próximos meses: salário garantido − mesma provisão − parcelas
-  /// que ainda faltam (sem receitas eventuais).
-  List<({String mes, double limite})> proximosMeses(int n) => [
-        for (var k = 1; k <= n; k++)
-          (
-            mes: somarMeses(mes, k),
-            limite: salario - provisaoContas - comprometidoNaFatura(compromissos, somarMeses(mes, k + 1)),
-          ),
-      ];
 }

@@ -19,9 +19,9 @@ class _Perfil extends PerfilUsuarioNotifier {
         'id': 'u1',
         'familia_id': 'f1',
         'role': 'admin',
-        'nome': 'Frederico',
-        'email': 'fred@exemplo.com',
-        'familias': {'nome': 'Filhos de Rá', 'codigo_acesso': 'AB12CD'},
+        'nome': 'Ana',
+        'email': 'ana@exemplo.com',
+        'familias': {'nome': 'Família Teste', 'codigo_acesso': 'AB12CD'},
       };
 }
 
@@ -37,8 +37,8 @@ void main() {
   testWidgets('Configurações mostra o usuário e confirma antes de sair', (t) async {
     await abrirConfig(t);
     expect(t.takeException(), isNull);
-    expect(find.text('Frederico'), findsOneWidget);
-    expect(find.textContaining('Filhos de Rá'), findsOneWidget);
+    expect(find.text('Ana'), findsOneWidget);
+    expect(find.textContaining('Família Teste'), findsOneWidget);
 
     await t.scrollUntilVisible(find.text('Sair da conta'), 200);
     await t.tap(find.text('Sair da conta'));
@@ -170,8 +170,8 @@ void main() {
       overrides: [
         perfilUsuarioLogadoProvider.overrideWith(_Perfil.new),
         listaUsuariosProvider.overrideWith((ref) => Stream.value([
-              {'id': 'u1', 'nome': 'Frederico', 'role': 'admin', 'email': 'fred@exemplo.com'},
-              {'id': 'u2', 'nome': 'Alanna', 'role': 'membro'},
+              {'id': 'u1', 'nome': 'Ana', 'role': 'admin', 'email': 'ana@exemplo.com'},
+              {'id': 'u2', 'nome': 'Bia', 'role': 'membro'},
             ])),
       ],
       child: MaterialApp(theme: nossoBolsoTheme(), home: const PerfilFamiliaScreen()),
@@ -179,8 +179,8 @@ void main() {
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
     expect(find.text('AB12CD'), findsOneWidget);
-    expect(find.text('Frederico (você)'), findsOneWidget);
-    expect(find.text('Alanna'), findsOneWidget);
+    expect(find.text('Ana (você)'), findsOneWidget);
+    expect(find.text('Bia'), findsOneWidget);
     expect(find.text('admin'), findsOneWidget);
     expect(find.text('membro'), findsOneWidget);
     expect(find.widgetWithText(TextField, 'Seu nome'), findsOneWidget);

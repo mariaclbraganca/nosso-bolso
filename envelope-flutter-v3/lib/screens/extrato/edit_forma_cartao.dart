@@ -59,3 +59,11 @@ Map<String, dynamic> camposFormaCartao({
     if (mudouCartao && novoCartao == null) 'limpar_cartao': true,
   };
 }
+
+/// O que dizer ao salvar: numa compra parcelada, as próximas parcelas acompanham.
+String avisoDaEdicao(Object? parcelas) => switch (parcelas) {
+      'mudaram' => 'Transação atualizada. As próximas parcelas mudaram junto.',
+      'sairam' => 'Transação atualizada. As próximas parcelas saíram do cartão.',
+      'voltaram' => 'Transação atualizada. As próximas parcelas voltaram para o cartão.',
+      _ => 'Transação atualizada com sucesso!',
+    };

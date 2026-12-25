@@ -16,7 +16,6 @@ import 'package:nosso_bolso_v3/core/providers/fixos_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/envelopes_provider.dart';
 import 'package:nosso_bolso_v3/screens/shell/modulos_saude.dart';
 import 'package:nosso_bolso_v3/screens/planos/contas_tab.dart';
-import 'package:nosso_bolso_v3/screens/planos/futuro_screen.dart';
 import 'package:nosso_bolso_v3/screens/planos/planos_screen.dart';
 
 class _Perfil extends PerfilUsuarioNotifier {
@@ -98,15 +97,6 @@ void main() {
     await abrirAbas(t, ['Orçamento']);
     expect(find.text('Contas'), findsNothing); // Contas fica na barra de Finanças
     expect(find.text('Metas'), findsNothing); // Metas ficam em Patrimônio e reserva
-  });
-  testWidgets('Futuro: próximos meses, parcelas e simulações', (t) async {
-    await t.pumpWidget(ProviderScope(overrides: planos, child: MaterialApp(theme: nossoBolsoTheme(), home: const FuturoScreen())));
-    await t.pump(const Duration(milliseconds: 500));
-    expect(t.takeException(), isNull);
-    expect(find.text('PRÓXIMOS MESES'), findsOneWidget);
-    expect(find.text('Depois das categorias'), findsOneWidget);
-    await abrirAbas(t, ['Parcelas', 'Simulações']);
-    expect(find.text('Simular um cenário'), findsOneWidget);
   });
   testWidgets('Contas: fixos e boletos na mesma lista', (t) async {
     // As contas do teste são de outubro: fixa o mês para o teste não depender da data de hoje.

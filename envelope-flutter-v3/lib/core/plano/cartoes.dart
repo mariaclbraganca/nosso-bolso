@@ -1,5 +1,5 @@
 /// Cartões de crédito da família, cada um com o próprio ciclo de fatura
-/// (Nubank fecha dia 30 e vence dia 7; o da Alanna fecha dia 7 e vence dia 14).
+/// (Nubank fecha dia 30 e vence dia 7; o da Bia fecha dia 7 e vence dia 14).
 library;
 
 import 'fatura_cartao.dart' show somarMeses;

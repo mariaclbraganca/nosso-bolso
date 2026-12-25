@@ -6,7 +6,7 @@ String _norm(Object? s) => (s as String? ?? '')
     .replaceAll(RegExp('[ãâá]'), 'a')
     .trim();
 
-/// Envelope de outro cartão (ex.: "Cartão Alanna", o cartão próprio dela).
+/// Envelope de outro cartão (ex.: "Cartão Bia", o cartão próprio dela).
 /// As compras dele contam como gasto do mês, mas não caem na fatura do Nubank:
 /// esse cartão é pago pela conta fixa de mesmo nome.
 bool ehEnvelopeOutroCartao(Map<String, dynamic> env) => _norm(env['nome_envelope']).startsWith('cartao ');

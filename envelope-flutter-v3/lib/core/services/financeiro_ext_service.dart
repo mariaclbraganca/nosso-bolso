@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kReleaseMode, kIsWeb, defaultTarge
 import 'package:http/http.dart' as http;
 import '../constants.dart';
 import 'api_service.dart' show ApiException;
+import 'sino_familia.dart';
 
 /// Extrai o `detail` de um corpo de erro do backend (formato {"detail": "..."}).
 String _detailDe(String body, int status) {
@@ -25,6 +26,8 @@ class FinanceiroExtService {
   static const String _prodUrl = 'https://nosso-bolso-api.onrender.com';
 
   static String get baseUrl {
+    const definida = String.fromEnvironment('API_URL'); // servidor local nos testes
+    if (definida.isNotEmpty) return definida;
     if (kReleaseMode) return _prodUrl;
     if (!kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.android ||
@@ -55,20 +58,27 @@ class FinanceiroExtService {
   static Future<Map<String, dynamic>> _post(String url, Map<String, dynamic> body) async {
     final res = await http.post(Uri.parse(url), headers: _headers(json: true), body: jsonEncode(body))
         .timeout(_kTimeout);
-    if (res.statusCode >= 200 && res.statusCode < 300) return jsonDecode(res.body) as Map<String, dynamic>;
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      SinoFamilia.gravou();
+      return jsonDecode(res.body) as Map<String, dynamic>;
+    }
     throw ApiException(_detailDe(res.body, res.statusCode), res.statusCode);
   }
 
   static Future<Map<String, dynamic>> _patch(String url, Map<String, dynamic> body) async {
     final res = await http.patch(Uri.parse(url), headers: _headers(json: true), body: jsonEncode(body))
         .timeout(_kTimeout);
-    if (res.statusCode == 200) return jsonDecode(res.body) as Map<String, dynamic>;
+    if (res.statusCode == 200) {
+      SinoFamilia.gravou();
+      return jsonDecode(res.body) as Map<String, dynamic>;
+    }
     throw ApiException(_detailDe(res.body, res.statusCode), res.statusCode);
   }
 
   static Future<void> _delete(String url) async {
     final res = await http.delete(Uri.parse(url), headers: _headers()).timeout(_kTimeout);
     if (res.statusCode != 200) throw ApiException(_detailDe(res.body, res.statusCode), res.statusCode);
+    SinoFamilia.gravou();
   }
 
   /// GET que devolve lista sob uma chave (o backend às vezes devolve {"key": [...]}

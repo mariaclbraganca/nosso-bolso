@@ -73,13 +73,14 @@ class _EditTransacaoSheetState extends ConsumerState<EditTransacaoSheet> {
 
     setState(() => _salvando = true);
     try {
+      Map<String, dynamic> salva;
       try {
-        await ApiService.put('/transacoes/$id', payload);
+        salva = await ApiService.put('/transacoes/$id', payload);
       } catch (_) {
-        await ApiService.patch('/transacoes/$id', payload);
+        salva = await ApiService.patch('/transacoes/$id', payload);
       }
       HapticFeedback.mediumImpact();
-      avisar('Transação atualizada com sucesso!');
+      avisar(avisoDaEdicao(salva['parcelas_futuras']));
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       avisar(mensagemErro(e), erro: true);

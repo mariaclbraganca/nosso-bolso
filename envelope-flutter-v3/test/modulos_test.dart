@@ -16,7 +16,7 @@ import 'package:nosso_bolso_v3/ui/theme/nb_theme.dart';
 
 class _Perfil extends PerfilUsuarioNotifier {
   @override
-  Future<Map<String, dynamic>?> build() async => {'id': 'u', 'familia_id': 'f', 'nome': 'Frederico Rosa'};
+  Future<Map<String, dynamic>?> build() async => {'id': 'u', 'familia_id': 'f', 'nome': 'Ana Souza'};
 }
 
 void main() {
@@ -47,7 +47,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
     expect(t.takeException(), isNull);
-    expect(find.text('Olá, Frederico'), findsOneWidget);
+    expect(find.text('Olá, Ana'), findsOneWidget);
     expect(find.text(brl(2666)), findsOneWidget);
     expect(find.text('Compras a confirmar'), findsOneWidget);
     expect(find.text('900 de 1800 kcal'), findsOneWidget);
@@ -81,18 +81,18 @@ void main() {
       overrides: [
         perfilUsuarioLogadoProvider.overrideWith(_Perfil.new),
         listaUsuariosProvider.overrideWith((ref) => Stream.value([
-              {'id': 'u', 'nome': 'Frederico', 'alimentacao_visivel': false},
-              {'id': 'a', 'nome': 'Alanna'},
-              {'id': 'b', 'nome': 'Alan', 'alimentacao_visivel': false},
+              {'id': 'u', 'nome': 'Ana', 'alimentacao_visivel': false},
+              {'id': 'a', 'nome': 'Bia'},
+              {'id': 'b', 'nome': 'Caio', 'alimentacao_visivel': false},
             ])),
       ],
       child: MaterialApp(theme: nossoBolsoTheme(), home: const Scaffold(appBar: null, body: Center(child: SeletorMembroSaude()))),
     ));
     await t.pump(const Duration(milliseconds: 200));
-    expect(find.text('Frederico (você)'), findsOneWidget); // abre no seu, mesmo privado
-    await t.tap(find.text('Frederico (você)'));
+    expect(find.text('Ana (você)'), findsOneWidget); // abre no seu, mesmo privado
+    await t.tap(find.text('Ana (você)'));
     await t.pumpAndSettle();
-    expect(find.text('Alanna'), findsOneWidget);
-    expect(find.text('Alan'), findsNothing);
+    expect(find.text('Bia'), findsOneWidget);
+    expect(find.text('Caio'), findsNothing);
   });
 }

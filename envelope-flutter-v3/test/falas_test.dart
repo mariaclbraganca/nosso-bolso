@@ -10,7 +10,7 @@ void main() {
     {'id': 'lazer', 'nome_envelope': 'Lazer', 'valor_planejado': 400},
   ];
   final contas = <Map<String, dynamic>>[
-    {'nome': 'Fatura Aruã', 'valor': 7058.46, 'valor_pago': 5370.38, 'pago': false, 'dia_vencimento': 7},
+    {'nome': 'Fatura Azul', 'valor': 7058.46, 'valor_pago': 5370.38, 'pago': false, 'dia_vencimento': 7},
     {'nome': 'Aluguel apartamento', 'valor': 2148.43, 'pago': false, 'dia_vencimento': 7},
     {'nome': 'Faculdade', 'valor': 586.0, 'pago': false, 'dia_vencimento': 10},
   ];
@@ -27,7 +27,7 @@ void main() {
   test('Geronimo avisa as contas que vencem em até 2 dias, juntas pelo dia', () {
     final f = falaDoInicio(l: mes(), contas: contas, pendentes: 0, hoje: seg5)!;
     expect(f.quem, UnicornType.geronimo);
-    expect(f.texto, 'Fatura Aruã e Aluguel apartamento vencem na quarta (07/10): ${brl(3836.51)}.');
+    expect(f.texto, 'Fatura Azul e Aluguel apartamento vencem na quarta (07/10): ${brl(3836.51)}.');
     expect(f.acao, AcaoFala.contas);
   });
 

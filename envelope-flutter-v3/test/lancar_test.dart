@@ -36,7 +36,7 @@ Widget _app(Widget folha, {bool comAluguel = false}) => ProviderScope(
         limiteMesProvider.overrideWith((ref) => AsyncValue.data(_limite(comAluguel: comAluguel))),
         perfilUsuarioLogadoProvider.overrideWith(() => _PerfilFixo()),
         listaUsuariosProvider.overrideWith((ref) => Stream.value([
-              {'id': 'u1', 'nome': 'Frederico Rosa'},
+              {'id': 'u1', 'nome': 'Ana Souza'},
               {'id': 'u2', 'nome': 'Ana'},
             ])),
       ],
@@ -45,7 +45,7 @@ Widget _app(Widget folha, {bool comAluguel = false}) => ProviderScope(
 
 class _PerfilFixo extends PerfilUsuarioNotifier {
   @override
-  Future<Map<String, dynamic>?> build() async => {'id': 'u1', 'nome': 'Frederico Rosa', 'familia_id': 'f1'};
+  Future<Map<String, dynamic>?> build() async => {'id': 'u1', 'nome': 'Ana Souza', 'familia_id': 'f1'};
 }
 
 void main() {

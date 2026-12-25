@@ -11,7 +11,7 @@ void main() {
   final contasOut = <Map<String, dynamic>>[
     for (final (n, v) in const [
       ('Aluguel do apartamento', 2148.43), ('Unimed', 800.87), ('Condomínio', 600.00), ('Faculdade', 586.00),
-      ('Cartão Alanna', 284.08), ('MEI', 174.10), ('Internet', 94.99), ('Água', 18.00),
+      ('Cartão Bia', 284.08), ('MEI', 174.10), ('Internet', 94.99), ('Água', 18.00),
     ])
       {'nome': n, 'valor': v, 'recorrente': true},
     {'nome': 'Resto da fatura Nubank', 'valor': 1688.08, 'recorrente': false},
@@ -78,10 +78,10 @@ void main() {
   group('outubro real (protótipo v8 e banco)', () {
     // Contas de outubro como estão em gastos_fixos.
     final contasReais = <Map<String, dynamic>>[
-      {'nome': 'Fatura Aruã', 'valor': 7058.46, 'valor_pago': 5370.38, 'recorrente': false},
+      {'nome': 'Fatura Azul', 'valor': 7058.46, 'valor_pago': 5370.38, 'recorrente': false},
       for (final (n, v) in const [
         ('Aluguel apartamento', 2148.43), ('Faculdade', 586.00), ('Água', 18.00), ('Unimed', 800.87),
-        ('Cartão Alanna', 284.08), ('MEI', 174.10), ('Internet', 96.77), ('Energia (estimativa)', 400.00),
+        ('Cartão Bia', 284.08), ('MEI', 174.10), ('Internet', 96.77), ('Energia (estimativa)', 400.00),
         ('Gás (estimativa)', 65.00), ('Condomínio (estimativa)', 600.00),
       ])
         {'nome': n, 'valor': v, 'recorrente': true, 'pago': false},
@@ -118,8 +118,8 @@ void main() {
 
     test('a fatura em duas linhas (como está hoje) dá o mesmo total', () {
       final dividida = [
-        {'nome': 'Fatura Aruã – parte paga', 'valor': 5370.38, 'pago': true},
-        {'nome': 'Fatura Aruã – restante', 'valor': 1688.08, 'pago': false},
+        {'nome': 'Fatura Azul – parte paga', 'valor': 5370.38, 'pago': true},
+        {'nome': 'Fatura Azul – restante', 'valor': 1688.08, 'pago': false},
         ...contasReais.skip(1),
       ];
       final l = real(contas: dividida);
@@ -208,9 +208,8 @@ void main() {
     expect(itemNaFatura(c, '2027-06'), isNull);
   });
 
-  test('próximos meses, economia e déficit', () {
+  test('economia e déficit', () {
     final l = outubro();
-    expect(l.proximosMeses(1).single.limite, closeTo(-580.18, 0.001)); // novembro
     expect(l.economiaEmEnvelopes, closeTo(2722 - 56, 0.001));
     expect(l.resultadoProjetado, closeTo(-4277.46, 0.001));
     expect(l.faltaNoCiclo, closeTo(4277.46, 0.001));

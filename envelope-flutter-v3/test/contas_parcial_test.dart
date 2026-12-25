@@ -10,7 +10,7 @@ void main() {
       theme: nossoBolsoTheme(),
       home: Scaffold(
         body: FixosCard(
-          fixo: const {'nome': 'Fatura Aruã', 'valor': 7058.46, 'valor_pago': 5370.38, 'pago': false, 'dia_vencimento': 7},
+          fixo: const {'nome': 'Fatura Azul', 'valor': 7058.46, 'valor_pago': 5370.38, 'pago': false, 'dia_vencimento': 7},
           selecionado: false,
           modoSelecao: false,
           onTogglePago: (_) {},
