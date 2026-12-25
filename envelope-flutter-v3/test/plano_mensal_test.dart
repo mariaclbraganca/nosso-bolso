@@ -46,11 +46,11 @@ PlanoMensal plano({bool rascunho = true, List<CategoriaPlano>? categorias, List<
     receitas: r.certas,
     incertas: r.incertas,
     contas: contasDoPlano(const [
-      {'id': 'f1', 'nome': 'Energia', 'mes': '2027-01', 'valor': 683.94, 'dia_vencimento': 10, 'pago': false},
+      {'id': 'f1', 'nome': 'Energia', 'mes': '2027-01', 'valor': 610.35, 'dia_vencimento': 10, 'pago': false},
       {'id': 'f2', 'nome': 'Internet', 'mes': '2027-01', 'valor': 100, 'dia_vencimento': 1, 'pago': true},
       {'id': 'f3', 'nome': 'Cartão Bia', 'mes': '2027-01', 'valor': 315, 'dia_vencimento': 14, 'pago': false},
     ], const [], const {
-      'f1': {'planejado': 541.29, 'boleto': {'valor': 683.94, 'vencimento': '2027-01-10', 'quem': 'Ana'}},
+      'f1': {'planejado': 480.20, 'boleto': {'valor': 610.35, 'vencimento': '2027-01-10', 'quem': 'Ana'}},
       'f2': {'pago': {'dia': '2027-01-02', 'quem': 'Bia'}},
     }),
     faturas: const [(nome: 'Fatura Ana', dia: 7, total: 3000, parcelas: 1000, paga: false)],
@@ -73,9 +73,9 @@ void main() {
     final p = plano();
     expect(p.contas.map((c) => c['nome']), ['Internet', 'Energia']);
     expect(p.contas.first['pago'], true); // o detalhe não cobre o campo pago
-    expect(p.totalContas, closeTo(783.94, 0.001));
+    expect(p.totalContas, closeTo(710.35, 0.001));
     expect(p.pagoContas, 100);
-    expect(p.sai, closeTo(783.94 + 1000 + 1200 + 90, 0.001));
+    expect(p.sai, closeTo(710.35 + 1000 + 1200 + 90, 0.001));
   });
 
   test('O que a pessoa definiu não muda quando troca a base do rascunho', () {
@@ -92,7 +92,7 @@ void main() {
     final p = plano(rascunho: false, categorias: cats(rascunho: false, definidos: {'l': 0}, gastos: {'l': 400, 'm': 1400}));
     expect(p.categorias.map((c) => c.id), ['m', 't', 'l']);
     expect(p.alemDoOrcado, 500); // 100 do mercado + 400 do lazer
-    expect(p.resultado, closeTo(5500 - 783.94 - 1000 - 1390 - 500, 0.001));
+    expect(p.resultado, closeTo(5500 - 710.35 - 1000 - 1390 - 500, 0.001));
   });
 
   test('Conta de consumo diz de onde veio o valor', () {
@@ -129,7 +129,7 @@ void main() {
     expect(find.text('Falta para fechar janeiro'), findsOneWidget);
     expect(find.text('Rascunho do Astrix'), findsOneWidget);
     expect(find.text('Boleto para confirmar'), findsOneWidget);
-    expect(find.text('Planejado ${brl(541.29)} · boleto ${brl(683.94)}'), findsOneWidget);
+    expect(find.text('Planejado ${brl(480.20)} · boleto ${brl(610.35)}'), findsOneWidget);
     expect(find.text('✓ Pago em 02/01 por Bia'), findsOneWidget);
     expect(find.text('Voltar para a sugestão (${brl(1200)})'), findsOneWidget);
     expect(find.text('Só entram quando caírem na conta'), findsOneWidget);

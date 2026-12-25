@@ -147,6 +147,7 @@ void main() {
   });
 
   testWidgets('IA: mostra chaves salvas e remove só a escolhida', (t) async {
+    SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({
       'ia_gemini_key_1': 'AIza-principal',
       'ia_gemini_key_2': 'AIza-reserva',

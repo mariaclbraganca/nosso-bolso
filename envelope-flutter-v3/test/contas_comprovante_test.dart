@@ -12,7 +12,7 @@ void main() {
   test('sem IA: casa a conta pelo valor que falta, só se for única', () {
     final contas = [
       {'id': '1', 'nome': 'Aluguel', 'valor': 1250.0},
-      {'id': '2', 'nome': 'Unimed', 'valor': 890.4},
+      {'id': '2', 'nome': 'Plano de saúde', 'valor': 890.4},
       {'id': '3', 'nome': 'Energia', 'valor': 890.4},
     ];
     expect(ComprovanteService.casarPorValor(1250, contas)?['id'], '1');
@@ -27,7 +27,7 @@ void main() {
     expect(faturaJaLancada(al, cartoes, [{'nome': 'Cartão Bia'}]), isTrue);
     expect(faturaJaLancada(al, cartoes, [{'nome': 'Fatura Nubank'}]), isFalse);
     expect(faturaJaLancada(al, cartoes, [{'nome': 'Fatura Cartão Bia'}]), isTrue);
-    // nomes reais de dezembro/2026, com e sem a tabela de cartões
+    // nomes como a família costuma escrever, com e sem a tabela de cartões
     final dez = [{'nome': 'Fatura Azul'}, {'nome': 'Cartão Bia'}];
     expect(faturaJaLancada(nu, cartoes, dez), isTrue);
     expect(faturaJaLancada(al, cartoes, dez), isTrue);
@@ -38,8 +38,8 @@ void main() {
   });
 
   test('ids aceitos pela API do Decision 2', () {
-    final ids = GeminiDecisionService.idsPara(['Água e Luz', 'Água e Luz', 'Saúde (Unimed)']);
-    expect(ids.keys.toList(), ['agua_e_luz', 'agua_e_luz_2', 'saude_unimed']);
+    final ids = GeminiDecisionService.idsPara(['Água e Luz', 'Água e Luz', 'Saúde (Plano de saúde)']);
+    expect(ids.keys.toList(), ['agua_e_luz', 'agua_e_luz_2', 'saude_plano_de_saude']);
   });
 
   test('envelope pelo histórico: mesmo estabelecimento ao menos 2 vezes', () {

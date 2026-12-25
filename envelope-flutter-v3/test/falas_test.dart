@@ -10,11 +10,11 @@ void main() {
     {'id': 'lazer', 'nome_envelope': 'Lazer', 'valor_planejado': 400},
   ];
   final contas = <Map<String, dynamic>>[
-    {'nome': 'Fatura Azul', 'valor': 7058.46, 'valor_pago': 5370.38, 'pago': false, 'dia_vencimento': 7},
-    {'nome': 'Aluguel apartamento', 'valor': 2148.43, 'pago': false, 'dia_vencimento': 7},
-    {'nome': 'Faculdade', 'valor': 586.0, 'pago': false, 'dia_vencimento': 10},
+    {'nome': 'Fatura Azul', 'valor': 6000.50, 'valor_pago': 4500.25, 'pago': false, 'dia_vencimento': 7},
+    {'nome': 'Aluguel apartamento', 'valor': 1800.0, 'pago': false, 'dia_vencimento': 7},
+    {'nome': 'Curso', 'valor': 450.0, 'pago': false, 'dia_vencimento': 10},
   ];
-  LimiteMes mes({List<CompraMes> compras = const [], List<Map<String, dynamic>>? c, double salario = 5491}) => LimiteMes(
+  LimiteMes mes({List<CompraMes> compras = const [], List<Map<String, dynamic>>? c, double salario = 5200}) => LimiteMes(
         mes: '2026-10',
         receitas: [{'tipo': 'dinheiro', 'valor': salario}],
         contasDoMes: c ?? contas,
@@ -27,7 +27,7 @@ void main() {
   test('Geronimo avisa as contas que vencem em até 2 dias, juntas pelo dia', () {
     final f = falaDoInicio(l: mes(), contas: contas, pendentes: 0, hoje: seg5)!;
     expect(f.quem, UnicornType.geronimo);
-    expect(f.texto, 'Fatura Azul e Aluguel apartamento vencem na quarta (07/10): ${brl(3836.51)}.');
+    expect(f.texto, 'Fatura Azul e Aluguel apartamento vencem na quarta (07/10): ${brl(3300.25)}.');
     expect(f.acao, AcaoFala.contas);
   });
 
@@ -63,7 +63,7 @@ void main() {
     expect(falaDoInicio(l: mes(c: pagas), contas: pagas, pendentes: 0, hoje: seg5)!.quem, UnicornType.sweet);
     final semContas = <Map<String, dynamic>>[];
     final sobra = falaDoInicio(l: mes(c: semContas), contas: semContas, pendentes: 0, hoje: seg5)!;
-    expect(sobra.texto, 'O mês está coberto pelo salário, com sobra de ${brl(5491 - 1700)}.');
+    expect(sobra.texto, 'O mês está coberto pelo salário, com sobra de ${brl(5200 - 1700)}.');
     expect(falaDoInicio(l: mes(c: semContas, salario: 0), contas: semContas, pendentes: 0, hoje: seg5), isNull);
   });
 
@@ -74,7 +74,7 @@ void main() {
     final estourou = falaDaCompra(l: l, envelope: envelopes[1], valor: 150, forma: 'credito');
     expect(estourou.quem, UnicornType.geronimo);
     expect(estourou.texto, startsWith('Lazer passou ${brl(50)} do orçado'));
-    expect(falaDaReceita(1150, 'mes').quem, UnicornType.sweet);
+    expect(falaDaReceita(1000, 'mes').quem, UnicornType.sweet);
   });
 
   test('saúde: só Sweet e Happy', () {

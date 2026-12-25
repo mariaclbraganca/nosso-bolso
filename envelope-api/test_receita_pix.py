@@ -31,7 +31,7 @@ class FalsoDb:
     def table(self, _): return Tabela(self)
 
 
-DADOS = {"familia_id": "f", "tipo": "receita", "valor": 5528.15, "data": "2026-11-05", "descricao": "Pix recebido de X"}
+DADOS = {"familia_id": "f", "tipo": "receita", "valor": 3200.40, "data": "2026-11-05", "descricao": "Pix recebido de X"}
 
 
 def test_segunda_igual_e_ignorada():

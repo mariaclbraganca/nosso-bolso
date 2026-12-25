@@ -27,14 +27,14 @@ void main() {
     final l = juntarContas(
       [
         {'id': 'f1', 'nome': 'Aluguel', 'dia_vencimento': 10, 'pago': false},
-        {'id': 'f2', 'nome': 'Unimed', 'dia_vencimento': 5, 'pago': true},
+        {'id': 'f2', 'nome': 'Plano de saúde', 'dia_vencimento': 5, 'pago': true},
       ],
       [
         {'_id': 'b1', 'nome': 'Luz', 'vencimento': '2026-10-03', 'pago': false},
         {'_id': 'b2', 'nome': 'Água', 'vencimento': '2026-10-20', 'pago': false},
       ],
     );
-    expect(l.map((c) => c['nome']), ['Luz', 'Aluguel', 'Água', 'Unimed']);
+    expect(l.map((c) => c['nome']), ['Luz', 'Aluguel', 'Água', 'Plano de saúde']);
     expect(l.first['origem'], 'boleto');
     expect(l[1]['origem'], 'fixo');
   });

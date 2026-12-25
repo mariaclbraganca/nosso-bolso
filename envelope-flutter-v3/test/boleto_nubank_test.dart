@@ -4,9 +4,9 @@ import 'package:nosso_bolso_v3/core/services/boleto_nubank.dart';
 
 void main() {
   test('Boleto novo: nome e valor do aviso', () {
-    const corpo = r'EMPRESA EXEMPLO DE ENERGIA S/A - R$ 1.683,94';
+    const corpo = r'EMPRESA EXEMPLO DE ENERGIA S/A - R$ 1.234,56';
     for (final t in ['Você tem um novo boleto $corpo', 'Você tem um novo boleto\n$corpo', 'Você tem um novo boleto: $corpo']) {
-      expect(lerAvisoBoleto(t), (tipo: 'novo', emissor: 'EMPRESA EXEMPLO DE ENERGIA S/A', valor: 1683.94));
+      expect(lerAvisoBoleto(t), (tipo: 'novo', emissor: 'EMPRESA EXEMPLO DE ENERGIA S/A', valor: 1234.56));
     }
   });
 
@@ -19,7 +19,7 @@ void main() {
 
   test('Outros avisos não são boleto', () {
     for (final t in [
-      r'Compra de R$ 183,68 aprovada em Posto Exemplo para o cartão final 1234',
+      r'Compra de R$ 120,50 aprovada em Posto Exemplo para o cartão final 1234',
       r'Você enviou R$ 50,00 para Fulano.',
       r'Pagamento com NuPay aprovado R$ 11,98 em 1x no crédito',
       'Sua fatura com vencimento em 14/12 fechou. Faça o pagamento.',

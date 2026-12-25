@@ -73,7 +73,7 @@ void main() {
       metasProvider.overrideWith((ref) async => [{'_id': 'm1', 'nome': 'Viagem', 'valor_meta': 6000.0, 'valor_atual': 3200.0, 'emoji': '✈️'}]),
       patrimonioProvider.overrideWith((ref) => Stream.value(<Map<String, dynamic>>[])),
       snapshotsPatrimonioProvider.overrideWith((ref) async => <Map<String, dynamic>>[]),
-      entradasMesProvider.overrideWith((ref, mes) async => [{'id': 'e1', 'nome': 'Salário', 'valor': 5491.0, 'tipo': 'dinheiro'}]),
+      entradasMesProvider.overrideWith((ref, mes) async => [{'id': 'e1', 'nome': 'Salário', 'valor': 5200.0, 'tipo': 'dinheiro'}]),
       compromissosCartaoProvider.overrideWith((ref) async => <Map<String, dynamic>>[]),
   ];
   testWidgets('Envelopes: todas as abas', (t) async {

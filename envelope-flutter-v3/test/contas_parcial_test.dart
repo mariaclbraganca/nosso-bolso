@@ -10,7 +10,7 @@ void main() {
       theme: nossoBolsoTheme(),
       home: Scaffold(
         body: FixosCard(
-          fixo: const {'nome': 'Fatura Azul', 'valor': 7058.46, 'valor_pago': 5370.38, 'pago': false, 'dia_vencimento': 7},
+          fixo: const {'nome': 'Fatura Azul', 'valor': 6000.50, 'valor_pago': 4500.25, 'pago': false, 'dia_vencimento': 7},
           selecionado: false,
           modoSelecao: false,
           onTogglePago: (_) {},
@@ -22,8 +22,8 @@ void main() {
         ),
       ),
     ));
-    expect(find.text(brl(1688.08)), findsOneWidget); // o número grande é o que falta
-    expect(find.text('de ${brl(7058.46)} · já pago ${brl(5370.38)}'), findsOneWidget);
+    expect(find.text(brl(1500.25)), findsOneWidget); // o número grande é o que falta
+    expect(find.text('de ${brl(6000.50)} · já pago ${brl(4500.25)}'), findsOneWidget);
     await t.tap(find.byIcon(Icons.more_vert_rounded));
     await t.pumpAndSettle();
     await t.tap(find.text('Pagar parte'));

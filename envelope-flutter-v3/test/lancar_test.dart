@@ -10,21 +10,21 @@ import 'package:nosso_bolso_v3/ui/theme/nb_theme.dart';
 
 final _envs = <Map<String, dynamic>>[
   {'id': 'pets', 'nome_envelope': 'Pets', 'valor_planejado': 100},
-  {'id': 'va', 'nome_envelope': 'Vale Alimentação', 'valor_planejado': 750},
+  {'id': 'va', 'nome_envelope': 'Vale Alimentação', 'valor_planejado': 700},
 ];
 
 LimiteMes _limite({bool comAluguel = false}) => LimiteMes(
       mes: '2026-10',
       receitas: [
-        const {'tipo': 'dinheiro', 'valor': 5491.0},
-        const {'tipo': 'vale', 'valor': 750.0},
-        if (comAluguel) const {'id': 'al', 'nome': 'Aluguel da casa', 'tipo': 'eventual', 'valor': 1150.0, 'recebido': false},
+        const {'tipo': 'dinheiro', 'valor': 5200.0},
+        const {'tipo': 'vale', 'valor': 700.0},
+        if (comAluguel) const {'id': 'al', 'nome': 'Aluguel da casa', 'tipo': 'eventual', 'valor': 1000.0, 'recebido': false},
       ],
       contasDoMes: const [
-        {'valor': 4706.47, 'recorrente': true},
+        {'valor': 4050.50, 'recorrente': true},
       ],
       compromissos: const [
-        {'descricao': 'Parcelas', 'valor': 2339.99, 'mes_fatura': '2026-11'},
+        {'descricao': 'Parcelas', 'valor': 2142.50, 'mes_fatura': '2026-11'},
       ],
       envelopes: [_envs.first],
       compras: const [(valor: 56, envelopeId: null, forma: 'credito')],
@@ -79,7 +79,7 @@ void main() {
     await t.pump();
     await t.pump();
     expect(find.text('QUEM RECEBEU'), findsNothing); // é sempre quem está logado
-    await t.enterText(find.byType(TextField).first, '1150');
+    await t.enterText(find.byType(TextField).first, '1000');
     await t.pump();
     expect(find.text('Vai sair da reserva até o salário'), findsOneWidget); // receita entra no caixa
     expect(find.textContaining('reduz o que sai da reserva'), findsOneWidget);
@@ -102,7 +102,7 @@ void main() {
     await t.pump();
     expect(find.text('Confirmar recebimento'), findsOneWidget);
     expect(find.text('DESTINO DO DINHEIRO'), findsNothing); // a prevista já sabe o destino
-    expect(find.text('1150,00'), findsOneWidget);
+    expect(find.text('1000,00'), findsOneWidget);
     await t.tap(find.text('Outra receita'));
     await t.pump();
     expect(find.text('DESTINO DO DINHEIRO'), findsOneWidget);

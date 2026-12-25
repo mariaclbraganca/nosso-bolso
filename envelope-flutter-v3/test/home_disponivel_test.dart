@@ -18,30 +18,30 @@ void main() {
     final l = LimiteMes(
       mes: '2026-10',
       receitas: const [
-        {'tipo': 'dinheiro', 'valor': 5491.0},
-        {'tipo': 'vale', 'valor': 750.0},
-        {'nome': 'Aluguel da casa', 'tipo': 'eventual', 'valor': 1150.0, 'recebido': false},
+        {'tipo': 'dinheiro', 'valor': 5200.0},
+        {'tipo': 'vale', 'valor': 700.0},
+        {'nome': 'Aluguel da casa', 'tipo': 'eventual', 'valor': 1000.0, 'recebido': false},
       ],
       contasDoMes: const [
-        {'nome': 'Fatura Azul', 'valor': 7058.46, 'valor_pago': 5370.38},
-        {'nome': 'Recorrentes', 'valor': 5173.25, 'recorrente': true},
+        {'nome': 'Fatura Azul', 'valor': 6000.50, 'valor_pago': 4500.25},
+        {'nome': 'Recorrentes', 'valor': 4460.50, 'recorrente': true},
       ],
       compromissos: const [
-        {'descricao': 'Parcelas e assinaturas', 'valor': 2339.99, 'mes_fatura': '2026-11'},
+        {'descricao': 'Parcelas e assinaturas', 'valor': 2142.50, 'mes_fatura': '2026-11'},
       ],
       envelopes: const [
-        {'id': 'mercado', 'valor_planejado': 2722},
+        {'id': 'mercado', 'valor_planejado': 2490},
       ],
       compras: const [
         (valor: 56, envelopeId: 'mercado', forma: 'credito'),
         (valor: 30, envelopeId: 'va', forma: 'va'),
       ],
-      dinheiroAnterior: 5370.38,
+      dinheiroAnterior: 4500.25,
     );
     await t.pumpWidget(ProviderScope(
       overrides: [
         cartoesProvider.overrideWith((ref) async => const [Cartao.padrao]),
-        faturaDoCartaoProvider.overrideWith((ref, a) => 2395.99),
+        faturaDoCartaoProvider.overrideWith((ref, a) => 2198.50),
       ],
       child: MaterialApp(
         theme: nossoBolsoTheme(),
@@ -51,15 +51,15 @@ void main() {
     await t.pump();
     expect(t.takeException(), isNull);
     expect(find.text('PODE GASTAR AINDA EM OUTUBRO'), findsOneWidget);
-    expect(find.text(brl(2666)), findsOneWidget);
-    expect(find.text('Vai sair da reserva: ${brl(6861.33)}'), findsOneWidget);
-    expect(find.text('para terminar de pagar as contas de outubro · se aluguel da casa cair: ${brl(5711.33)}'), findsOneWidget);
+    expect(find.text(brl(2434)), findsOneWidget);
+    expect(find.text('Vai sair da reserva: ${brl(5960.75)}'), findsOneWidget);
+    expect(find.text('para terminar de pagar as contas de outubro · se aluguel da casa cair: ${brl(4960.75)}'), findsOneWidget);
     expect(find.textContaining('novembro'), findsNothing); // o Início fala só de outubro
     // contas ficam na aba Contas; o VA, no envelope dele (sem repetir no Início)
     expect(find.text('CONTAS QUE VENCEM EM OUTUBRO'), findsNothing);
     expect(find.text('Vale-alimentação'), findsNothing);
     expect(find.text('FATURAS DOS CARTÕES'), findsOneWidget);
-    expect(find.text(brl(2395.99)), findsOneWidget); // 2.339,99 + 56 no crédito
+    expect(find.text(brl(2198.50)), findsOneWidget); // 2.142,50 + 56 no crédito
   });
 
   testWidgets('Mês que passou do orçado fica negativo e explica o motivo', (t) async {

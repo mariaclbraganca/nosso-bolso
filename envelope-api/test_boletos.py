@@ -26,13 +26,13 @@ def test_pagamento_da_baixa_na_conta_certa():
     dez, jan = c("d", "2026-12", 10), c("j", "2027-01", 10)
     assert conta_do_pagamento([dez, jan], "Energia", 90, HOJE, {}) == (dez, "pagar")
     # boleto de janeiro pago adiantado
-    paga = c("d", "2026-12", 10, 541.29, pago=True)
+    paga = c("d", "2026-12", 10, 480.20, pago=True)
     assert conta_do_pagamento([paga, jan], "Energia", 250.40, HOJE, {"j": 250.40}) == (jan, "pagar")
 
 
 def test_aviso_que_chega_depois_da_baixa_manual_nao_paga_o_mes_seguinte():
-    paga, jan = c("d", "2026-12", 10, 96.77, pago=True), c("j", "2027-01", 10, 96.77)
-    assert conta_do_pagamento([paga, jan], "Energia", 96.77, "2026-12-11", {}) == (None, "ja_paga")
+    paga, jan = c("d", "2026-12", 10, 110.50, pago=True), c("j", "2027-01", 10, 110.50)
+    assert conta_do_pagamento([paga, jan], "Energia", 110.50, "2026-12-11", {}) == (None, "ja_paga")
     # valor diferente do que foi pago: a pessoa escolhe
     assert conta_do_pagamento([paga, jan], "Energia", 120, "2026-12-11", {}) == (None, "escolher")
 
@@ -69,10 +69,10 @@ def test_conta_tirada_do_mes_nao_renasce_nem_a_excluida_passa_adiante():
 
 
 def test_consumo_nasce_com_a_media_das_ultimas():
-    h = [{"nome": "Energia", "mes": f"2026-{m}", "valor": v} for m, v in ((9, 1000), (10, 500), (11, 559.27), (12, 541.29))]
+    h = [{"nome": "Energia", "mes": f"2026-{m}", "valor": v} for m, v in ((9, 1000), (10, 500), (11, 520.10), (12, 480.20))]
     h = [{**x, "mes": f"2026-{int(x['mes'][5:]):02d}"} for x in h]
-    assert valor_estimado(h[-1], h) == 533.52
-    assert valor_estimado({"nome": "Internet", "valor": 96.77, "mes": "2026-12"}, h) == 96.77
+    assert valor_estimado(h[-1], h) == 500.10
+    assert valor_estimado({"nome": "Internet", "valor": 110.50, "mes": "2026-12"}, h) == 110.50
 
 
 def test_fatura_nao_e_conta():

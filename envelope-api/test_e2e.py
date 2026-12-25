@@ -1,17 +1,17 @@
 """
 Teste E2E — Nosso Bolso API
-Testa todos os endpoints com dados reais do banco.
-familia_id: a1b2c3d4-0000-4000-a000-000000000001
-usuario_id: 8ef33e82-1c59-42f5-9ab6-dcadf0cd66dd
+Testa todos os endpoints com uma família de teste.
+Os ids vêm do ambiente: TESTE_FAMILIA, TESTE_USUARIO, TESTE_ENVELOPE_1 e TESTE_ENVELOPE_2.
 """
+import os
 import requests
 import sys
 
 BASE = "https://envelope-api.onrender.com"
-FAM = "a1b2c3d4-0000-4000-a000-000000000001"
-USR = "8ef33e82-1c59-42f5-9ab6-dcadf0cd66dd"
-ENV_ALIM = "e0000001-0000-4000-a000-000000000001"
-ENV_LAZER = "e0000004-0000-4000-a000-000000000004"
+FAM = os.environ["TESTE_FAMILIA"]
+USR = os.environ["TESTE_USUARIO"]
+ENV_ALIM = os.environ["TESTE_ENVELOPE_1"]
+ENV_LAZER = os.environ["TESTE_ENVELOPE_2"]
 
 passed = 0
 failed = 0

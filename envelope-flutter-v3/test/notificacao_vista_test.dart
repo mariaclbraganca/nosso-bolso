@@ -6,7 +6,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   final postado = DateTime(2026, 10, 19, 10, 30, 0);
-  const texto = 'Compra de R\$ 190,00 aprovada em Pet Colosso para o cartão final 1234';
+  const texto = 'Compra de R\$ 185,00 aprovada em Pet Exemplo para o cartão final 1234';
 
   test('a mesma notificação relida (app aberto de novo) é reconhecida', () async {
     final k = NotificacaoVistaService.chave(texto, postado);
@@ -23,9 +23,9 @@ void main() {
   });
 
   test('duas compras iguais de verdade (horários diferentes) não se confundem', () async {
-    final a = NotificacaoVistaService.chave('Compra de R\$ 4,00 aprovada em Sabor Prime Lanches', postado);
+    final a = NotificacaoVistaService.chave('Compra de R\$ 5,00 aprovada em Lanchonete Exemplo', postado);
     final b = NotificacaoVistaService.chave(
-        'Compra de R\$ 4,00 aprovada em Sabor Prime Lanches', postado.add(const Duration(hours: 5)));
+        'Compra de R\$ 5,00 aprovada em Lanchonete Exemplo', postado.add(const Duration(hours: 5)));
     expect(a, isNot(b));
     expect(await NotificacaoVistaService.jaVista(a), isFalse);
     expect(await NotificacaoVistaService.jaVista(b), isFalse);
@@ -33,7 +33,7 @@ void main() {
 
   test('o texto conta: outra compra no mesmo segundo não é a mesma', () async {
     final a = NotificacaoVistaService.chave(texto, postado);
-    final b = NotificacaoVistaService.chave('Compra de R\$ 59,31 aprovada em Supermercado Leve', postado);
+    final b = NotificacaoVistaService.chave('Compra de R\$ 45,20 aprovada em Supermercado Exemplo', postado);
     expect(a, isNot(b));
   });
 

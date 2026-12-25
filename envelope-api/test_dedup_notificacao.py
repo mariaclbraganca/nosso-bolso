@@ -60,17 +60,17 @@ def capturar(col, loja, valor, notificado, quem="eu", status="pendente", criado=
 
 def test_mesma_notificacao_relida_horas_depois():
     col = ColecaoFalsa()
-    assert capturar(col, "Pet Colosso", 190.0, "2026-10-19T10:30:00", criado="2026-10-19T10:30:05") == "nova"
+    assert capturar(col, "Pet Exemplo", 185.0, "2026-10-19T10:30:00", criado="2026-10-19T10:30:05") == "nova"
     # app aberto de novo à noite relê a bandeja: mesma notificação (mesmo horário)
-    assert capturar(col, "Pet Colosso", 190.0, "2026-10-19T10:30:00", criado="2026-10-19T21:00:00") == "duplicata"
+    assert capturar(col, "Pet Exemplo", 185.0, "2026-10-19T10:30:00", criado="2026-10-19T21:00:00") == "duplicata"
     assert len(col.docs) == 1
 
 
 def test_titular_e_cartao_adicional_sao_uma_compra():
     col = ColecaoFalsa()
-    assert capturar(col, "Supermercado Leve", 59.31, "2026-10-18T18:00:10", quem="titular") == "nova"
+    assert capturar(col, "Supermercado Exemplo", 45.20, "2026-10-18T18:00:10", quem="titular") == "nova"
     # o celular do adicional manda 40 segundos depois, mesmo que horas depois no relógio do servidor
-    assert capturar(col, "Supermercado Leve", 59.31, "2026-10-18T18:00:50", quem="adicional",
+    assert capturar(col, "Supermercado Exemplo", 45.20, "2026-10-18T18:00:50", quem="adicional",
                     criado="2026-10-18T19:40:00") == "duplicata"
     assert col.docs[0]["origens"] == ["titular", "adicional"]
 
@@ -78,79 +78,79 @@ def test_titular_e_cartao_adicional_sao_uma_compra():
 def test_ja_confirmada_ou_cancelada_nao_volta():
     for estado in ("confirmado", "cancelado"):
         col = ColecaoFalsa()
-        capturar(col, "Morita", 37.25, "2026-10-19T12:00:00", status=estado)
-        assert capturar(col, "Morita", 37.25, "2026-10-19T12:00:00", criado="2026-10-20T08:00:00") == "duplicata"
+        capturar(col, "Restaurante Exemplo", 42.10, "2026-10-19T12:00:00", status=estado)
+        assert capturar(col, "Restaurante Exemplo", 42.10, "2026-10-19T12:00:00", criado="2026-10-20T08:00:00") == "duplicata"
 
 
 def test_duas_compras_iguais_de_verdade_ficam_separadas():
     col = ColecaoFalsa()
-    assert capturar(col, "Sabor Prime Lanches", 4.0, "2026-10-22T09:00:00") == "nova"
-    assert capturar(col, "Sabor Prime Lanches", 4.0, "2026-10-22T15:30:00") == "nova"      # mesmo dia, outra hora
-    assert capturar(col, "Sabor Prime Lanches", 4.0, "2026-10-23T09:00:00") == "nova"      # outro dia
+    assert capturar(col, "Lanchonete Exemplo", 5.0, "2026-10-22T09:00:00") == "nova"
+    assert capturar(col, "Lanchonete Exemplo", 5.0, "2026-10-22T15:30:00") == "nova"      # mesmo dia, outra hora
+    assert capturar(col, "Lanchonete Exemplo", 5.0, "2026-10-23T09:00:00") == "nova"      # outro dia
     assert len(col.docs) == 3
 
 
 def test_loja_cortada_pelo_android_e_a_mesma():
     col = ColecaoFalsa()
-    capturar(col, "Posto Da Mata", 100.0, "2026-10-16T08:00:00")
-    assert capturar(col, "Posto Da Mat", 100.0, "2026-10-16T08:00:20") == "duplicata"
-    assert not mesma_loja("Posto Da Mata", "Posto Leste I")
-    assert not mesma_loja("Lenda", "Le")           # nome curto demais para tratar como cortado
+    capturar(col, "Posto Exemplo", 100.0, "2026-10-16T08:00:00")
+    assert capturar(col, "Posto Exempl", 100.0, "2026-10-16T08:00:20") == "duplicata"
+    assert not mesma_loja("Posto Exemplo", "Posto Outro I")
+    assert not mesma_loja("Livro", "Li")           # nome curto demais para tratar como cortado
     assert normalizar("Açaí do Zé!") == "acaidoze"
 
 
 def test_transicao_captura_antiga_sem_horario_nao_gera_outra():
     """App novo relê a bandeja: a captura antiga (data da leitura, sem horário) é a mesma compra."""
     col = ColecaoFalsa()
-    col.insert_one({"compra_id": "velha", "familia_id": FAM, "supermercado": "Pet Colosso", "valor_total": 190.0,
+    col.insert_one({"compra_id": "velha", "familia_id": FAM, "supermercado": "Pet Exemplo", "valor_total": 185.0,
                     "fonte": "nubank", "data_compra": "2026-10-20T00:00:00", "status_integracao": "confirmado",
                     "created_at": "2026-10-20T21:00:00"})       # a notificação era de 19/10, lida no dia 20
-    assert capturar(col, "Pet Colosso", 190.0, "2026-10-19T10:30:00", criado="2026-11-04T09:00:00") == "duplicata"
+    assert capturar(col, "Pet Exemplo", 185.0, "2026-10-19T10:30:00", criado="2026-11-04T09:00:00") == "duplicata"
     assert len(col.docs) == 1
     assert col.docs[0]["notificado_em"] == "2026-10-19T10:30:00"        # adotou o horário real
     assert col.docs[0]["data_compra"] == "2026-10-19T00:00:00"          # e a data real da compra
     # a próxima leitura da mesma notificação bate pelo caminho exato
-    assert capturar(col, "Pet Colosso", 190.0, "2026-10-19T10:30:00", criado="2026-11-05T09:00:00") == "duplicata"
+    assert capturar(col, "Pet Exemplo", 185.0, "2026-10-19T10:30:00", criado="2026-11-05T09:00:00") == "duplicata"
     # uma compra igual muito depois da antiga continua sendo outra
-    assert capturar(col, "Pet Colosso", 190.0, "2026-10-28T10:30:00") == "nova"
+    assert capturar(col, "Pet Exemplo", 185.0, "2026-10-28T10:30:00") == "nova"
 
 
 def test_transicao_captura_antiga_com_horario_nulo():
     """Apps antigos, depois do 1º deploy, gravam notificado_em = null (campo presente e vazio)."""
     col = ColecaoFalsa()
-    col.insert_one({"compra_id": "velha", "familia_id": FAM, "supermercado": "Morita", "valor_total": 37.25,
+    col.insert_one({"compra_id": "velha", "familia_id": FAM, "supermercado": "Restaurante Exemplo", "valor_total": 42.10,
                     "fonte": "nubank", "notificado_em": None, "data_compra": "2026-10-19T00:00:00",
                     "created_at": "2026-10-19T12:05:00"})
-    assert capturar(col, "Morita", 37.25, "2026-10-19T12:00:00", criado="2026-11-04T09:00:00") == "duplicata"
+    assert capturar(col, "Restaurante Exemplo", 42.10, "2026-10-19T12:00:00", criado="2026-11-04T09:00:00") == "duplicata"
     assert len(col.docs) == 1 and col.docs[0]["notificado_em"] == "2026-10-19T12:00:00"
 
 
 def test_valor_diferente_nao_e_duplicata():
     col = ColecaoFalsa()
-    capturar(col, "Echope", 6.18, "2026-10-23T10:00:00")
-    assert capturar(col, "Echope", 17.64, "2026-10-23T10:00:30") == "nova"
+    capturar(col, "Loja Exemplo", 7.30, "2026-10-23T10:00:00")
+    assert capturar(col, "Loja Exemplo", 18.90, "2026-10-23T10:00:30") == "nova"
 
 
 def test_app_antigo_sem_horario_mantem_a_regra_de_10_minutos():
     col = ColecaoFalsa()
-    assert capturar(col, "Cb Distribuicao", 11.99, None, criado="2026-10-18T10:00:00") == "nova"
-    assert capturar(col, "Cb Distribuicao", 11.99, None, criado="2026-10-18T10:05:00") == "duplicata"
-    assert capturar(col, "Cb Distribuicao", 11.99, None, criado="2026-10-18T10:30:00") == "nova"
+    assert capturar(col, "Distribuidora Exemplo", 12.50, None, criado="2026-10-18T10:00:00") == "nova"
+    assert capturar(col, "Distribuidora Exemplo", 12.50, None, criado="2026-10-18T10:05:00") == "duplicata"
+    assert capturar(col, "Distribuidora Exemplo", 12.50, None, criado="2026-10-18T10:30:00") == "nova"
     # app novo avisando o que um app antigo acabou de mandar
     col2 = ColecaoFalsa()
-    capturar(col2, "Pao Nos", 18.0, None, criado="2026-10-30T09:00:00")
-    assert capturar(col2, "Pao Nos", 18.0, "2026-10-30T08:59:50", criado="2026-10-30T09:02:00") == "duplicata"
+    capturar(col2, "Padaria Exemplo", 15.0, None, criado="2026-10-30T09:00:00")
+    assert capturar(col2, "Padaria Exemplo", 15.0, "2026-10-30T08:59:50", criado="2026-10-30T09:02:00") == "duplicata"
 
 
 def test_outra_familia_nunca_se_mistura():
     col = ColecaoFalsa()
-    capturar(col, "Morita", 66.32, "2026-10-11T12:00:00")
-    assert achar_duplicata(col, "fam-2", "Morita", 66.32, para_iso("2026-10-11T12:00:00")) is None
+    capturar(col, "Restaurante Exemplo", 71.40, "2026-10-11T12:00:00")
+    assert achar_duplicata(col, "fam-2", "Restaurante Exemplo", 71.40, para_iso("2026-10-11T12:00:00")) is None
 
 
 def test_corrida_duas_capturas_simultaneas_sobra_uma():
     col = ColecaoFalsa()
-    a = {"compra_id": "a", "familia_id": FAM, "supermercado": "Pet Colosso", "valor_total": 190.0, "fonte": "nubank",
+    a = {"compra_id": "a", "familia_id": FAM, "supermercado": "Pet Exemplo", "valor_total": 185.0, "fonte": "nubank",
          "notificado_em": "2026-10-19T10:30:00", "created_at": "2026-10-19T10:30:01", "origens": ["x"]}
     b = {**a, "compra_id": "b", "created_at": "2026-10-19T10:30:02", "origens": ["y"]}
     col.insert_one(a); col.insert_one(b)          # as duas passaram juntas pela checagem

@@ -15,14 +15,14 @@ void main() {
     final l = LimiteMes(
       mes: '2026-10',
       receitas: const [
-        {'id': 'r1', 'nome': 'Salário', 'tipo': 'dinheiro', 'valor': 5491.0, 'dia': 30},
+        {'id': 'r1', 'nome': 'Salário', 'tipo': 'dinheiro', 'valor': 5200.0, 'dia': 30},
         {'id': 'r2', 'nome': 'Pintura', 'tipo': 'eventual', 'valor': 300.0, 'recebido': true, 'destino': 'mes', 'quem': 'Ana'},
       ],
       contasDoMes: const [
-        {'nome': 'Aluguel', 'valor': 4706.47, 'recorrente': true},
+        {'nome': 'Aluguel', 'valor': 4050.50, 'recorrente': true},
       ],
       compromissos: const [
-        {'descricao': 'Auto Center', 'valor': 506.95, 'mes_fatura': '2026-11', 'parcela_atual': 2, 'total_parcelas': 3},
+        {'descricao': 'Oficina', 'valor': 450.10, 'mes_fatura': '2026-11', 'parcela_atual': 2, 'total_parcelas': 3},
       ],
       envelopes: const [
         {'id': 'm', 'nome_envelope': 'Mercado', 'valor_planejado': 1300},
