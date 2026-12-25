@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from database import get_supabase
 from models import FecharMesPayload
 from fechamento_calculo import apurar, ciclo_fatura, intervalo_mes, somar_meses
+from orcamento_mes import orcado_efetivo
 from auth import AuthUser, get_current_user, assert_mesma_familia
 from datetime import datetime, timedelta
 from uuid import UUID
@@ -46,10 +47,15 @@ def fechar_mes(
                 .gte("data", ini_ciclo).lte("data", fim).execute().data)
     envs = (db.table("envelopes").select("id, nome_envelope, valor_planejado, natureza")
             .eq("familia_id", fam).is_("deleted_at", "null").execute().data)
+    # O orçado que vale é o do mês fechado (orcamento_mes), não o da categoria.
+    do_mes = (db.table("orcamento_mes").select("envelope_id, valor_planejado")
+              .eq("familia_id", fam).eq("mes", payload.mes).execute().data)
+    orcado = {i["envelope_id"]: i["valor_planejado"] for i in orcado_efetivo(envs, do_mes)}
+    envs = [{**e, "valor_planejado": orcado[e["id"]]} for e in envs]
     comps = (db.table("cartao_compromissos").select("valor, mes_fatura")
              .eq("familia_id", fam).is_("deleted_at", "null").gte("mes_fatura", prox).execute().data)
     fixos = (db.table("gastos_fixos").select("valor, valor_pago, pago")
-             .eq("familia_id", fam).eq("mes", prox).execute().data)
+             .eq("familia_id", fam).eq("mes", prox).is_("deleted_at", "null").execute().data)
     saldo = (db.table("saldo_geral").select("valor_total_disponivel").eq("familia_id", fam).execute().data)
     apurado = apurar(payload.mes, mes_tx, envs, comps, fixos,
                      float(saldo[0]["valor_total_disponivel"]) if saldo else 0.0, ciclo_tx)

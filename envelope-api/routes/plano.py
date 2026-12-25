@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from auth import AuthUser, assert_mesma_familia, get_current_user
 from database import get_supabase
+from fixos_regras import mes_somado
 
 router = APIRouter()
 
@@ -66,7 +67,7 @@ def replicar_recorrentes(atuais: list[dict], anteriores: list[dict], mes: str, f
     return [{
         "familia_id": familia_id, "mes": mes, "nome": e["nome"], "valor": e["valor"],
         "dia": e.get("dia"), "tipo": e.get("tipo", "dinheiro"), "recorrente": True,
-        "destino": e.get("destino") or "mes",
+        "destino": e.get("destino") or "mes", "quem": e.get("quem"),
     } for e in anteriores if e.get("recorrente") and e["nome"] not in nomes]
 
 
@@ -75,17 +76,24 @@ def listar_entradas(mes: str, familia_id: str = None, user: AuthUser = Depends(g
     familia_id = assert_mesma_familia(user, familia_id)
     db = get_supabase()
 
+    return _garantir_entradas(db, familia_id, mes)
+
+
+def _garantir_entradas(db, familia_id: str, mes: str) -> list[dict]:
+    """Cria as recorrentes que faltam no mês. A tirada do mês não renasce nele."""
     def buscar(m):
         return (db.table("entradas_previstas").select("*")
-                .eq("familia_id", familia_id).eq("mes", m).is_("deleted_at", "null")
-                .order("dia").execute().data)
+                .eq("familia_id", familia_id).eq("mes", m).order("dia").execute().data)
 
-    atuais = buscar(mes)
-    novos = replicar_recorrentes(atuais, buscar(mes_anterior(mes)), mes, familia_id)
+    def ativas(linhas):
+        return [e for e in linhas if not e.get("deleted_at")]
+
+    todas = buscar(mes)
+    novos = replicar_recorrentes(todas, ativas(buscar(mes_anterior(mes))), mes, familia_id)
     if novos:
         db.table("entradas_previstas").insert(novos).execute()
-        atuais = buscar(mes)
-    return atuais
+        todas = buscar(mes)
+    return ativas(todas)
 
 
 @router.post("/entradas")
@@ -114,10 +122,26 @@ def atualizar_entrada(entrada_id: str, payload: EntradaUpdate, user: AuthUser = 
 
 
 @router.delete("/entradas/{entrada_id}")
-def deletar_entrada(entrada_id: str, user: AuthUser = Depends(get_current_user)):
+def deletar_entrada(entrada_id: str, so_este_mes: bool = False, user: AuthUser = Depends(get_current_user)):
+    """Tira a receita do mês. Com so_este_mes, a recorrente segue nos próximos."""
     _da_familia("entradas_previstas", entrada_id, user)
-    get_supabase().table("entradas_previstas").update({"deleted_at": _agora()}).eq("id", entrada_id).execute()
+    db = get_supabase()
+    if so_este_mes:
+        e = db.table("entradas_previstas").select("mes, recorrente").eq("id", entrada_id).execute().data[0]
+        if e["recorrente"]:
+            _garantir_entradas(db, user.familia_id, mes_somado(e["mes"], 1))
+    db.table("entradas_previstas").update({"deleted_at": _agora()}).eq("id", entrada_id).execute()
     return {"ok": True}
+
+
+@router.post("/entradas/{entrada_id}/restaurar")
+def restaurar_entrada(entrada_id: str, user: AuthUser = Depends(get_current_user)):
+    """Desfazer: a receita tirada volta para o mês."""
+    r = (get_supabase().table("entradas_previstas").update({"deleted_at": None})
+         .eq("id", entrada_id).eq("familia_id", user.familia_id).execute().data)
+    if not r:
+        raise HTTPException(status_code=404, detail="Não encontrado")
+    return r[0]
 
 
 # ── Compromissos do cartão ────────────────────────────────────────────────────

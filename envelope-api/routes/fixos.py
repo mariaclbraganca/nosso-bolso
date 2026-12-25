@@ -15,8 +15,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from database import get_supabase
 from models import GastoFixoCreate, GastoFixoUpdate
 from auth import AuthUser, get_current_user, assert_mesma_familia
+from fixos_regras import garantir_mes, mes_somado
+from ia_financeiro.contas_detalhe import esquecer_planejado
 from datetime import datetime
-from pydantic import BaseModel, Field
 
 router = APIRouter()
 
@@ -28,37 +29,10 @@ def listar_fixos(
 ):
     familia_id = assert_mesma_familia(user, familia_id)
     db = get_supabase()
-
-    query = db.table("gastos_fixos").select("*").eq("familia_id", familia_id).order("dia_vencimento")
     if mes:
-        query = query.eq("mes", mes)
-    fixos_atuais = query.execute().data
-
-    # Recorrência (SPEC-04): replica fixos recorrentes do mês anterior
-    if mes:
-        from datetime import datetime as dt, timedelta
-        d = dt.strptime(mes + "-01", "%Y-%m-%d")
-        prev = (d - timedelta(days=1)).strftime("%Y-%m")
-
-        fixos_prev = (db.table("gastos_fixos").select("*")
-                      .eq("familia_id", familia_id).eq("mes", prev)
-                      .eq("recorrente", True).execute().data)
-
-        if fixos_prev:
-            nomes_atuais = {f["nome"] for f in fixos_atuais}
-            novos = [{
-                "nome": fp["nome"], "valor": fp["valor"], "mes": mes,
-                "familia_id": familia_id, "recorrente": True, "pago": False,
-                "dia_vencimento": fp.get("dia_vencimento"),
-            } for fp in fixos_prev if fp["nome"] not in nomes_atuais]
-
-            if novos:
-                db.table("gastos_fixos").insert(novos).execute()
-                fixos_atuais = (db.table("gastos_fixos").select("*")
-                                .eq("familia_id", familia_id).eq("mes", mes)
-                                .order("dia_vencimento").execute().data)
-
-    return fixos_atuais
+        return garantir_mes(db, familia_id, mes)  # replica as recorrentes (SPEC-04)
+    return (db.table("gastos_fixos").select("*").eq("familia_id", familia_id)
+            .is_("deleted_at", "null").order("dia_vencimento").execute().data)
 
 
 @router.post("/")
@@ -157,67 +131,42 @@ def atualizar_fixo(
         }).execute()
 
     result = db.table("gastos_fixos").update(update_data).eq("id", fixo_id).execute()
+    if "valor" in update_data and not mudou_status and not fixo_ja_pago:
+        esquecer_planejado(user.familia_id, fixo_id)  # a pessoa trocou o valor: este é o plano
     return result.data[0]
-
-
-class PagamentoParcial(BaseModel):
-    valor: float = Field(gt=0)
-
-
-@router.post("/{fixo_id}/pagamento")
-def pagar_parte(
-    fixo_id: str,
-    payload: PagamentoParcial,
-    user: AuthUser = Depends(get_current_user),
-):
-    """Paga parte de uma conta: gera a transação despesa_fixa desse valor e soma
-    em valor_pago. Quando o pago alcança o valor da conta, ela fica quitada."""
-    db = get_supabase()
-    fixo_res = (db.table("gastos_fixos").select("*")
-                .eq("id", fixo_id).eq("familia_id", user.familia_id).execute().data)
-    if not fixo_res:
-        raise HTTPException(status_code=404, detail="Fixo não encontrado")
-    fixo = fixo_res[0]
-    valor_conta = float(fixo["valor"])
-    ja_pago = float(fixo.get("valor_pago") or (valor_conta if fixo.get("pago") else 0))
-    falta = round(valor_conta - ja_pago, 2)
-    if falta <= 0:
-        raise HTTPException(status_code=400, detail="Esta conta já está quitada")
-    if payload.valor > falta + 0.005:
-        raise HTTPException(status_code=400, detail=f"O valor passa do que falta pagar (R$ {falta:.2f})")
-
-    db.table("transacoes").insert({
-        "familia_id": fixo["familia_id"],
-        "usuario_id": str(user.id),
-        "tipo": "despesa_fixa",
-        "valor": round(payload.valor, 2),
-        "data": datetime.now().strftime("%Y-%m-%d"),
-        "descricao": f"{fixo['nome']} (pagamento parcial {fixo['mes']})",
-        "fixo_id": fixo_id,
-    }).execute()
-
-    novo_pago = round(ja_pago + payload.valor, 2)
-    return db.table("gastos_fixos").update({
-        "valor_pago": novo_pago,
-        "pago": novo_pago >= valor_conta - 0.005,
-    }).eq("id", fixo_id).execute().data[0]
 
 
 @router.delete("/{fixo_id}")
 def deletar_fixo(
     fixo_id: str,
     user: AuthUser = Depends(get_current_user),
-    familia_id: str = None,
+    familia_id: str = None, so_este_mes: bool = False,
 ):
-    """Deleta um fixo. Se estava pago, estorna a transação despesa_fixa antes."""
+    """Tira a conta do mês (estorna a despesa_fixa se estava paga). Com
+    so_este_mes, a recorrente continua nos meses seguintes."""
     familia_id = assert_mesma_familia(user, familia_id)
     db = get_supabase()
+    achada = (db.table("gastos_fixos").select("*").eq("id", fixo_id)
+              .eq("familia_id", familia_id).is_("deleted_at", "null").execute().data)
+    if not achada:
+        raise HTTPException(status_code=404, detail="Fixo não encontrado")
+    if so_este_mes and achada[0].get("recorrente"):
+        garantir_mes(db, familia_id, mes_somado(achada[0]["mes"], 1))
 
-    db.table("transacoes").update({"deleted_at": datetime.now().isoformat()}) \
+    agora = datetime.now().isoformat()
+    db.table("transacoes").update({"deleted_at": agora}) \
         .eq("fixo_id", fixo_id).eq("tipo", "despesa_fixa") \
         .is_("deleted_at", "null").execute()
-
-    result = db.table("gastos_fixos").delete().eq("id", fixo_id).eq("familia_id", familia_id).execute()
-    if not result.data:
-        raise HTTPException(status_code=404, detail="Fixo não encontrado")
+    db.table("gastos_fixos").update({"deleted_at": agora, "pago": False, "valor_pago": None}) \
+        .eq("id", fixo_id).eq("familia_id", familia_id).execute()
     return {"ok": True}
+
+
+@router.post("/{fixo_id}/restaurar")
+def restaurar_fixo(fixo_id: str, user: AuthUser = Depends(get_current_user)):
+    """Desfazer: a conta tirada volta para o mês (em aberto)."""
+    r = (get_supabase().table("gastos_fixos").update({"deleted_at": None})
+         .eq("id", fixo_id).eq("familia_id", user.familia_id).execute().data)
+    if not r:
+        raise HTTPException(status_code=404, detail="Fixo não encontrado")
+    return r[0]

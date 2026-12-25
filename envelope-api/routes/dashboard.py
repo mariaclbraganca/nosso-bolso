@@ -47,7 +47,7 @@ def stats_mes(
 
     envelopes = db.table("envelopes").select("*").eq("familia_id", familia_id).execute()
     fixos = db.table("gastos_fixos").select("*").eq("familia_id", familia_id) \
-        .eq("mes", inicio[:7]).execute()
+        .eq("mes", inicio[:7]).is_("deleted_at", "null").execute()
 
     # Gastos fixos pagos no mês não geram linha em transacoes — somamos manualmente.
     total_fixos_pagos = sum(

@@ -10,7 +10,7 @@ if hasattr(time, "tzset"):
 from fastapi import Depends, FastAPI
 from auth import AuthUser, get_current_user
 from fastapi.middleware.cors import CORSMiddleware
-from routes import envelopes, transacoes, dashboard, abastecer, fixos, remanejar, insights, notificacoes, configuracoes, parcelas, fechamento, reconciliacao, dia, plano, orcamento
+from routes import envelopes, transacoes, dashboard, abastecer, fixos, fixos_pagamento, remanejar, insights, notificacoes, configuracoes, parcelas, fechamento, reconciliacao, dia, plano, orcamento, orcamento_categoria
 from routes.configuracoes import carregar_config_do_supabase
 from ia_compras.router import router as compras_router
 from ia_compras.mongo_client import ensure_indexes
@@ -19,6 +19,7 @@ from ia_saude.router_exercicio import router_exercicio
 from ia_saude.router_jejum import router as jejum_router
 from ia_saude.mongo_client_saude import ensure_saude_indexes
 from ia_financeiro.router_contas import router_contas
+from ia_financeiro.router_boletos import router_boletos
 from ia_financeiro.router_metas import router_metas
 from ia_financeiro.mongo_client_financeiro import ensure_financeiro_indexes
 
@@ -55,10 +56,12 @@ app.include_router(transacoes.router, prefix="/transacoes", tags=["transacoes"])
 app.include_router(dashboard.router,  prefix="/dashboard",  tags=["dashboard"])
 app.include_router(abastecer.router,  prefix="/abastecer",  tags=["abastecer"])
 app.include_router(fixos.router,      prefix="/fixos",      tags=["fixos"])
+app.include_router(fixos_pagamento.router, prefix="/fixos", tags=["fixos"])
 app.include_router(plano.router,      prefix="/plano",      tags=["plano"])
 app.include_router(parcelas.router,   prefix="/parcelas",   tags=["parcelas"])
 app.include_router(fechamento.router, prefix="/fechamento", tags=["fechamento"])
 app.include_router(orcamento.router, prefix="/orcamento", tags=["orcamento"])
+app.include_router(orcamento_categoria.router, prefix="/orcamento", tags=["orcamento"])
 app.include_router(dia.router,        prefix="/dia",        tags=["dia"])
 app.include_router(reconciliacao.router, prefix="/reconciliacao", tags=["reconciliacao"])
 app.include_router(remanejar.router,  prefix="/remanejar",  tags=["remanejar"])
@@ -69,6 +72,7 @@ app.include_router(saude_router,     prefix="/api/v1/saude",   tags=["ia-saude"]
 app.include_router(router_exercicio,  prefix="/api/v1/saude",       tags=["ia-exercicio"])
 app.include_router(jejum_router,      prefix="/api/v1/saude",       tags=["jejum"])
 app.include_router(router_contas,     prefix="/api/v1/financeiro",   tags=["ia-financeiro"])
+app.include_router(router_boletos,    prefix="/api/v1/boletos",      tags=["boletos"])
 app.include_router(router_metas,      prefix="/api/v1/financeiro",   tags=["ia-financeiro"])
 app.include_router(configuracoes.router, prefix="/api/v1", tags=["configuracoes"])
 

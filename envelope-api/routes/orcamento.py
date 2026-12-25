@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from database import get_supabase
 from auth import AuthUser, get_current_user, assert_mesma_familia
 from fechamento_calculo import somar_meses
+from ia_financeiro.estimativas_mes import estimativas
 from orcamento_mes import montar_a_partir, orcado_efetivo
 
 router = APIRouter()
@@ -37,7 +38,7 @@ class OrcamentoPayload(BaseModel):
 def orcado_do_mes(mes: str, familia_id: str = None, user: AuthUser = Depends(get_current_user)):
     fam = assert_mesma_familia(user, familia_id)
     envs, linhas = _dados(get_supabase(), fam, _mes_valido(mes))
-    return orcado_efetivo(envs, linhas)
+    return orcado_efetivo(envs, linhas, estimativas(fam, mes))
 
 
 @router.put("/{mes}")
@@ -69,3 +70,11 @@ def montar_mes(mes: str, user: AuthUser = Depends(get_current_user)):
     if novas:
         db.table("orcamento_mes").insert(novas).execute()
     return {"ok": True, "criados": len(novas)}
+
+
+@router.delete("/{mes}/{envelope_id}")
+def voltar_para_a_sugestao(mes: str, envelope_id: str, user: AuthUser = Depends(get_current_user)):
+    """Apaga o valor definido no mês: a categoria volta a seguir a sugestão."""
+    (get_supabase().table("orcamento_mes").delete().eq("familia_id", user.familia_id)
+     .eq("mes", _mes_valido(mes)).eq("envelope_id", envelope_id).execute())
+    return {"ok": True}

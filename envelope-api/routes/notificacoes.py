@@ -24,7 +24,7 @@ def processar_alertas(background_tasks: BackgroundTasks, x_cron_secret: str = He
 
     # 1. Verificar Gastos Fixos vencendo amanhã (24h)
     fixos = db.table("gastos_fixos").select("*, usuarios(fcm_token)") \
-        .eq("mes", mes_str).eq("dia_vencimento", amanha.day).eq("pago", False).execute().data
+        .eq("mes", mes_str).eq("dia_vencimento", amanha.day).eq("pago", False).is_("deleted_at", "null").execute().data
     
     for f in fixos:
         token = f["usuarios"]["fcm_token"] if f["usuarios"] else None

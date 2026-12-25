@@ -9,15 +9,15 @@ from datetime import datetime
 from database import get_supabase
 
 
-def lancar_pagamento(doc: dict, usuario_id: str) -> str:
-    """Cria a despesa_fixa do boleto e devolve o id da transação."""
+def lancar_pagamento(doc: dict, usuario_id: str, data: str = None) -> str:
+    """Cria a despesa_fixa do boleto (na data do pagamento, se informada) e devolve o id."""
     venc = str(doc.get("vencimento") or "")[:10] or datetime.now().strftime("%Y-%m-%d")
     criada = get_supabase().table("transacoes").insert({
         "familia_id": doc["familia_id"],
         "usuario_id": usuario_id,
         "tipo": "despesa_fixa",
         "valor": round(float(doc["valor"]), 2),
-        "data": venc,
+        "data": data or venc,
         "descricao": f"{doc['nome']} (boleto {venc[:7]})",
     }).execute().data
     return criada[0]["id"]
