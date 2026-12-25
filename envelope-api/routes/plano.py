@@ -1,9 +1,8 @@
 """
-Rota do PLANO DO MÊS — entradas previstas e compromissos do cartão.
+Rota do PLANO DO MÊS — entradas previstas (os compromissos do cartão ficam em plano_cartao.py).
 
 - entradas_previstas: salário, aluguel recebido, vale… (previsto × recebido).
   Recorrentes são replicadas do mês anterior ao listar (igual aos fixos).
-- cartao_compromissos: parcelas e assinaturas que caem nas próximas faturas.
 
 Depende da migration 09 (SQL_09_plano_do_mes.sql).
 """
@@ -12,7 +11,7 @@ from typing import Literal, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field
 
 from auth import AuthUser, assert_mesma_familia, get_current_user
 from database import get_supabase
@@ -142,46 +141,3 @@ def restaurar_entrada(entrada_id: str, user: AuthUser = Depends(get_current_user
     if not r:
         raise HTTPException(status_code=404, detail="Não encontrado")
     return r[0]
-
-
-# ── Compromissos do cartão ────────────────────────────────────────────────────
-
-class CompromissoCreate(BaseModel):
-    familia_id: UUID
-    descricao: str = Field(min_length=1, max_length=80)
-    valor: float = Field(gt=0)
-    mes_fatura: str = Field(pattern=_MES)
-    parcela_atual: Optional[int] = Field(default=None, ge=1)
-    total_parcelas: Optional[int] = Field(default=None, ge=1)
-    cartao: str = Field(default="Nubank", max_length=40)
-
-    @model_validator(mode="after")
-    def parcelas_coerentes(self):
-        if (self.parcela_atual is None) != (self.total_parcelas is None):
-            raise ValueError("Informe parcela atual e total juntos (ou nenhum, para assinatura)")
-        if self.parcela_atual is not None and self.parcela_atual > self.total_parcelas:
-            raise ValueError("Parcela atual maior que o total")
-        return self
-
-
-@router.get("/cartao")
-def listar_compromissos(familia_id: str = None, user: AuthUser = Depends(get_current_user)):
-    familia_id = assert_mesma_familia(user, familia_id)
-    return (get_supabase().table("cartao_compromissos").select("*")
-            .eq("familia_id", familia_id).is_("deleted_at", "null")
-            .order("mes_fatura").execute().data)
-
-
-@router.post("/cartao")
-def criar_compromisso(payload: CompromissoCreate, user: AuthUser = Depends(get_current_user)):
-    fam = assert_mesma_familia(user, str(payload.familia_id))
-    data = payload.model_dump()
-    data["familia_id"] = fam
-    return get_supabase().table("cartao_compromissos").insert(data).execute().data[0]
-
-
-@router.delete("/cartao/{compromisso_id}")
-def deletar_compromisso(compromisso_id: str, user: AuthUser = Depends(get_current_user)):
-    _da_familia("cartao_compromissos", compromisso_id, user)
-    get_supabase().table("cartao_compromissos").update({"deleted_at": _agora()}).eq("id", compromisso_id).execute()
-    return {"ok": True}

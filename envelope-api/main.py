@@ -10,7 +10,7 @@ if hasattr(time, "tzset"):
 from fastapi import Depends, FastAPI
 from auth import AuthUser, get_current_user
 from fastapi.middleware.cors import CORSMiddleware
-from routes import envelopes, transacoes, dashboard, abastecer, fixos, fixos_pagamento, remanejar, insights, notificacoes, configuracoes, parcelas, fechamento, reconciliacao, dia, plano, orcamento, orcamento_categoria
+from routes import envelopes, transacoes, dashboard, abastecer, fixos, fixos_pagamento, remanejar, insights, notificacoes, configuracoes, parcelas, fechamento, reconciliacao, dia, plano, plano_cartao, extrato, lixeira, orcamento, orcamento_categoria
 from routes.configuracoes import carregar_config_do_supabase
 from ia_compras.router import router as compras_router
 from ia_compras.mongo_client import ensure_indexes
@@ -53,11 +53,14 @@ app.add_middleware(
 
 app.include_router(envelopes.router,  prefix="/envelopes",  tags=["envelopes"])
 app.include_router(transacoes.router, prefix="/transacoes", tags=["transacoes"])
+app.include_router(extrato.router, prefix="/transacoes", tags=["transacoes"])
+app.include_router(lixeira.router, prefix="/transacoes", tags=["transacoes"])
 app.include_router(dashboard.router,  prefix="/dashboard",  tags=["dashboard"])
 app.include_router(abastecer.router,  prefix="/abastecer",  tags=["abastecer"])
 app.include_router(fixos.router,      prefix="/fixos",      tags=["fixos"])
 app.include_router(fixos_pagamento.router, prefix="/fixos", tags=["fixos"])
 app.include_router(plano.router,      prefix="/plano",      tags=["plano"])
+app.include_router(plano_cartao.router, prefix="/plano",    tags=["plano"])
 app.include_router(parcelas.router,   prefix="/parcelas",   tags=["parcelas"])
 app.include_router(fechamento.router, prefix="/fechamento", tags=["fechamento"])
 app.include_router(orcamento.router, prefix="/orcamento", tags=["orcamento"])

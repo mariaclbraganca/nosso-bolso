@@ -12,7 +12,7 @@ def tx(tipo, valor, data, forma=None, env=None, desc=""):
 def montar():
     mes = [tx("receita", 3000, "2026-10-05"), tx("despesa", 100, "2026-10-10", "credito", "e1"),
            tx("despesa", 50, "2026-10-11", "pix", "e2"), tx("despesa_fixa", 2000, "2026-10-07", desc="Aluguel (fixo 2026-10)"),
-           tx("despesa_fixa", 7000, "2026-10-07", desc="Fatura Aruã (fixo 2026-10)")]
+           tx("despesa_fixa", 7000, "2026-10-07", desc="Fatura Azul (fixo 2026-10)")]
     ciclo = mes + [tx("despesa", 20, "2026-09-30", "credito", "e1"), tx("despesa", 99, "2026-09-29", "credito", "e1"),
                    tx("despesa", 70, "2026-10-31", "credito", "e1")]
     comps = [{"valor": 300, "mes_fatura": "2026-11"}, {"valor": 300, "mes_fatura": "2026-12"}, {"valor": 300, "mes_fatura": "2027-01"}]

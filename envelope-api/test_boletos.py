@@ -76,7 +76,7 @@ def test_consumo_nasce_com_a_media_das_ultimas():
 
 
 def test_fatura_nao_e_conta():
-    assert eh_fatura("Fatura Aruã") and eh_fatura("Cartão Alanna") and not eh_fatura("Condomínio")
+    assert eh_fatura("Fatura Azul") and eh_fatura("Cartão Bia") and not eh_fatura("Condomínio")
 
 
 if __name__ == "__main__":

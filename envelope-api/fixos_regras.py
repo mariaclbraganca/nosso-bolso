@@ -19,7 +19,7 @@ def mes_somado(mes: str, n: int) -> str:
 
 
 def eh_fatura(nome) -> bool:
-    """Fatura de cartão lançada como conta ("Fatura Aruã", "Cartão Alanna")."""
+    """Fatura de cartão lançada como conta ("Fatura Azul", "Cartão Bia")."""
     return sem_acento(nome).startswith(("fatura", "cartao "))
 
 

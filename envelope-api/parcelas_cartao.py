@@ -7,6 +7,8 @@ As duas gravações andam juntas: se a das parcelas futuras falhar, a transaçã
 """
 from fastapi import HTTPException
 
+from ia_financeiro.parcelas_vinculo import vincular
+
 
 def somar_meses(mes: str, n: int) -> str:
     total = int(mes[:4]) * 12 + int(mes[5:7]) - 1 + n
@@ -38,3 +40,4 @@ def gravar_parcelas_ou_desfazer(db, transacao_id: str, compromisso: dict) -> Non
         raise HTTPException(
             500, f"Não consegui registrar as parcelas futuras; a compra não foi lançada. Tente de novo. ({exc})"
         )
+    vincular(compromisso["familia_id"], transacao_id, r.data[0]["id"])
