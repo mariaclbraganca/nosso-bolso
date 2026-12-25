@@ -69,6 +69,8 @@ final sincroniaFamiliaProvider = Provider<void>((ref) {
     });
   };
 
+  SinoFamilia.aoCapturar = agendarLeitura; // compra do Nubank aparece sem sair da tela
+
   final ciclo = AppLifecycleListener(
     onHide: () => saiu = DateTime.now(),
     onShow: () {
@@ -80,6 +82,7 @@ final sincroniaFamiliaProvider = Provider<void>((ref) {
 
   ref.onDispose(() {
     SinoFamilia.aoGravar = null;
+    SinoFamilia.aoCapturar = null;
     enviar?.cancel();
     reler?.cancel();
     ciclo.dispose();

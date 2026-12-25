@@ -1,11 +1,8 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_notification_listener/flutter_notification_listener.dart';
-import 'package:http/http.dart' as http;
 import 'package:sentry_flutter/sentry_flutter.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import '../services/api_service.dart';
 import 'active_notifications_service.dart';
+import 'envio_captura.dart';
 import 'nubank_notification_service.dart';
 import 'notificacao_fila_service.dart';
 import 'notificacao_vista_service.dart';
@@ -134,64 +131,12 @@ class IfoodNotificationService {
     final hoje = postado.toIso8601String().substring(0, 10);
 
     debugPrint('[iFood] Capturado: $estabelecimento R\$$valor');
-    await _enviarBackend(estabelecimento, valor, hoje, postado);
-  }
-
-  static Future<void> _enviarBackend(
-    String estabelecimento,
-    double valor,
-    String data,
-    DateTime notificadoEm,
-  ) async {
-    const endpoint = '/api/v1/compras/notificacao-ifood';
-    final bodyBase = {
+    await enviarCaptura('/api/v1/compras/notificacao-ifood', {
       'estabelecimento': estabelecimento,
       'valor': valor,
-      'data': data,
-      'notificado_em': notificadoEm.toIso8601String().split('.').first,
-    };
-
-    // Em background (app fechado) o Supabase não existe neste isolate —
-    // acessar Supabase.instance.client lança LateInitializationError. Protege:
-    // se não houver sessão pronta, enfileira e sai (o app drena ao abrir).
-    Session? session;
-    try {
-      session = Supabase.instance.client.auth.currentSession;
-    } catch (_) {
-      session = null;
-    }
-    final familiaId =
-        session?.user.userMetadata?['familia_id'] as String? ?? '';
-
-    if (session == null || familiaId.isEmpty) {
-      await NotificacaoFilaService.enfileirar(endpoint, bodyBase);
-      return;
-    }
-
-    final body = {...bodyBase, 'familia_id': familiaId};
-
-    try {
-      final resp = await http
-          .post(
-            Uri.parse('${ApiService.baseUrl}$endpoint'),
-            headers: ApiService.authHeaders(json: true),
-            body: jsonEncode(body),
-          )
-          .timeout(const Duration(seconds: 20));
-      if (resp.statusCode >= 500 ||
-          resp.statusCode == 408 ||
-          resp.statusCode == 429) {
-        // Falha transitória do servidor → enfileira p/ retry.
-        await NotificacaoFilaService.enfileirar(endpoint, body);
-      } else {
-        // Enviou (ou erro permanente): aproveita p/ drenar a fila acumulada.
-        await NotificacaoFilaService.flush();
-      }
-    } catch (e) {
-      // Rede caiu no meio → não perde a compra: enfileira.
-      debugPrint('[iFood] Erro ao enviar, enfileirando: $e');
-      await NotificacaoFilaService.enfileirar(endpoint, body);
-    }
+      'data': hoje,
+      'notificado_em': postado.toIso8601String().split('.').first,
+    });
   }
 
   static Future<bool> temPermissao() async =>

@@ -6,4 +6,24 @@ class SinoFamilia {
 
   /// Os serviços chamam depois de cada gravação que deu certo.
   static void gravou() => aoGravar?.call();
+
+  static void Function()? _aoCapturar;
+  static bool _guardada = false;
+
+  /// Quem relê as telas deste aparelho quando uma captura chega ao servidor.
+  static set aoCapturar(void Function()? f) {
+    _aoCapturar = f;
+    if (f != null && _guardada) {
+      _guardada = false;
+      f();
+    }
+  }
+
+  /// Uma notificação capturada chegou ao servidor: este aparelho e os outros
+  /// da família releem. Antes de as telas existirem, fica guardado para elas.
+  static void capturou() {
+    final f = _aoCapturar;
+    f == null ? _guardada = true : f();
+    gravou();
+  }
 }

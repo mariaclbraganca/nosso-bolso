@@ -14,7 +14,7 @@ import '../utils/moeda.dart';
 class NubankNotificationService {
   static const _pkgNubank = 'com.nu.production';
 
-  // Compra no cartão: "Compra de R$ 183,68 aprovada em Posto Da Mata para o cartão..."
+  // Compra no cartão: "Compra de R$ 120,50 aprovada em Posto Exemplo para o cartão..."
   static final _regexCompra = RegExp(
     r'[Cc]ompra de R\$\s*([\d.,]+)\s+aprovada?\s+em\s+(.+?)(?:\s+para\b|\.{2,}|par\.{0,3}\s*$|\.\s*$|\s*$)',
     caseSensitive: false,
@@ -217,7 +217,7 @@ O texto pode estar truncado pelo Android (terminando com "..." ou "par...").
 Notificação: "$texto"
 
 Responda SOMENTE com JSON, sem markdown:
-{"valor": 183.68, "estabelecimento": "Posto Da Mata"}
+{"valor": 120.50, "estabelecimento": "Posto Exemplo"}
 
 Regras:
 - valor: número decimal com ponto (não vírgula)
