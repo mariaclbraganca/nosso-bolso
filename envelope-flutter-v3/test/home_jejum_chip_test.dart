@@ -13,13 +13,13 @@ void main() {
       metaHoras: 16,
       onTap: () => abriu = true,
     )));
-    expect(find.text('⚡ Jejum 13h05 · Cetose leve'), findsOneWidget);
-    await t.tap(find.text('⚡ Jejum 13h05 · Cetose leve'));
+    expect(find.text('Jejum há 13h05 · Mais gordura como energia'), findsOneWidget);
+    await t.tap(find.text('Jejum há 13h05 · Mais gordura como energia'));
     expect(abriu, isTrue);
   });
 
   testWidgets('Chip comemora a meta', (t) async {
     await t.pumpWidget(_app(JejumChip(decorrido: const Duration(hours: 16, minutes: 2), metaHoras: 16, onTap: () {})));
-    expect(find.text('✨ Jejum de 16h02 · meta alcançada!'), findsOneWidget);
+    expect(find.text('Jejum de 16h02 · você chegou onde queria!'), findsOneWidget);
   });
 }

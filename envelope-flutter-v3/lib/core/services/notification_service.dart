@@ -55,6 +55,8 @@ class NotificationService {
         abrirDestino(Destino.extrato);
       case 'nutricao':
         abrirDestino(Destino.alimentacao);
+      case 'exercicios':
+        abrirDestino(Destino.exercicios);
     }
   }
 

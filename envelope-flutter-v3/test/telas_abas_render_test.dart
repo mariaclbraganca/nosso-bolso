@@ -14,7 +14,7 @@ import 'package:nosso_bolso_v3/core/providers/patrimonio_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/usuarios_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/fixos_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/envelopes_provider.dart';
-import 'package:nosso_bolso_v3/screens/shell/modulos_saude.dart';
+import 'package:nosso_bolso_v3/screens/compras/despensa_screen.dart';
 import 'package:nosso_bolso_v3/screens/planos/contas_tab.dart';
 import 'package:nosso_bolso_v3/screens/planos/planos_screen.dart';
 

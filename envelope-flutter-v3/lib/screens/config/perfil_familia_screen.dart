@@ -6,6 +6,7 @@ import '../../core/providers/usuarios_provider.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../sheets/comum.dart';
+import 'privacidade_saude.dart';
 
 /// Família (código de convite, membros) e o próprio perfil (nome).
 class PerfilFamiliaScreen extends ConsumerStatefulWidget {
@@ -38,17 +39,6 @@ class _PerfilFamiliaScreenState extends ConsumerState<PerfilFamiliaScreen> {
       avisar(mensagemErro(e), erro: true);
     } finally {
       if (mounted) setState(() => _salvando = false);
-    }
-  }
-
-  /// Cada um decide se a família pode ver a sua alimentação.
-  Future<void> _mudarVisibilidade(String id, bool visivel) async {
-    try {
-      await supabase.from('usuarios').update({'alimentacao_visivel': visivel}).eq('id', id);
-      await ref.read(perfilUsuarioLogadoProvider.notifier).recarregar();
-      avisar(visivel ? 'A família pode ver sua alimentação.' : 'Sua alimentação agora é só sua.');
-    } catch (e) {
-      avisar('Não consegui salvar: ${mensagemErro(e)}', erro: true);
     }
   }
 
@@ -172,15 +162,7 @@ class _PerfilFamiliaScreenState extends ConsumerState<PerfilFamiliaScreen> {
           const SizedBox(height: NBSpacing.xl),
           Text('PRIVACIDADE', style: NBText.eyebrow),
           const SizedBox(height: NBSpacing.s),
-          CartaoNB(
-            padding: EdgeInsets.zero,
-            child: SwitchListTile(
-              value: alimentacaoVisivel(perfil),
-              onChanged: (v) => _mudarVisibilidade(id, v),
-              title: Text('Permitir que a família veja minha alimentação', style: NBText.corpo),
-              subtitle: Text('Refeições, jejum e peso. Finanças são sempre da família.', style: NBText.legenda),
-            ),
-          ),
+          const PrivacidadeSaude(),
           const SizedBox(height: NBSpacing.x3),
           TextButton(
             onPressed: () => _sairDaFamilia(id, nomeFamilia),

@@ -1,12 +1,13 @@
 name: nosso_bolso_v3
 description: "Nosso Bolso v3 Ã¢â‚¬â€ interface papel e tinta"
 publish_to: 'none'
-version: 3.2.1+9
+version: 3.3.0+10
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
 
 dependencies:
+  path_parsing: ^1.1.0
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
@@ -42,6 +43,14 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/exercicios/
+    - assets/exercicios/video/
+    - assets/exercicios/close/
+    - assets/exercicios/figura/
+    - assets/exercicios/fala/
+    - assets/exercicios/som/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

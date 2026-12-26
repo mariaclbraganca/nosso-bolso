@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/cuidar/jejum_regras.dart';
 import '../../../core/providers/jejum_provider.dart';
-import '../../../core/providers/usuarios_provider.dart';
 import '../../../core/services/app_navigator.dart';
+import '../../cuidar/jejum/avisos_jejum.dart' show avisosJejumProvider;
 import '../../../ui/theme/nb_theme.dart';
 
 /// Chip discreto com o jejum em andamento; toque abre Minha Vida › Jejum.
@@ -12,17 +13,15 @@ class HomeJejumChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final membroId = ref.watch(perfilUsuarioLogadoProvider).valueOrNull?['id'] as String?;
-    if (membroId == null) return const SizedBox.shrink();
-    final ativo = ref.watch(jejumAtivoProvider(membroId)).valueOrNull;
-    final inicio = DateTime.tryParse(ativo?['iniciado_em']?.toString() ?? '')?.toLocal();
-    if (inicio == null) return const SizedBox.shrink();
+    ref.watch(avisosJejumProvider); // mantém os avisos do celular em dia
+    final ativo = ref.watch(jejumAtivoProvider);
+    if (ativo == null) return const SizedBox.shrink();
     // Atualiza o tempo a cada minuto.
     return StreamBuilder<void>(
       stream: Stream.periodic(const Duration(minutes: 1)),
       builder: (context, _) => JejumChip(
-        decorrido: DateTime.now().difference(inicio),
-        metaHoras: (ativo!['meta_horas'] as num?)?.toDouble() ?? 16,
+        decorrido: DateTime.now().difference(ativo.inicio),
+        metaHoras: ativo.meta ?? planoInicial.toDouble(),
         onTap: () => abrirDestino(Destino.jejum),
       ),
     );
@@ -37,7 +36,7 @@ class JejumChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fase = FaseMetabolica.atual(decorrido);
+    final etapa = etapasCorpo.lastWhere((e) => decorrido.inMinutes >= e.inicio * 60, orElse: () => etapasCorpo.first);
     final tempo = '${decorrido.inHours}h${(decorrido.inMinutes % 60).toString().padLeft(2, '0')}';
     final pronto = decorrido.inMinutes >= metaHoras * 60;
     return Padding(
@@ -53,7 +52,7 @@ class JejumChip extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               child: Text(
-                pronto ? '✨ Jejum de $tempo · meta alcançada!' : '${fase.emoji} Jejum $tempo · ${fase.nome}',
+                pronto ? 'Jejum de $tempo · você chegou onde queria!' : 'Jejum há $tempo · ${etapa.nome}',
                 style: NBText.rotulo.copyWith(fontSize: 13, color: NBColors.lavanda),
               ),
             ),

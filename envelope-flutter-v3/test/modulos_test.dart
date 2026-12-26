@@ -4,15 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:nosso_bolso_v3/core/plano/plano_mes.dart';
 import 'package:nosso_bolso_v3/core/providers/compras_provider.dart';
-import 'package:nosso_bolso_v3/core/providers/exercicio_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/fixos_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/plano_provider.dart';
-import 'package:nosso_bolso_v3/core/providers/saude_provider.dart';
+import 'package:nosso_bolso_v3/core/providers/jejum_provider.dart';
+import 'package:nosso_bolso_v3/core/services/cuidar_api_service.dart';
 import 'package:nosso_bolso_v3/core/providers/usuarios_provider.dart';
 import 'package:nosso_bolso_v3/screens/shell/barra_modulo.dart';
-import 'package:nosso_bolso_v3/screens/shell/modulos_saude.dart';
 import 'package:nosso_bolso_v3/screens/shell/shell_screen.dart';
 import 'package:nosso_bolso_v3/ui/theme/nb_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'apoio_comida.dart' show ApiFalsa, diaTexto, refeicao, respondido;
 
 class _Perfil extends PerfilUsuarioNotifier {
   @override
@@ -20,6 +21,7 @@ class _Perfil extends PerfilUsuarioNotifier {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   setUpAll(() => initializeDateFormatting('pt_BR'));
 
   testWidgets('Escolha do módulo mostra os três módulos com o resumo de cada', (t) async {
@@ -38,8 +40,10 @@ void main() {
         limiteMesProvider.overrideWith((ref) => AsyncValue.data(l)),
         fixosStreamProvider.overrideWith((ref) => Stream.value(const [])),
         comprasPendentesProvider.overrideWith((ref) async => [{'id': 'c1'}, {'id': 'c2'}]),
-        extratoDiarioProvider.overrideWith((ref, a) async => {'calorias_consumidas_kcal': 900, 'meta_calorica_kcal': 1800}),
-        exercicioDiaProvider.overrideWith((ref, a) async => {'total_duracao_min': 30}),
+        cuidarApiProvider.overrideWithValue(ApiFalsa(p: respondido(), d: [
+          {'data': diaTexto(), 'refeicoes': [refeicao('Almoço', 'Arroz e feijão', {'arroz': 4, 'feijao': 1})]},
+        ])),
+        jejumLinhasProvider.overrideWith((ref) => Stream.value(const [])),
       ],
       child: MaterialApp(theme: nossoBolsoTheme(), home: EscolhaModuloScreen(onEscolher: (m) => escolhido = m)),
     ));
@@ -50,8 +54,9 @@ void main() {
     expect(find.text('Olá, Ana'), findsOneWidget);
     expect(find.text(brl(2666)), findsOneWidget);
     expect(find.text('Compras a confirmar'), findsOneWidget);
-    expect(find.text('900 de 1800 kcal'), findsOneWidget);
-    expect(find.text('30 min'), findsOneWidget);
+    expect(find.text('2 de 5 grupos'), findsOneWidget);
+    expect(find.text('hora de comer'), findsOneWidget);
+    expect(find.text('vamos nos conhecer?'), findsOneWidget);
     await t.tap(find.text('Alimentação e jejum'));
     expect(escolhido, Modulo.alimentacao);
   });
@@ -76,23 +81,4 @@ void main() {
     expect(lancou, isTrue);
   });
 
-  testWidgets('Ver alimentação de: só quem deixou a família ver', (t) async {
-    await t.pumpWidget(ProviderScope(
-      overrides: [
-        perfilUsuarioLogadoProvider.overrideWith(_Perfil.new),
-        listaUsuariosProvider.overrideWith((ref) => Stream.value([
-              {'id': 'u', 'nome': 'Ana', 'alimentacao_visivel': false},
-              {'id': 'a', 'nome': 'Bia'},
-              {'id': 'b', 'nome': 'Caio', 'alimentacao_visivel': false},
-            ])),
-      ],
-      child: MaterialApp(theme: nossoBolsoTheme(), home: const Scaffold(appBar: null, body: Center(child: SeletorMembroSaude()))),
-    ));
-    await t.pump(const Duration(milliseconds: 200));
-    expect(find.text('Ana (você)'), findsOneWidget); // abre no seu, mesmo privado
-    await t.tap(find.text('Ana (você)'));
-    await t.pumpAndSettle();
-    expect(find.text('Bia'), findsOneWidget);
-    expect(find.text('Caio'), findsNothing);
-  });
 }

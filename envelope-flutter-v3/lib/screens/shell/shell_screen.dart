@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/app_navigator.dart';
+import '../cuidar/exercicios/aviso_treino.dart';
+import '../cuidar/exercicios/exercicios_screen.dart';
 import '../lancar/lancar.dart';
 import 'escolha_modulo_screen.dart';
 import '../../core/providers/aviso_pode_gastar_provider.dart';
@@ -63,6 +65,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         if (ctx != null) abrirNovoLancamento(ctx);
       case Destino.alimentacao:
         modulo(Modulo.alimentacao);
+        ref.read(abaAlimentacaoProvider.notifier).state = 0;
       case Destino.jejum:
         modulo(Modulo.alimentacao);
         ref.read(abaAlimentacaoProvider.notifier).state = 2;
@@ -77,6 +80,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   Widget build(BuildContext context) {
     final modulo = ref.watch(moduloProvider);
     ref.watch(sincroniaFamiliaProvider); // aparelhos da família sempre iguais
+    ref.watch(conviteTreinoProvider); // convite do dia, só para quem ligou
     ref.watch(avisoPodeGastarProvider); // aviso das 11h30 com o pode gastar
     return PopScope(
       canPop: modulo == null,
@@ -87,8 +91,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         child: switch (modulo) {
           null => EscolhaModuloScreen(onEscolher: (m) => ref.read(moduloProvider.notifier).state = m),
           Modulo.financas => const FinancasShell(),
-          Modulo.alimentacao => AlimentacaoShell(onVoltar: _voltar),
-          Modulo.exercicios => ExerciciosShell(onVoltar: _voltar),
+          Modulo.alimentacao => const AlimentacaoShell(),
+          Modulo.exercicios => const ExerciciosScreen(),
         },
       ),
     );

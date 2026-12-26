@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../../core/cuidar/horarios.dart';
+import '../../core/providers/comida_provider.dart';
 import '../../core/providers/compras_provider.dart';
-import '../../core/providers/exercicio_provider.dart';
 import '../../core/providers/fixos_provider.dart';
+import '../../core/providers/jejum_provider.dart';
 import '../../core/providers/plano_provider.dart';
-import '../../core/providers/saude_provider.dart';
+import '../../core/providers/treino_provider.dart';
 import '../../core/providers/usuarios_provider.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../config/config_screen.dart';
 import '../config/relatorio_completo_screen.dart';
+import '../cuidar/familia/cartao_familia.dart';
 import '../sheets/comum.dart';
 import 'shell_screen.dart' show Modulo;
 
@@ -25,9 +28,7 @@ class EscolhaModuloScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final perfil = ref.watch(perfilUsuarioLogadoProvider).valueOrNull;
     final nome = ((perfil?['nome'] as String?) ?? '').split(' ').first;
-    final eu = perfil?['id'] as String? ?? '';
     final agora = DateTime.now();
-    final hoje = DateFormat('yyyy-MM-dd').format(agora);
     final data = DateFormat("EEEE, d 'de' MMMM", 'pt_BR').format(agora);
 
     // Finanças
@@ -41,12 +42,8 @@ class EscolhaModuloScreen extends ConsumerWidget {
     final pendentes = ref.watch(comprasPendentesProvider).valueOrNull?.length ?? 0;
 
     // Alimentação e exercícios (sempre o seu)
-    final args = (membroId: eu, data: hoje);
-    final saude = eu.isEmpty ? null : ref.watch(extratoDiarioProvider(args)).valueOrNull;
-    final exercicio = eu.isEmpty ? null : ref.watch(exercicioDiaProvider(args)).valueOrNull;
-    final kcal = (saude?['calorias_consumidas_kcal'] as num?)?.round();
-    final meta = (saude?['meta_calorica_kcal'] as num?)?.round();
-    final minutos = (exercicio?['total_duracao_min'] as num?)?.round();
+    final comida = ref.watch(minhaComidaProvider), jejum = ref.watch(meuJejumProvider);
+    final treino = ref.watch(meuTreinoProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -76,7 +73,8 @@ class EscolhaModuloScreen extends ConsumerWidget {
               cor: NBColors.lavanda,
               fundo: NBColors.lavandaClara,
               linhas: [
-                ('Consumido hoje', kcal == null ? '—' : '$kcal${meta == null ? '' : ' de $meta'} kcal'),
+                ('No prato hoje', comida == null || !comida.eu.feita ? 'vamos começar?' : '${comida.gruposHoje.length} de 5 grupos'),
+                if (jejum != null && !jejum.fechado) ('Jejum', jejum.ativo == null ? 'hora de comer' : 'há ${horasMinutos(agora.difference(jejum.ativo!.inicio))}'),
               ],
               onTap: () => onEscolher(Modulo.alimentacao),
             ),
@@ -86,10 +84,12 @@ class EscolhaModuloScreen extends ConsumerWidget {
               icone: Icons.directions_run_rounded,
               cor: NBColors.ambarTexto,
               fundo: NBColors.ambarClaro,
-              linhas: [('Atividade de hoje', minutos == null ? '—' : '$minutos min')],
+              linhas: [('Cuidado de hoje', _resumoTreino(treino))],
               onTap: () => onEscolher(Modulo.exercicios),
             ),
-            const SizedBox(height: NBSpacing.xl),
+            const SizedBox(height: NBSpacing.m),
+            const CartaoFamilia(),
+            const SizedBox(height: NBSpacing.s),
             BotaoSecundario(
               rotulo: 'Pedir relatório completo ao Astrix',
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RelatorioCompletoScreen())),
@@ -105,6 +105,18 @@ class EscolhaModuloScreen extends ConsumerWidget {
     );
   }
 }
+
+String _resumoTreino(MeuTreino? m) => m == null
+    ? '—'
+    : !m.perfil.conversou
+        ? 'vamos nos conhecer?'
+        : m.deHoje.isNotEmpty
+            ? 'feito'
+            : m.hojeNao
+                ? 'descanso'
+                : m.perfil.alerta
+                    ? 'respiração'
+                    : switch (m.dia.tipo) { 'forca' => 'força', 'respirar' => 'respirar', _ => 'yoga' };
 
 class _CartaoModulo extends StatelessWidget {
   const _CartaoModulo({

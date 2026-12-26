@@ -6,7 +6,10 @@ import '../../../ui/theme/nb_theme.dart';
 import '../../../ui/unicorn/unicorn.dart';
 
 class ListaComprasTab extends ConsumerWidget {
-  const ListaComprasTab({super.key});
+  const ListaComprasTab({super.key, this.topo});
+
+  /// O que acabou em casa aparece antes das sugestões.
+  final Widget? topo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -15,20 +18,24 @@ class ListaComprasTab extends ConsumerWidget {
 
     return listaAsync.when(
       loading: () => const Center(child: CircularProgressIndicator(color: NBColors.verde)),
-      error: (e, _) => Center(child: Text('Erro ao carregar lista: $e', style: const TextStyle(color: NBColors.estouro))),
+      error: (e, _) => ListView(padding: const EdgeInsets.all(NBSpacing.margemTela), children: [
+        if (topo != null) topo!,
+        Text('Não consegui carregar as sugestões agora.', style: NBText.corpo),
+      ]),
       data: (dados) {
         final itens = (dados['itens'] as List?)?.cast<Map<String, dynamic>>() ?? [];
         final totalPrevisto = (dados['custo_estimado_total'] as num?)?.toDouble() ?? 0.0;
 
         if (itens.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 40),
-            child: UnicornVazio(
+          return ListView(padding: const EdgeInsets.fromLTRB(NBSpacing.margemTela, 12, NBSpacing.margemTela, 120), children: [
+            if (topo != null) topo!,
+            const SizedBox(height: 28),
+            const UnicornVazio(
               type: UnicornType.geronimo,
               titulo: 'Sem compras planejadas',
               texto: 'Conforme você escaneia notas fiscais, a IA prevê os itens que estão acabando na despensa!',
             ),
-          );
+          ]);
         }
 
         double totalCarrinho = 0.0;
@@ -42,6 +49,7 @@ class ListaComprasTab extends ConsumerWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(NBSpacing.margemTela, 12, NBSpacing.margemTela, 120),
           children: [
+            if (topo != null) topo!,
             CartaoNB(
               child: Row(
                 children: [

@@ -147,21 +147,5 @@ Fala falaDaAlimentacao({required double kcal, required double metaKcal, required
   return _f(UnicornType.happy, UnicornMood.focus, 'Comida boa alimenta o corpo e a mente!');
 }
 
-Fala falaDoJejum({required bool ativo, required Duration decorrido, required double metaHoras}) {
-  if (!ativo) return _f(UnicornType.sweet, UnicornMood.love, 'Seu corpo sabe se renovar. Quando quiser, é só iniciar.');
-  final meta = Duration(minutes: (metaHoras * 60).round());
-  if (decorrido >= meta) {
-    return _f(UnicornType.sweet, UnicornMood.celebrate, 'Meta de ${metaHoras.round()}h alcançada! Pode concluir quando quiser.');
-  }
-  final falta = meta - decorrido;
-  return _f(UnicornType.happy, UnicornMood.focus,
-      'Faltam ${falta.inHours}h${(falta.inMinutes % 60).toString().padLeft(2, '0')} para a meta. Que tal um copo de água?');
-}
-
-Fala falaDoExercicio({required int minSemana, int metaSemana = 150}) => minSemana >= metaSemana
-    ? _f(UnicornType.sweet, UnicornMood.celebrate, 'Meta da semana batida: $minSemana min de movimento!')
-    : _f(UnicornType.happy, UnicornMood.focus,
-        'Faltam ${metaSemana - minSemana} min para a meta da semana. Uma caminhada ajuda.');
-
 /// Mostra a fala no balão do time.
 void falar(WidgetRef ref, Fala f) => ref.falarComo(f.quem, f.texto, f.humor);

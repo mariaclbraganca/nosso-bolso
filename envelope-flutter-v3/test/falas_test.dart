@@ -81,10 +81,5 @@ void main() {
     expect(falaDaAlimentacao(kcal: 900, metaKcal: 1800, proteina: 60, metaProteina: 110).texto,
         'Faltam 50 g de proteína para a meta de hoje.');
     expect(falaDaAlimentacao(kcal: 1500, metaKcal: 1800, proteina: 115, metaProteina: 110).quem, UnicornType.sweet);
-    expect(falaDoJejum(ativo: true, decorrido: const Duration(hours: 13, minutes: 5), metaHoras: 16).texto,
-        'Faltam 2h55 para a meta. Que tal um copo de água?');
-    expect(falaDoJejum(ativo: true, decorrido: const Duration(hours: 16, minutes: 1), metaHoras: 16).quem, UnicornType.sweet);
-    expect(falaDoExercicio(minSemana: 70).texto, 'Faltam 80 min para a meta da semana. Uma caminhada ajuda.');
-    expect(falaDoExercicio(minSemana: 150).quem, UnicornType.sweet);
   });
 }

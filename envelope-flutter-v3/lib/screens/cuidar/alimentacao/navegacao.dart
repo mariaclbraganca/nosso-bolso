@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/cuidar/alimentos.dart';
+import '../../../core/cuidar/exames.dart';
+import '../../../ui/theme/nb_theme.dart';
+import '../pecas/icone.dart';
+import '../pecas/pecas.dart';
+
+enum TelaComida { hoje, despensa, registrar, semana, meu, lendo, prato, perguntas, retrato, exames, exameLendo, exameConferir, exameDetalhe, familia, receitas, receita, receitaEditar }
+
+final telaComidaProvider = StateProvider<TelaComida>((_) => TelaComida.hoje);
+
+/// O comentário depois de guardar e o que perguntar que acabou.
+final avisoComidaProvider = StateProvider<({String texto, List<String> acabou})?>((_) => null);
+
+/// Qual ideia mostrar, quando a pessoa pede outra.
+final trocaIdeiaProvider = StateProvider<int>((_) => 0);
+
+/// Pergunta da anamnese aberta, e se veio do "Mudar" no retrato.
+final perguntaProvider = StateProvider<({int n, bool so, bool fim})>((_) => (n: 0, so: false, fim: false));
+
+final marcadorProvider = StateProvider<String>((_) => 'ferr');
+final receitaAbertaProvider = StateProvider<String?>((_) => null);
+
+/// O exame lido, antes de a pessoa conferir.
+class ExameLido {
+  const ExameLido(this.data, this.itens, {this.duvidas = const {}});
+  final DateTime? data;
+  final Map<String, Resultado> itens;
+  final Set<String> duvidas;
+}
+
+final exameLidoProvider = StateProvider<ExameLido?>((_) => null);
+
+/// A refeição que está sendo montada ou corrigida.
+class Prato {
+  const Prato({required this.qual, this.itens = const {}, this.nome, this.foto, this.lendo, this.quem = 'eu', this.com = const [], this.indice, this.nao = const [], this.receita});
+  final String qual, quem;
+  final Itens itens;
+
+  /// Nome guardado: vale enquanto os alimentos forem os mesmos.
+  final String? nome;
+
+  /// Foto no celular; [lendo] é a que ainda vai ser lida.
+  final String? foto, lendo, receita;
+  final List<String> com, nao;
+
+  /// Posição na lista de hoje, quando é correção.
+  final int? indice;
+
+  Prato copia({String? qual, Itens? itens, String? quem, List<String>? com, List<String>? nao, bool manterNome = true}) => Prato(
+      qual: qual ?? this.qual, itens: itens ?? this.itens, nome: manterNome ? nome : null, foto: foto, quem: quem ?? this.quem, com: com ?? this.com,
+      indice: indice, nao: nao ?? this.nao, receita: receita);
+
+  String get titulo => nome ?? nomeDoPrato(itens);
+}
+
+final pratoProvider = StateProvider<Prato?>((_) => null);
+
+extension IrComida on WidgetRef {
+  void irComida(TelaComida t) {
+    if (t != TelaComida.hoje) read(avisoComidaProvider.notifier).state = null;
+    read(telaComidaProvider.notifier).state = t;
+  }
+}
+
+class TopoComida extends ConsumerWidget {
+  const TopoComida(this.titulo, {super.key, this.para = TelaComida.hoje, this.onVoltar, this.fim});
+  final String titulo;
+  final TelaComida para;
+  final VoidCallback? onVoltar;
+  final Widget? fim;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Row(children: [
+          BotaoRedondo('volta', dica: 'Voltar', onTap: onVoltar ?? () => ref.irComida(para)),
+          const SizedBox(width: 10),
+          Expanded(child: Text(titulo, style: NBText.tituloTela.copyWith(fontSize: 24, height: 1.2))),
+          if (fim != null) fim!,
+        ]),
+      );
+}
+
+/// Barra de baixo, com a câmera no meio.
+class BarraComida extends ConsumerWidget {
+  const BarraComida({super.key, required this.onRegistrar});
+  final VoidCallback onRegistrar;
+  static const _itens = [
+    (TelaComida.hoje, 'Hoje', 'dia'),
+    (TelaComida.despensa, 'Despensa', 'cesta'),
+    (TelaComida.registrar, 'Registrar', 'camera'),
+    (TelaComida.semana, 'Semana', 'folha'),
+    (TelaComida.meu, 'Meu', 'eu'),
+  ];
+
+  static TelaComida _aba(TelaComida t) => switch (t) {
+        TelaComida.receitas || TelaComida.receita => TelaComida.despensa,
+        TelaComida.exames || TelaComida.exameDetalhe || TelaComida.retrato => TelaComida.meu,
+        TelaComida.familia => TelaComida.hoje,
+        _ => t,
+      };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ativa = _aba(ref.watch(telaComidaProvider));
+    return Material(
+      color: NBColors.cartao,
+      child: SafeArea(
+        top: false,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          for (final (tela, nome, icone) in _itens)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: ativa == tela,
+                child: InkWell(
+                  onTap: () => tela == TelaComida.registrar ? onRegistrar() : ref.irComida(tela),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 70),
+                    padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+                    decoration: BoxDecoration(border: Border(top: BorderSide(color: ativa == tela ? NBColors.verde : NBColors.linha, width: ativa == tela ? 3 : 1))),
+                    child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [
+                      if (tela == TelaComida.registrar)
+                        Container(
+                          width: 46,
+                          height: 34,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: NBColors.verde, borderRadius: BorderRadius.circular(17)),
+                          child: Icone(icone, cor: Colors.white),
+                        )
+                      else
+                        Icone(icone, cor: ativa == tela ? NBColors.verde : NBColors.tintaSuave),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(nome, style: NBText.rotulo.copyWith(fontSize: 13, color: ativa == tela ? NBColors.verde : NBColors.tintaSuave)),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ),
+    );
+  }
+}

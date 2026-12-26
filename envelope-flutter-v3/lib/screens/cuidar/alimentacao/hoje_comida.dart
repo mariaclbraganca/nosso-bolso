@@ -1,0 +1,127 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/cuidar/alimentos.dart';
+import '../../../core/cuidar/exames.dart';
+import '../../../core/cuidar/horarios.dart';
+import '../../../core/providers/casa_provider.dart';
+import '../../../core/providers/comida_provider.dart';
+import '../../../core/providers/jejum_provider.dart';
+import '../../../ui/unicorn/unicorn.dart';
+import '../../shell/abas_modulos.dart';
+import '../jejum/navegacao.dart';
+import '../pecas/linhas.dart';
+import '../pecas/pecas.dart';
+import 'ideia_comida.dart';
+import 'navegacao.dart';
+import 'prato_dia.dart';
+import 'refeicoes_hoje.dart';
+
+/// A raposa: a frase do momento, do que importa mais para o que importa menos.
+FalaCuidar falaDaComida(MinhaComida m, String? aviso, Duration? jejum) {
+  if (aviso != null) return FalaCuidar.raposa(aviso, humor: UnicornMood.celebrate);
+  if (jejum != null) return FalaCuidar.raposa('Em jejum há ${horasMinutos(jejum)}. Quando for comer, eu te ajudo a começar leve.');
+  if (m.fezForca) return const FalaCuidar.raposa('Você fez força hoje! Bora alimentar esse corpo.', humor: UnicornMood.celebrate);
+  if (m.hoje.isEmpty) return const FalaCuidar.raposa('O que tiver no prato, me mostra. Uma foto basta.');
+  final falta = [Grupo.fruta, Grupo.verde, Grupo.feijao, Grupo.proteina, Grupo.graos].where((g) => !m.gruposHoje.contains(g)).firstOrNull;
+  return switch (falta) {
+    Grupo.fruta => const FalaCuidar.raposa('Que tal uma fruta mais tarde? Seu dia ainda não teve nenhuma.'),
+    Grupo.verde => const FalaCuidar.raposa('Uma verdura na próxima refeição deixa o prato mais colorido.'),
+    Grupo.feijao => const FalaCuidar.raposa('Um feijãozinho hoje cairia bem.'),
+    Grupo.proteina => const FalaCuidar.raposa('Algo como ovo, frango ou feijão completa bem o seu dia.'),
+    Grupo.graos => const FalaCuidar.raposa('Falta algo que sustente: arroz, pão ou batata.'),
+    null => const FalaCuidar.raposa('Seu dia teve de tudo. Que beleza de prato!', humor: UnicornMood.celebrate),
+  };
+}
+
+/// Continuar a anamnese ou ver os exames.
+class AtalhoExames extends ConsumerWidget {
+  const AtalhoExames(this.m, {super.key});
+  final MinhaComida m;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final meio = m.eu.meio, x = m.exames, n = x.alvos.length;
+    if (meio != null) {
+      final faltam = 10 - meio;
+      return Atalho('eu', 'Continuar de onde parou', '${faltam == 1 ? 'Falta 1 pergunta' : 'Faltam $faltam perguntas'} para a sugestão ficar com a sua cara', onTap: () {
+        ref.read(perguntaProvider.notifier).state = (n: meio, so: false, fim: false);
+        ref.irComida(TelaComida.perguntas);
+      });
+    }
+    final e = x.ultimo, meses = m.lembreteExame;
+    if (e != null && meses != null && !m.agora.isBefore(DateTime(e.data.year, e.data.month + meses))) {
+      return Atalho('exame', 'Hora de repetir o exame?', 'O último foi em ${mesLongo(e.data)}. Quem decide é o médico; eu só lembro.', onTap: () => ref.irComida(TelaComida.exames));
+    }
+    return Atalho(
+        'exame',
+        e == null ? 'Tem exame de sangue?' : 'Meus exames',
+        e == null
+            ? 'Abra o PDF e eu uso nas suas sugestões'
+            : '${x.pausa.isNotEmpty ? 'Sugestões pelos exames em pausa' : n == 0 ? 'Nada para ajustar pela comida' : n == 1 ? 'Um ponto guiando as suas ideias' : '$n pontos guiando as suas ideias'} · ${mesLongo(e.data)}',
+        onTap: () => ref.irComida(TelaComida.exames));
+  }
+}
+
+class HojeComida extends ConsumerWidget {
+  const HojeComida(this.m, {super.key});
+  final MinhaComida m;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final j = ref.watch(meuJejumProvider), aviso = ref.watch(avisoComidaProvider);
+    final ml = j?.agua(m.agora) ?? 0, meta = j?.metaAgua ?? 2000;
+    void jejum(TelaJejum t) {
+      ref.irJejum(t);
+      ref.read(abaAlimentacaoProvider.notifier).state = 2;
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      TopoComida('Alimentação',
+          onVoltar: () => Navigator.of(context).maybePop(),
+          fim: Stack(alignment: Alignment.center, children: [
+            SizedBox.square(dimension: 54, child: CircularProgressIndicator(value: (ml / meta).clamp(0, 1), strokeWidth: 4, color: CorCuidar.agua, backgroundColor: CorCuidar.aguaClara)),
+            BotaoRedondo('garrafa', dica: 'Água: $ml de $meta ml', tamanho: 46, frente: CorCuidar.aguaFunda, onTap: () => jejum(TelaJejum.agua)),
+          ])),
+      PratoDoDia(m),
+      if (j?.ativo == null)
+        falaDaComida(m, aviso?.texto, null)
+      else
+        RelogioVivo(builder: (_, agora) => falaDaComida(m, aviso?.texto, agora.difference(j!.ativo!.inicio))),
+      const SizedBox(height: 10),
+      if (aviso != null && aviso.acabou.isNotEmpty) _Acabou(aviso.acabou),
+      for (final c in m.casa.mesa) ConviteMesa(m, c),
+      RefeicoesDeHoje(m),
+      if (j != null && !j.fechado)
+        RelogioVivo(builder: (_, agora) {
+          final e = j.em(agora), ativo = j.ativo != null;
+          return Atalho(
+              ativo ? e.etapa.icone : 'ampulheta',
+              ativo ? 'Em jejum há ${horasMinutos(e.passou)}' : 'Jejum: agora é hora de comer',
+              ativo ? 'Seu plano vai até ${quando(j.ativo!.inicio.add(Duration(hours: (j.ativo!.meta ?? j.plano).round())), agora).toLowerCase()}' : 'Comece quando quiser',
+              onTap: () => jejum(TelaJejum.jejum));
+        }),
+      AtalhoExames(m),
+      IdeiaComida(m),
+      if (m.diaDeForca && !m.emJejum)
+        Text('Hoje é dia de força em Exercícios. Coma pelo menos uma hora antes.', textAlign: TextAlign.center, style: apoio),
+    ]);
+  }
+}
+
+class _Acabou extends ConsumerWidget {
+  const _Acabou(this.itens);
+  final List<String> itens;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final aviso = ref.read(avisoComidaProvider.notifier);
+    return CartaoCuidar(titulo: 'Acabou algum destes?', filhos: [
+      Text('Um toque e vai para a lista do mercado.', style: apoio),
+      Fichas({for (final d in itens) d: itensDespensa[d]!}, marcadas: const [], onTap: (d) {
+        aviso.state = (texto: 'Anotado: ${itensDespensa[d]} foi para a lista do mercado.', acabou: [for (final x in itens) if (x != d) x]);
+        tentar(() => ref.read(casaProvider.notifier).marcar({d: false}));
+      }),
+      LinkCuidar('Ainda tem tudo', onTap: () => aviso.state = null),
+    ]);
+  }
+}

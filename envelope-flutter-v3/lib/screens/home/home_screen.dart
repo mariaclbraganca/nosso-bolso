@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../cuidar/familia/convite_respirar.dart';
 import '../../core/providers/compras_provider.dart';
 import '../../core/providers/dia_provider.dart';
 import '../../core/services/app_navigator.dart';
@@ -20,6 +21,7 @@ import 'widgets/home_cartao_saldo.dart';
 import 'widgets/home_fala_time.dart';
 import 'widgets/home_jejum_chip.dart';
 import 'widgets/home_grade_envelopes.dart';
+import 'widgets/home_lista_mercado.dart';
 import 'widgets/home_ritual_alarme.dart';
 
 /// Envelopes que acabaram de ficar negativos (ainda não avisados nesta sessão).
@@ -119,6 +121,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: NBSpacing.l),
               const HomeJejumChip(),
               const HomeAvisoCaptura(),
+              const HomeListaMercado(),
+              const ConviteRespirar(),
               const HomeFalaDoTime(),
               const SizedBox(height: NBSpacing.l),
               Row(

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nosso_bolso_v3/core/providers/jejum_provider.dart';
 
 void main() {
   group('Regras de Negócio de Saúde', () {
@@ -57,49 +56,4 @@ void main() {
     });
   });
 
-  group('Regras de Negócio de Jejum (Fases e Protocolos)', () {
-    test('FaseMetabolica no início é Digestão', () {
-      final fase = FaseMetabolica.atual(const Duration(hours: 1));
-      expect(fase.nome, 'Digestão');
-    });
-
-    test('FaseMetabolica após 4 horas é Glicose em queda', () {
-      final fase = FaseMetabolica.atual(const Duration(hours: 5));
-      expect(fase.nome, 'Glicose em queda');
-    });
-
-    test('FaseMetabolica após 8 horas é Queima de gordura', () {
-      final fase = FaseMetabolica.atual(const Duration(hours: 9));
-      expect(fase.nome, 'Queima de gordura');
-    });
-
-    test('FaseMetabolica após 12 horas é Cetose leve', () {
-      final fase = FaseMetabolica.atual(const Duration(hours: 13));
-      expect(fase.nome, 'Cetose leve');
-    });
-
-    test('FaseMetabolica após 16 horas é Autofagia', () {
-      final fase = FaseMetabolica.atual(const Duration(hours: 16));
-      expect(fase.nome, 'Autofagia');
-    });
-
-    test('FaseMetabolica após 20 horas é Autofagia profunda', () {
-      final fase = FaseMetabolica.atual(const Duration(hours: 21));
-      expect(fase.nome, 'Autofagia profunda');
-    });
-
-    test('Protocolos disponíveis contêm 16:8 como padrão', () {
-      final proto = ProtocoloJejum.porId('16_8');
-      expect(proto, isNotNull);
-      expect(proto!.horas, 16.0);
-      expect(proto.label, '16:8');
-    });
-
-    test('Regra JEJUM_LINGUAGEM_POSITIVA: status válido sem culpar o usuário', () {
-      const statusAceitos = ['completo', 'interrompido', 'joker'];
-      expect(statusAceitos.contains('completo'), true);
-      expect(statusAceitos.contains('interrompido'), true);
-      expect(statusAceitos.contains('falha'), false);
-    });
-  });
 }

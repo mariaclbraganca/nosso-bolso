@@ -9,6 +9,7 @@ import 'astrix_painter.dart';
 import 'geronimo_painter.dart';
 import 'happy_painter.dart';
 import 'particle_system.dart';
+import 'raposa_painter.dart';
 import 'sweet_painter.dart';
 
 export '../../core/providers/unicorn_team.dart' show UnicornType, UnicornMood, UnicornTrigger;
@@ -19,6 +20,7 @@ extension UnicornPersona on UnicornType {
         UnicornType.sweet => 'Sweet',
         UnicornType.happy => 'Happy',
         UnicornType.geronimo => 'Geronimo',
+        UnicornType.raposa => 'Raposa',
       };
 
   Color get acento => switch (this) {
@@ -26,6 +28,7 @@ extension UnicornPersona on UnicornType {
         UnicornType.sweet => const Color(0xFFC2456A),
         UnicornType.happy => NBColors.ambarTexto,
         UnicornType.geronimo => const Color(0xFFC25400),
+        UnicornType.raposa => const Color(0xFFB24A0C),
       };
 }
 
@@ -105,6 +108,7 @@ class _UnicornWidgetState extends State<UnicornWidget> with TickerProviderStateM
       UnicornType.happy => HappyPainter(mood: widget.mood, t: t, blink: blink, tailWag: wag, sparkle: sparkle),
       UnicornType.geronimo =>
         GeronimoUnicornPainter(mood: widget.mood, t: t, blink: blink, tailWag: wag, sparkle: sparkle),
+      UnicornType.raposa => RaposaPainter(mood: widget.mood, t: t, blink: blink, tailWag: wag),
     };
   }
 
@@ -113,7 +117,7 @@ class _UnicornWidgetState extends State<UnicornWidget> with TickerProviderStateM
     final h = widget.size * 1.16;
     final enter = CurvedAnimation(parent: _enter, curve: Curves.easeOut);
     return Semantics(
-      label: 'Unicórnio ${widget.type.nome}',
+      label: widget.type == UnicornType.raposa ? 'Raposa' : 'Unicórnio ${widget.type.nome}',
       child: FadeTransition(
         opacity: enter,
         child: SlideTransition(

@@ -1,6 +1,7 @@
 package com.nossabolso.envelope_flutter_v2
 
 import android.app.Notification
+import android.content.Intent
 import android.os.Bundle
 import android.service.notification.StatusBarNotification
 import io.flutter.embedding.android.FlutterActivity
@@ -13,8 +14,25 @@ class MainActivity : FlutterActivity() {
         const val CHANNEL = "com.nossabolso/active_notifications"
     }
 
+    private val cuidar by lazy { CuidarNativo(this) }
+    private var midia: MidiaNativa? = null
+
+    override fun onDestroy() {
+        midia?.soltar()
+        midia = null
+        super.onDestroy()
+    }
+
+    @Deprecated("O Android ainda entrega as respostas das telas por aqui")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (!cuidar.voltou(requestCode, resultCode, data)) super.onActivityResult(requestCode, resultCode, data)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CuidarNativo.CANAL).setMethodCallHandler(cuidar)
+        midia = MidiaNativa(this, flutterEngine)
+        flutterEngine.platformViewsController.registry.registerViewFactory("com.nossabolso/aula", AulaNativa())
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,

@@ -7,7 +7,7 @@ enum ParticleType { stars, hearts, lightning, confetti, teamBurst }
 /// Returns the correct particle type for a given unicorn.
 ParticleType particleTypeForUnicorn(UnicornType type) => switch (type) {
       UnicornType.astrix   => ParticleType.stars,
-      UnicornType.sweet    => ParticleType.hearts,
+      UnicornType.sweet || UnicornType.raposa => ParticleType.hearts,
       UnicornType.happy    => ParticleType.lightning,
       UnicornType.geronimo => ParticleType.confetti,
     };

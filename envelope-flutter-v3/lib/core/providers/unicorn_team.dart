@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum UnicornType { astrix, sweet, happy, geronimo }
+/// Quem fala no app. A raposa cuida da alimentação, do jejum e da saúde.
+enum UnicornType { astrix, sweet, happy, geronimo, raposa }
 
 enum UnicornMood { idle, wave, celebrate, love, focus, chaos, thinking, sad }
 
