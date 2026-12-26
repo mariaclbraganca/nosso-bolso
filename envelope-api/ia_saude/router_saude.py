@@ -1,5 +1,5 @@
 from fastapi import Depends, APIRouter, HTTPException, BackgroundTasks, Query
-from auth import AuthUser, get_current_user, assert_mesma_familia, assert_membro_da_familia
+from auth import AuthUser, get_current_user, assert_mesma_familia, assert_membro_da_familia, assert_mesmo_usuario
 from datetime import datetime, timezone
 from bson import ObjectId
 
@@ -70,7 +70,7 @@ async def anamnese_chat(payload: dict,
 @router.post("/anamnese/pausar")
 async def pausar_monitoramento(payload: dict,
     user: AuthUser = Depends(get_current_user)):
-    assert_membro_da_familia(user, payload.get("membro_id"))
+    assert_mesmo_usuario(user, payload.get("membro_id"))
     membro_id = payload.get("membro_id")
     if not membro_id:
         raise HTTPException(status_code=422, detail="membro_id obrigatório")
@@ -96,6 +96,8 @@ async def get_perfil_metabolico(membro_id: str,
     doc = col.find_one({"membro_id": membro_id})
     if not doc:
         raise HTTPException(status_code=404, detail="Perfil não encontrado")
+    if membro_id != user.id:  # respostas de saúde e exames são só do dono
+        doc = {k: v for k, v in doc.items() if k not in ("anamnese", "bioquimica", "pausas")}
     return _serialize(doc)
 
 
@@ -107,7 +109,7 @@ async def criar_perfil_metabolico(payload: dict,
     Comportamento de upsert permite que 'Refazer Anamnese' funcione
     sem precisar deletar o perfil existente primeiro.
     """
-    assert_membro_da_familia(user, payload.get("membro_id"))
+    assert_mesmo_usuario(user, payload.get("membro_id"))
     payload["familia_id"] = assert_mesma_familia(user, payload.get("familia_id"))
     membro_id = payload.get("membro_id")
     familia_id = payload.get("familia_id")
@@ -144,7 +146,7 @@ async def criar_perfil_metabolico(payload: dict,
 @router.patch("/perfil-metabolico/{membro_id}")
 async def atualizar_perfil_metabolico(membro_id: str, payload: dict,
     user: AuthUser = Depends(get_current_user)):
-    membro_id = assert_membro_da_familia(user, membro_id)
+    membro_id = assert_mesmo_usuario(user, membro_id)
     col = get_perfil_metabolico_col()
     perfil = col.find_one({"membro_id": membro_id})
     if not perfil:
@@ -166,7 +168,7 @@ async def atualizar_perfil_metabolico(membro_id: str, payload: dict,
 @router.post("/perfil-metabolico/{membro_id}/calcular")
 async def recalcular_metabolico(membro_id: str,
     user: AuthUser = Depends(get_current_user)):
-    membro_id = assert_membro_da_familia(user, membro_id)
+    membro_id = assert_mesmo_usuario(user, membro_id)
     col = get_perfil_metabolico_col()
     perfil = col.find_one({"membro_id": membro_id})
     if not perfil:

@@ -18,7 +18,10 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query
 
 from auth import AuthUser, get_current_user, assert_mesma_familia, assert_mesmo_usuario
 from database import get_supabase
+from ia_cuidar.regras import instante, meta_jejum
+from ia_cuidar.router_jejum_registro import horarios
 from ia_saude.gemini_client import chamar_gemini
+from ia_saude.mongo_client_saude import get_perfil_metabolico_col
 
 router = APIRouter(tags=["jejum"])
 
@@ -26,10 +29,6 @@ PROTOCOLOS_HORAS = {
     "14_10": 14.0,
     "16_8": 16.0,
     "18_6": 18.0,
-    "20_4": 20.0,
-    "omad": 23.0,
-    "5_2": 24.0,
-    "24h": 24.0,
 }
 
 
@@ -84,6 +83,14 @@ async def put_config(usuario_id: str, payload: dict,
     if not updates:
         raise HTTPException(status_code=422, detail="Nenhum campo válido no payload")
 
+    if updates.get("protocolo") in ("20_4", "omad", "5_2", "24h"):
+        raise HTTPException(status_code=422, detail="O jejum aqui vai até 18 horas")
+    if "duracao_horas" in updates:
+        try:
+            meta_jejum(updates["duracao_horas"])
+        except ValueError as erro:
+            raise HTTPException(status_code=422, detail=str(erro))
+
     # Protocolo padrão define a duração automaticamente
     protocolo = updates.get("protocolo")
     if protocolo in PROTOCOLOS_HORAS:
@@ -107,16 +114,19 @@ async def put_config(usuario_id: str, payload: dict,
 
 _PROTO_LABEL = {
     "14_10": "14:10", "16_8": "16:8", "18_6": "18:6",
-    "20_4": "20:4", "omad": "OMAD", "5_2": "5:2", "24h": "24h",
 }
 
 
 async def _perfil_metabolico(db, usuario_id: str) -> dict:
     """Busca TDEE e dados do perfil metabólico do módulo saúde (se existir)."""
     try:
-        p = db.table("perfil_metabolico").select("tdee, objetivo, nivel_atividade") \
-            .eq("usuario_id", usuario_id).execute()
-        return p.data[0] if p.data else {}
+        doc = get_perfil_metabolico_col().find_one({"membro_id": usuario_id}) or {}
+        metabolico = doc.get("metabolico") or {}
+        return {
+            "tdee": metabolico.get("tdee"),
+            "objetivo": metabolico.get("objetivo", "não informado"),
+            "nivel_atividade": metabolico.get("nivel_atividade", "não informado"),
+        }
     except Exception:
         return {}
 
@@ -146,7 +156,7 @@ Objetivo: {perfil.get('objetivo', 'não informado')}
 Nível de atividade: {perfil.get('nivel_atividade', 'não informado')}
 Horários de refeição recentes: {json.dumps([r.get('horario') for r in refeicoes[:10]], ensure_ascii=False)}
 
-Protocolos possíveis: 14_10, 16_8, 18_6, 20_4, omad, 5_2
+Protocolos possíveis: 14_10, 16_8, 18_6 (nunca acima de 18 horas)
 
 Responda SOMENTE com JSON, sem markdown:
 {{
@@ -225,12 +235,15 @@ Português brasileiro, tom gentil."""
 @router.post("/jejum/iniciar")
 async def iniciar(payload: dict, user: AuthUser = Depends(get_current_user)):
     """Inicia um jejum. Bloqueia se já existe registro em andamento."""
+    # Quem não manda os ids usa os do login; quem manda (versão antiga) é conferido.
     usuario_id = payload.get("usuario_id")
     familia_id = payload.get("familia_id")
-    if not usuario_id or not familia_id:
-        raise HTTPException(status_code=422, detail="usuario_id e familia_id obrigatórios")
     usuario_id = assert_mesmo_usuario(user, usuario_id)
     familia_id = assert_mesma_familia(user, familia_id)
+    try:
+        meta_horas = meta_jejum(payload.get("meta_horas"))
+    except ValueError as erro:
+        raise HTTPException(status_code=422, detail=str(erro))
 
     db = get_supabase()
     ativo = db.table("jejum_registros").select("id") \
@@ -252,7 +265,7 @@ async def iniciar(payload: dict, user: AuthUser = Depends(get_current_user)):
         "usuario_id": usuario_id,
         "familia_id": familia_id,
         "iniciado_em": payload.get("iniciado_em") or _now().isoformat(),
-        "meta_horas": payload.get("meta_horas"),   # None = modalidade livre
+        "meta_horas": meta_horas,   # None = modalidade livre
         "humor_inicio": payload.get("humor_inicio"),
         "together_partner_id": partner_id,
     }).execute().data[0]
@@ -275,8 +288,8 @@ async def finalizar(registro_id: str, payload: dict,
     if not reg.data:
         raise HTTPException(status_code=404, detail="Registro não encontrado")
     reg = reg.data[0]
-    if str(reg.get("familia_id")) != user.familia_id:
-        raise HTTPException(status_code=403, detail="Registro não pertence à sua família")
+    if str(reg.get("usuario_id")) != user.id:
+        raise HTTPException(status_code=403, detail="Este jejum é de outra pessoa")
     if reg["status"] != "em_andamento":
         raise HTTPException(status_code=409, detail="Jejum já finalizado")
 
@@ -287,11 +300,18 @@ async def finalizar(registro_id: str, payload: dict,
         if cfg.data and cfg.data[0]["jokers_usados"] >= cfg.data[0]["joker_days_mes"]:
             raise HTTPException(status_code=409, detail="Jokers do mês esgotados")
 
-    iniciado = datetime.fromisoformat(reg["iniciado_em"].replace("Z", "+00:00"))
+    iniciado = instante(reg["iniciado_em"])
     fim = _now()
+    if payload.get("finalizado_em"):  # a pessoa corrigiu os horários antes de guardar
+        try:
+            iniciado, fim = horarios({"iniciado_em": payload.get("iniciado_em") or reg["iniciado_em"],
+                                      "finalizado_em": payload["finalizado_em"]}, fim)
+        except ValueError as erro:
+            raise HTTPException(status_code=422, detail=str(erro))
     duracao_min = int((fim - iniciado).total_seconds() // 60)
 
     res = db.table("jejum_registros").update({
+        "iniciado_em": iniciado.isoformat(),
         "finalizado_em": fim.isoformat(),
         "duracao_real_min": duracao_min,
         "status": status,
@@ -322,13 +342,13 @@ async def ajustar_inicio(registro_id: str, payload: dict,
     if not reg.data:
         raise HTTPException(status_code=404, detail="Registro não encontrado")
     reg = reg.data[0]
-    if str(reg.get("familia_id")) != user.familia_id:
-        raise HTTPException(status_code=403, detail="Registro não pertence à sua família")
+    if str(reg.get("usuario_id")) != user.id:
+        raise HTTPException(status_code=403, detail="Este jejum é de outra pessoa")
     if reg["status"] != "em_andamento":
         raise HTTPException(status_code=409, detail="Só é possível ajustar um jejum em andamento")
 
     try:
-        novo_inicio = datetime.fromisoformat(novo_inicio_str.replace("Z", "+00:00"))
+        novo_inicio = instante(novo_inicio_str)
     except ValueError:
         raise HTTPException(status_code=422, detail="iniciado_em inválido")
 
@@ -752,7 +772,7 @@ def _detectar_milestone(db, usuario_id: str) -> str | None:
     ativo = db.table("jejum_registros").select("iniciado_em, meta_horas") \
         .eq("usuario_id", usuario_id).eq("status", "em_andamento").execute()
     if ativo.data and ativo.data[0].get("meta_horas"):
-        iniciado = datetime.fromisoformat(ativo.data[0]["iniciado_em"].replace("Z", "+00:00"))
+        iniciado = instante(ativo.data[0]["iniciado_em"])
         elapsed_h = (_now() - iniciado).total_seconds() / 3600
         meta = float(ativo.data[0]["meta_horas"])
         if 0.5 <= elapsed_h / meta < 0.6:  # janela para não repetir toda hora

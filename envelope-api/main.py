@@ -18,6 +18,14 @@ from ia_saude.router_saude import router as saude_router
 from ia_saude.router_exercicio import router_exercicio
 from ia_saude.router_jejum import router as jejum_router
 from ia_saude.mongo_client_saude import ensure_saude_indexes
+from ia_cuidar.router_cuidar import router as cuidar_router
+from ia_cuidar.router_apagar import router as apagar_router
+from ia_cuidar.router_casa import router as casa_router
+from ia_cuidar.router_familia import router as familia_router
+from ia_cuidar.router_forca import router as forca_router
+from ia_cuidar.router_jejum_registro import router as jejum_registro_router
+from ia_cuidar.router_leitura import router as leitura_router
+from ia_cuidar.colecoes import ensure_cuidar_indexes
 from ia_financeiro.router_contas import router_contas
 from ia_financeiro.router_boletos import router_boletos
 from ia_financeiro.router_metas import router_metas
@@ -35,6 +43,10 @@ def startup_event():
         pass
     try:
         ensure_saude_indexes()
+    except Exception:
+        pass
+    try:
+        ensure_cuidar_indexes()
     except Exception:
         pass
     try:
@@ -74,6 +86,13 @@ app.include_router(compras_router, prefix="/api/v1/compras", tags=["ia-compras"]
 app.include_router(saude_router,     prefix="/api/v1/saude",   tags=["ia-saude"])
 app.include_router(router_exercicio,  prefix="/api/v1/saude",       tags=["ia-exercicio"])
 app.include_router(jejum_router,      prefix="/api/v1/saude",       tags=["jejum"])
+app.include_router(jejum_registro_router, prefix="/api/v1/saude",      tags=["jejum"])
+app.include_router(forca_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
+app.include_router(apagar_router,    prefix="/api/v1/cuidar",      tags=["cuidar"])
+app.include_router(casa_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
+app.include_router(familia_router,   prefix="/api/v1/cuidar",      tags=["cuidar"])
+app.include_router(leitura_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
+app.include_router(cuidar_router,     prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(router_contas,     prefix="/api/v1/financeiro",   tags=["ia-financeiro"])
 app.include_router(router_boletos,    prefix="/api/v1/boletos",      tags=["boletos"])
 app.include_router(router_metas,      prefix="/api/v1/financeiro",   tags=["ia-financeiro"])

@@ -1,0 +1,76 @@
+"""Leitura de prato, receita e compra por foto ou voz. A IA só sugere: a pessoa
+confere tudo antes de guardar, e sem IA o app abre a mesma tela em branco."""
+from __future__ import annotations
+
+import base64
+import json
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from auth import AuthUser, get_current_user
+from ia_cuidar import despensa, regras
+from ia_saude.gemini_client import chamar_gemini
+
+router = APIRouter(prefix="/ler", tags=["cuidar"])
+logger = logging.getLogger(__name__)
+TIPOS = {"image/jpeg", "image/png", "image/webp"}
+
+_MEDIDAS = ("arroz=colher de sopa cheia; feijao=concha; macarrao=pegador; pao=unidade; batata=colher (batata, mandioca, purê); "
+            "aveia=colher; farofa=colher; salada=pires (folhas, tomate); legumes=colher (cozidos); sopa=concha; banana=unidade; "
+            "fruta=porção (outras frutas); frango=filé; carne=bife (boi, porco, linguiça); peixe=filé; ovos=unidade; queijo=fatia; "
+            "iogurte=pote; leite=xícara; azeite=fio; cafe=xícara; doce=pedaço; suco=copo; pizza=pedaço (pizza, lanche, salgado)")
+_PRATO = f"""Você identifica comida brasileira numa foto. Use só estas chaves e medidas: {_MEDIDAS}.
+Responda só JSON: {{"itens": {{"chave": quantidade}}, "outros": ["comida que não cabe em nenhuma chave"]}}.
+Quantidade de 0.5 a 12, de meio em meio, estimada pelo que se vê. Na dúvida, não inclua.
+Sem comida na foto: {{"itens": {{}}, "outros": []}}. Não escreva sobre pessoas, calorias ou opinião."""
+_COMPRA = f"""Você olha uma foto de geladeira, sacola ou despensa. Diga quais destes itens aparecem com certeza:
+{", ".join(despensa.ITENS)} (legumes inclui verduras; feijao inclui lentilha). Responda só JSON: {{"itens": ["chave"]}}."""
+_RECEITA = """Copie a receita desta foto (caderno, papel ou tela), sem inventar nada. Responda só JSON:
+{"nome": "", "ingredientes": ["um por item, com quantidade"], "modo": ["um passo por item"], "minutos": null, "serve": null}.
+O que não der para ler, deixe vazio."""
+
+
+def _json(texto: str) -> dict:
+    dados = json.loads(texto[texto.index("{"):texto.rindex("}") + 1])
+    if not isinstance(dados, dict):
+        raise ValueError("resposta sem objeto")
+    return dados
+
+
+async def _ler(payload: dict, pergunta: str) -> dict | None:
+    """None quando a IA falha: o app segue com a pessoa preenchendo."""
+    imagem, tipo = payload.get("imagem"), payload.get("tipo")
+    if tipo not in TIPOS or not isinstance(imagem, str) or not 100 < len(imagem) <= 6_000_000:
+        raise HTTPException(status_code=422, detail="Foto inválida. Tente de novo com outra foto.")
+    try:
+        base64.b64decode(imagem, validate=True)
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Foto inválida. Tente de novo com outra foto.")
+    try:
+        return _json(await chamar_gemini({
+            "contents": [{"parts": [{"inline_data": {"mime_type": tipo, "data": imagem}}, {"text": pergunta}]}],
+            "generationConfig": {"temperature": 0, "maxOutputTokens": 4096},
+        }))
+    except Exception as erro:  # rede, cota, resposta estranha
+        logger.warning("leitura por foto falhou: %s", type(erro).__name__)
+        return None
+
+
+@router.post("/prato")
+async def ler_prato(payload: dict, user: AuthUser = Depends(get_current_user)):
+    lido = await _ler(payload, _PRATO)
+    return {"leu": lido is not None, **regras.limpar_prato(lido or {})}
+
+
+@router.post("/compra")
+async def ler_compra(payload: dict, user: AuthUser = Depends(get_current_user)):
+    lido = await _ler(payload, _COMPRA)
+    itens = (lido or {}).get("itens")
+    return {"leu": lido is not None, "itens": [k for k in despensa.ITENS if isinstance(itens, list) and k in itens]}
+
+
+@router.post("/receita")
+async def ler_receita(payload: dict, user: AuthUser = Depends(get_current_user)):
+    lido = await _ler(payload, _RECEITA)
+    return {"leu": lido is not None, **regras.limpar_receita(lido or {})}
