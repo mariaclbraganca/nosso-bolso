@@ -14,8 +14,9 @@ class CuidarApi {
   Future<void> guardarSonho(String chave, Map<String, dynamic> s) => _pedir('PUT', '/cuidar/sonhos/$chave', s);
   Future<void> apagarSonho(String chave) => _pedir('DELETE', '/cuidar/sonhos/$chave');
   Future<Map<String, dynamic>> extra() async => _mapa(await _pedir('GET', '/cuidar/extra'));
-  Future<List<int>> arquivoExtra(String nome) async {
-    final r = await http.get(Uri.parse('${ApiService.baseUrl}/api/v1/cuidar/extra/arquivo/$nome'), headers: ApiService.authHeaders()).timeout(_espera);
+  Future<List<int>> arquivoExtra(String nome) => _bytes('/cuidar/extra/arquivo/$nome');
+  Future<List<int>> _bytes(String caminho) async {
+    final r = await http.get(Uri.parse('${ApiService.baseUrl}/api/v1$caminho'), headers: ApiService.authHeaders()).timeout(_espera);
     if (r.statusCode != 200) throw ApiException('Não consegui abrir agora (${r.statusCode}).', r.statusCode);
     return r.bodyBytes;
   }
@@ -69,6 +70,17 @@ class CuidarApi {
   /// A reunião de domingo. [caminho]: '', '/mostrar', '/combinados/x', '/semanas/x'.
   Future<Map<String, dynamic>> reuniao() async => _mapa(await _pedir('GET', '/cuidar/reuniao'));
   Future<void> mudarReuniao(String metodo, String caminho, [Map<String, dynamic>? corpo]) => _pedir(metodo, '/cuidar/reuniao$caminho', corpo);
+
+  /// Recados curtos para a casa, o que cada um mostra agora e o mural.
+  Future<Map<String, dynamic>> recados() async => _mapa(await _pedir('GET', '/cuidar/recados'));
+  Future<void> mandarRecado(String tipo, {List<String>? para, Map<String, dynamic> dados = const {}}) => _pedir('POST', '/cuidar/recados', {'tipo': tipo, 'para': para, 'dados': dados});
+  Future<void> recadoVisto(String id) => _pedir('DELETE', '/cuidar/recados/$id');
+  Future<void> mudarEstado(String estado) => _pedir('PUT', '/cuidar/recados/estado', {'estado': estado});
+  Future<List<Map<String, dynamic>>> mural() async => _lista(await _pedir('GET', '/cuidar/mural'));
+  Future<void> porNoMural(String chave, Map<String, dynamic> p) => _pedir('PUT', '/cuidar/mural/$chave', p);
+  Future<void> tirarDoMural(String chave) => _pedir('DELETE', '/cuidar/mural/$chave');
+  Future<void> carinho(String chave, int? frase) => _pedir('PUT', '/cuidar/mural/$chave/carinho', {'f': frase});
+  Future<List<int>> fotoDoMural(String chave) => _bytes('/cuidar/mural/$chave/foto');
 
   /// O que o módulo antigo de exercícios registrou.
   Future<List<Map<String, dynamic>>> treinosAntigos(String membroId) async =>

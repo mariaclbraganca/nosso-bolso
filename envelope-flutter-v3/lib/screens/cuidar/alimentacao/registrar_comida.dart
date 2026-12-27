@@ -10,6 +10,7 @@ import '../jejum/folhas_dia.dart' show grade3;
 import '../pecas/icone.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'entradas_comida.dart';
 import 'guardar_comida.dart';
 import 'navegacao.dart';
@@ -24,12 +25,13 @@ class RegistrarComida extends ConsumerWidget {
     Prato pronto(({String n, Itens i}) s) => Prato(qual: p.qual, itens: s.i, nome: s.n);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const TopoComida('Registrar'),
+      raposaNa('registrar'),
       grade3([
         for (final q in refeicoes)
           Opcao(q.split(' ').first, marcada: q == p.qual, onTap: () => ref.read(pratoProvider.notifier).state = p.copia(qual: q)),
       ], colunas: MediaQuery.textScalerOf(context).scale(1) > 1.2 ? 2 : 4),
       const SizedBox(height: 12),
-      Material(
+      ToqueAqui('registrar', child: Material(
         color: NBColors.verde,
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
@@ -45,7 +47,7 @@ class RegistrarComida extends ConsumerWidget {
             ]),
           ),
         ),
-      ),
+      )),
       const SizedBox(height: 10),
       BotoesIcone([
         ('mic', 'Falar', () => falarPrato(context, ref)),

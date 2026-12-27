@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'caminho_service.dart';
 
 /// O que o módulo Cuidar pede ao celular: câmera, voz e arquivos.
 class AparelhoCuidar {
@@ -18,6 +19,9 @@ class AparelhoCuidar {
 
   /// Escolhe um PDF e devolve o conteúdo; null se desistiu.
   Future<Uint8List?> abrirPdf() => _canal.invokeMethod<Uint8List>('abrirPdf');
+
+  /// Cópia de pé, menor e sem o lugar escondido que o celular grava na foto.
+  Future<Uint8List?> limparFoto(String caminho, {int lado = 1280}) => _canal.invokeMethod<Uint8List>('limparFoto', {'caminho': caminho, 'lado': lado});
 
   Future<Uint8List> ler(String caminho) => File(caminho).readAsBytes();
 
@@ -48,13 +52,14 @@ class AparelhoCuidar {
   }
 
   /// Todas as fotos guardadas pelo módulo neste celular.
-  Future<void> apagarFotos({List<String> pastas = const ['pratos', 'evolucao']}) async {
+  Future<void> apagarFotos({List<String> pastas = const ['pratos', 'evolucao', 'passeios']}) async {
     try {
       final base = (await getApplicationDocumentsDirectory()).path;
       for (final pasta in pastas) {
         final d = Directory('$base/$pasta');
         if (await d.exists()) await d.delete(recursive: true);
       }
+      if (pastas.contains('pratos')) await const CaminhoCelular().apagar();
     } catch (_) {/* nada guardado */}
   }
 }

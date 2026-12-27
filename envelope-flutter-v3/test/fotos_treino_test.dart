@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nosso_bolso_v3/core/cuidar/exercicio/andamento.dart';
 import 'package:nosso_bolso_v3/core/cuidar/exercicio/escolha_treino.dart';
 import 'package:nosso_bolso_v3/core/cuidar/exercicio/evolucao.dart';
-import 'package:nosso_bolso_v3/core/providers/comida_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/treino_provider.dart';
 import 'package:nosso_bolso_v3/screens/cuidar/exercicios/navegacao.dart';
 import 'apoio_fotos.dart';

@@ -15,6 +15,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private val cuidar by lazy { CuidarNativo(this) }
+    private val passeio by lazy { PasseioNativo(this) }
     private var midia: MidiaNativa? = null
 
     override fun onDestroy() {
@@ -28,9 +29,14 @@ class MainActivity : FlutterActivity() {
         if (!cuidar.voltou(requestCode, resultCode, data)) super.onActivityResult(requestCode, resultCode, data)
     }
 
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        if (!passeio.respondeu(requestCode)) super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CuidarNativo.CANAL).setMethodCallHandler(cuidar)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PasseioNativo.CANAL).setMethodCallHandler(passeio)
         midia = MidiaNativa(this, flutterEngine)
         flutterEngine.platformViewsController.registry.registerViewFactory("com.nossabolso/aula", AulaNativa())
         flutterEngine.platformViewsController.registry.registerViewFactory("com.nossabolso/pagina", PaginaNativa(flutterEngine.dartExecutor.binaryMessenger))

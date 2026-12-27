@@ -31,7 +31,7 @@ class SonhosTela extends ConsumerWidget {
         await abrirSheet(context, const FormMetaSheet());
         ref.invalidate(metasProvider);
       }),
-      const Nota('Os sonhos com valor são os mesmos objetivos que já existem em Planejar.'),
+      const Nota('Os sonhos com valor são as mesmas metas que já existem em Patrimônio, na parte Metas.'),
     ]);
   }
 

@@ -7,6 +7,7 @@ import '../cuidar/plano_alimentar/montar.dart';
 import '../cuidar/plano_alimentar/trocas.dart' show trocas;
 import '../guia/passos_guia.dart';
 import '../guia/rotina.dart';
+import '../guia/servicos.dart';
 import '../reuniao/quando_reuniao.dart';
 import '../viver/seu_dia.dart' show contasDeHoje, MeuDia;
 import 'comida_provider.dart';
@@ -20,6 +21,7 @@ import 'treino_provider.dart';
 
 export '../guia/passos_guia.dart';
 export '../guia/rotina.dart';
+export '../guia/servicos.dart';
 
 /// {passo do guia: (refeições do plano que servem, nome no diário)}.
 const refeicaoDoGuia = {'cafe': (['cafe'], 'Café da manhã'), 'alm': (['almoco'], 'Almoço'), 'lanche': (['lt', 'lm'], 'Lanche'), 'jantar': (['jantar'], 'Jantar')};
@@ -95,7 +97,7 @@ final guiaProvider = Provider<EstadoGuia?>((ref) {
   final agora = ref.watch(relogioProvider), dia = diaDoGuia(agora), r = Rotina(c.secao('rotina')), hoje = c.dia(dia);
   var d = DiaGuia((hoje['guia'] as Map?)?.cast<String, dynamic>() ?? const {});
   final plano = ref.watch(meuPlanoProvider), treino = ref.watch(meuTreinoProvider), emJejum = ref.watch(minhaComidaProvider)?.emJejum ?? false;
-  final util = r.fora && dia.weekday <= DateTime.friday;
+  final util = r.servicos ? !r.cozinha(dia, d) || foraNaHoraDeCozinhar(d) : r.fora && dia.weekday <= DateTime.friday;
   // Refeição ou treino marcado em outra parte do app já conta aqui.
   final comeu = {for (final x in (hoje['refeicoes'] as List?) ?? const []) '${(x as Map)['q']}'};
   for (final e in refeicaoDoGuia.entries) {

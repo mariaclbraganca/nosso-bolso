@@ -3,15 +3,17 @@ library;
 
 import 'passos_guia.dart';
 import 'rotina.dart';
+import 'servicos.dart';
 
 typedef AvisoGuia = ({int minuto, String quem, String titulo, String texto, bool discreto});
 
 const _semAviso = {'livre', 'banho', 'reuniao', 'bike'}; // a reunião tem o alarme dela
 
 /// Só acordado, sem interromper os descansos e parando 2 horas antes de dormir.
-List<int> horasDeAgua(Rotina r, bool util) {
+List<int> horasDeAgua(Rotina r, bool util, {bool aula = false}) {
   final acorda = r.hora('acorda'), deita = r.hora('deita'), l = <int>[];
   final livres = [
+    if (aula) (r.saiParaAula, r.voltaDaAula),
     if (util) ...[(acorda, r.hora('sai') - 10), (r.hora('volta') - 45, r.hora('volta') - 10), (r.hora('chega') - 5, r.hora('chega') + 15)],
   ];
   for (var m = acorda; m < deita - 120; m += r.agua) {
@@ -27,7 +29,7 @@ List<int> horasDeAgua(Rotina r, bool util) {
 List<AvisoGuia> avisosDoDia(Rotina r, DateTime dia, List<PassoGuia> passos, {DiaGuia d = const DiaGuia()}) {
   if (!r.avisa) return const [];
   final off = r.desligados, l = [for (final p in passos) if (!_semAviso.contains(p.chave) && !d.acabou(p.chave) && !off.contains(p.tipo)) p];
-  final agua = off.contains('agua') ? const <int>[] : horasDeAgua(r, r.fora && dia.weekday <= DateTime.friday);
+  final agua = off.contains('agua') ? const <int>[] : horasDeAgua(r, r.fora && !r.servicos && dia.weekday <= DateTime.friday, aula: r.servicos && passos.any((p) => p.chave == 'aula'));
   final junto = <String>{}, so = <int>[];
   for (final m in agua) {
     final perto = l.where((p) => (p.inicio - m).abs() <= 30).toList()..sort((a, b) => (a.inicio - m).abs().compareTo((b.inicio - m).abs()));

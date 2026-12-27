@@ -6,6 +6,7 @@ import '../../../core/providers/comida_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'exames_comida.dart' show SeloExame;
 import 'navegacao.dart';
 
@@ -24,6 +25,7 @@ class DetalheExame extends ConsumerWidget {
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TopoComida(x.nome, para: TelaComida.exames),
+      raposaNa('resultado', texto: ajuda ? null : 'Veja o que é. Quem explica o resultado é o médico.'),
       CartaoCuidar(meio: true, filhos: [
         Text(numero(r.valor), style: NBText.saldo.copyWith(fontSize: 44, height: 1.15)),
         Text('${x.unidade} · referência: ${r.referencia}', textAlign: TextAlign.center, style: apoio),

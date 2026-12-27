@@ -35,6 +35,14 @@ class CuidarNativo(private val tela: Activity) : MethodChannel.MethodCallHandler
                 type = "application/pdf"
             })
             "desbloquear" -> desbloquear(result)
+            "limparFoto" -> {
+                val caminho = call.argument<String>("caminho") ?: return result.success(null)
+                val lado = call.argument<Int>("lado") ?: 1280
+                thread {
+                    val b = runCatching { FotoLimpa.fazer(caminho, lado) }.getOrNull()
+                    tela.runOnUiThread { result.success(b) }
+                }
+            }
             else -> result.notImplemented()
         }
     }

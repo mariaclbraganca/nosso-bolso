@@ -7,6 +7,7 @@ import '../cuidar/pecas/tela_simples.dart';
 import '../sheets/comum.dart' show avisar;
 import 'ajustes_guia.dart';
 import 'estudos_guia.dart';
+import 'servicos/montar_servicos.dart';
 
 /// Três perguntas e o guia está pronto. Sair no meio não perde nada.
 class MontarGuia extends ConsumerStatefulWidget {
@@ -18,10 +19,12 @@ class MontarGuia extends ConsumerStatefulWidget {
 
 class _MontarGuiaState extends ConsumerState<MontarGuia> {
   int _n = 0;
+  var _servicos = false;
 
   @override
   Widget build(BuildContext context) {
     final r = Rotina(ref.watch(estadoCuidarProvider).secao('rotina'));
+    if (_servicos) return MontarServicos(onVoltar: () => setState(() => _servicos = false));
     return TelaSimples('Montar o meu guia', passo: (_n + 1, 3), onVoltar: _n == 0 ? null : () => setState(() => _n--), filhos: [
       ...switch (_n) {
         0 => [
@@ -29,10 +32,14 @@ class _MontarGuiaState extends ConsumerState<MontarGuia> {
             Text('Como são os seus dias de semana?', style: grande),
             const SizedBox(height: 10),
             for (final (fora, t, s) in const [(true, 'Trabalho fora', 'E volto para almoçar em casa'), (false, 'Fico mais em casa', 'Estudo, trabalho ou cuido da casa')])
-              Resposta(t, texto: s, marcada: r.m.containsKey('fora') && r.fora == fora, onTap: () {
-                ref.guardarRotina({'fora': fora});
+              Resposta(t, texto: s, marcada: r.m.containsKey('fora') && !r.servicos && r.fora == fora, onTap: () {
+                ref.guardarRotina({'fora': fora, 'servicos': false});
                 setState(() => _n = 1);
               }),
+            Resposta('Cada dia é diferente', texto: 'Serviços que chamam na hora, vendas e aula', marcada: r.servicos, onTap: () {
+              ref.guardarRotina({'fora': false, 'servicos': true});
+              setState(() => _servicos = true);
+            }),
           ],
         1 => [
             const GuiaFala(UnicornType.sweet, 'Toque na hora para mudar. Pode ser mais ou menos.'),

@@ -9,16 +9,18 @@ class DuracaoCompra {
       : compras = [for (final c in compras) if (c.quantidade > 0) c]..sort((a, b) => a.data.compareTo(b.data));
   final List<Reposicao> compras;
 
-  /// Quantos dias a pessoa acha que a última compra dura. Vale até a seguinte.
+  /// Quantos dias a pessoa disse que a última compra dura. Vale até a seguinte.
   final int? diasDitos;
 
-  /// Uso por dia, pelas compras que já acabaram. Null: ainda não dá para saber.
+  /// Uso por dia: o que a pessoa disse da última compra ou, sem isso, as compras
+  /// que já acabaram. Null: ainda não dá para saber.
   double? get porDia {
+    if (compras.isNotEmpty && (diasDitos ?? 0) > 0) return compras.last.quantidade / diasDitos!;
     if (compras.length >= 2) {
       final dias = compras.last.data.difference(compras.first.data).inDays;
       if (dias > 0) return compras.take(compras.length - 1).fold(0.0, (s, c) => s + c.quantidade) / dias;
     }
-    return compras.isNotEmpty && (diasDitos ?? 0) > 0 ? compras.last.quantidade / diasDitos! : null;
+    return null;
   }
 
   bool get aprendeu => compras.length >= 2 && compras.last.data.isAfter(compras.first.data);

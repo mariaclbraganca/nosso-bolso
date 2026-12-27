@@ -4,8 +4,10 @@ import '../../../core/cuidar/horarios.dart';
 import '../../../core/cuidar/jejum_regras.dart';
 import '../../../core/providers/jejum_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
+import '../../../ui/unicorn/unicorn.dart' show UnicornMood;
 import '../pecas/folha.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'folhas_dia.dart' show grade3;
 import 'folhas_jejum.dart';
 import 'navegacao.dart';
@@ -49,10 +51,7 @@ class _ResumoJejumState extends ConsumerState<ResumoJejum> {
         BotaoRedondo('lixo', dica: 'Descartar este jejum', onTap: () => descartarJejum(context, ref)),
       ]),
       const SizedBox(height: 12),
-      Text(chegou ? 'Você chegou onde queria!' : 'Muito bem!',
-          textAlign: TextAlign.center, style: NBText.tituloTela.copyWith(fontSize: 26)),
-      Text(chegou ? 'Agora é hora de comer com calma.' : 'Toda hora cuidada conta.', textAlign: TextAlign.center, style: NBText.corpo),
-      const SizedBox(height: 16),
+      raposaNa('terminou', texto: chegou ? 'Você chegou onde queria! Diga como está e toque em “Guardar”. Depois, coma com calma.' : null, humor: UnicornMood.celebrate),
       CartaoCuidar(filhos: [
         Text('Você jejuou por', textAlign: TextAlign.center, style: NBText.legenda.copyWith(fontSize: 14)),
         FittedBox(fit: BoxFit.scaleDown, child: Text(relogio(durou), style: NBText.saldo.copyWith(height: 1.3))),
@@ -79,7 +78,7 @@ class _ResumoJejumState extends ConsumerState<ResumoJejum> {
       Row(children: [
         Expanded(child: BotaoLargo('Continuar', onTap: () => ref.irJejum(TelaJejum.jejum))),
         const SizedBox(width: 10),
-        Expanded(child: BotaoLargo('Guardar', tipo: TipoBotao.principal, onTap: erro != null || _guardando ? null : _guardar)),
+        Expanded(child: ToqueAqui.botao('terminou', child: BotaoLargo('Guardar', tipo: TipoBotao.principal, onTap: erro != null || _guardando ? null : _guardar))),
       ]),
     ]);
   }

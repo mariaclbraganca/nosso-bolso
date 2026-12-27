@@ -6,6 +6,7 @@ import '../../../core/providers/comida_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'entradas_comida.dart';
 import 'guardar_comida.dart';
 import 'navegacao.dart';
@@ -16,12 +17,12 @@ class PratoComida extends ConsumerWidget {
   final MinhaComida m;
   final Prato p;
 
-  String get _fala {
+  String? get _fala {
     if (p.nao.contains('#')) return 'Não consegui ler a foto agora. Toque no que tem no prato, ou escreva.';
     if (p.nao.isNotEmpty) return 'Não reconheci: ${p.nao.join(', ')}. ${p.itens.isEmpty ? 'Escreva de outro jeito?' : 'O resto está aqui.'}';
     if (p.indice != null) return 'Quer mudar alguma coisa?';
-    if (p.foto != null) return p.itens.isEmpty ? 'O que tem no prato? Toque para montar.' : 'Achei isto. Se a quantidade estiver diferente, é só ajustar.';
-    return 'Confere para mim?';
+    if (p.foto != null) return p.itens.isEmpty ? 'O que tem no prato? Toque para montar.' : 'Confira o que eu achei. Está certo? Toque em “Guardar”.';
+    return null;
   }
 
   @override
@@ -52,8 +53,7 @@ class PratoComida extends ConsumerWidget {
           borderRadius: BorderRadius.circular(20),
           child: Image.file(File(p.foto!), height: 150, fit: BoxFit.cover, cacheWidth: 900, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
         ),
-      FalaCuidar.raposa(_fala),
-      const SizedBox(height: 10),
+      raposaNa('prato', texto: _fala),
       if (c.isNotEmpty)
         CartaoCuidar(cor: NBColors.ambarClaro, filhos: [
           Text('Atenção: tem ${junta([for (final e in c) restricoes[e]!.toLowerCase()])}', style: forte),
@@ -97,7 +97,7 @@ class PratoComida extends ConsumerWidget {
             Padding(padding: const EdgeInsets.only(top: 8), child: Text('Aparece para confirmar no celular de quem comeu. Cada um ajusta a sua porção.', style: apoio)),
         ]),
       if (edita) LinkCuidar('Apagar esta refeição', onTap: () => apagarRefeicao(context, ref, p)),
-      BotaoLargo('Guardar', tipo: TipoBotao.principal, onTap: i.isEmpty ? null : () => guardarPrato(context, ref, p)),
+      ToqueAqui.botao('prato', child: BotaoLargo('Guardar', tipo: TipoBotao.principal, onTap: i.isEmpty ? null : () => guardarPrato(context, ref, p))),
     ]);
   }
 }

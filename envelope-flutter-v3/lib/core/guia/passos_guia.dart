@@ -2,12 +2,14 @@
 /// o que não cabe sem tirar do sono fica para outro dia.
 library;
 
+import 'dia_servicos.dart';
 import 'rotina.dart';
+import 'servicos.dart';
 
 /// Os assuntos que a pessoa pode desligar, com o nome que aparece.
 const tiposDeAviso = {
   'agua': 'Água', 'comer': 'Comer', 'manha': 'Manhã', 'almoco': 'Volta do almoço', 'chegada': 'Chegada em casa', 'conta': 'Contas', 'mexer': 'Exercício',
-  'estudo': 'Estudo', 'reuniao': 'Reunião', 'noite': 'Noite', 'pausa': '',
+  'estudo': 'Estudo', 'reuniao': 'Reunião', 'noite': 'Noite', 'pausa': '', 'foco': 'Trabalho e aula', 'casa': 'Casa e cachorros',
 };
 
 class PassoGuia {
@@ -45,6 +47,7 @@ class DadosGuia {
 String _frase(String t) => t.endsWith('.') ? t : '$t.';
 
 List<PassoGuia> passosDoDia(Rotina r, DateTime dia, {DiaGuia d = const DiaGuia(), DadosGuia x = const DadosGuia()}) {
+  if (r.servicos) return passosDeServicos(r, dia, d: d, x: x);
   final l = <PassoGuia>[], sabado = dia.weekday == DateTime.saturday, domingo = dia.weekday == DateTime.sunday, util = r.fora && !sabado && !domingo;
   final acorda = r.hora('acorda'), volta = r.hora('volta'), chega = r.hora('chega'), deita = r.hora('deita'), reuniao = x.reuniao;
   var t = 0;

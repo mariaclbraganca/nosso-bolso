@@ -1,23 +1,33 @@
 /// A caminhada e a volta de bicicleta: o tempo conta pelo relógio, então nada se perde se o celular
-/// fechar o app. Sem mapa e sem guardar por onde a pessoa andou.
+/// fechar o app. O caminho só é marcado se a pessoa ligar, e fica no celular dela.
 library;
 
+import 'passeio.dart' show pedidoDoModo;
+
 class Caminhada {
-  const Caminhada({required this.de, required this.minutos, this.comAlguem = false, this.emCasa = false, this.bike = false, this.parado = 0, this.pausadaEm});
+  const Caminhada({required this.de, required this.minutos, this.quem = const [], this.emCasa = false, this.bike = false, this.modo = 'passeio', this.lugar = '', this.marca = false, this.parado = 0, this.pausadaEm});
   static Caminhada? ler(Object? m) {
     final de = m is Map ? DateTime.tryParse('${m['de']}') : null;
     if (de == null) return null;
-    return Caminhada(de: de, minutos: ((m as Map)['min'] as num?)?.toInt() ?? 10, comAlguem: m['com'] == true, emCasa: m['casa'] == true, bike: m['bike'] == true, parado: (m['parado'] as num?)?.toInt() ?? 0, pausadaEm: DateTime.tryParse('${m['pausa']}'));
+    return Caminhada(de: de, minutos: ((m as Map)['min'] as num?)?.toInt() ?? 10, 
+        quem: [for (final x in (m['quem'] as List?) ?? const []) '$x'], modo: '${m['modo'] ?? 'passeio'}', lugar: '${m['lugar'] ?? ''}', marca: m['marca'] == true,
+        emCasa: m['casa'] == true, bike: m['bike'] == true, parado: (m['parado'] as num?)?.toInt() ?? 0, pausadaEm: DateTime.tryParse('${m['pausa']}'));
   }
   final DateTime de;
   final int minutos;
-  final bool comAlguem, emCasa, bike;
+  /// Quem da casa foi junto, além da própria pessoa.
+  final List<String> quem;
+  final bool emCasa, bike;
+  final String modo, lugar;
+
+  /// Está marcando o caminho neste celular.
+  final bool marca;
 
   /// Segundos de pausas que já terminaram.
   final int parado;
   final DateTime? pausadaEm;
 
-  Map<String, dynamic> get json => {'de': de.toIso8601String(), 'min': minutos, 'com': comAlguem, 'casa': emCasa, 'bike': bike, 'parado': parado, 'pausa': pausadaEm?.toIso8601String()};
+  Map<String, dynamic> get json => {'de': de.toIso8601String(), 'min': minutos, 'quem': quem, 'modo': modo, 'lugar': lugar, 'marca': marca, 'casa': emCasa, 'bike': bike, 'parado': parado, 'pausa': pausadaEm?.toIso8601String()};
 
   int get total => minutos * 60;
   bool get pausada => pausadaEm != null;
@@ -31,7 +41,7 @@ class Caminhada {
 
   Caminhada pausar(DateTime agora) => pausada ? this : _com(parado, agora);
   Caminhada continuar(DateTime agora) => pausada ? _com(parado + agora.difference(pausadaEm!).inSeconds, null) : this;
-  Caminhada _com(int p, DateTime? em) => Caminhada(de: de, minutos: minutos, comAlguem: comAlguem, emCasa: emCasa, bike: bike, parado: p, pausadaEm: em);
+  Caminhada _com(int p, DateTime? em) => Caminhada(de: de, minutos: minutos, quem: quem, emCasa: emCasa, bike: bike, modo: modo, lugar: lugar, marca: marca, parado: p, pausadaEm: em);
 }
 
 const passosEmCasa = [
@@ -54,15 +64,17 @@ String falaDaCaminhada(Caminhada c, DateTime agora) {
       if (s < ate) return texto;
     }
   }
-  if (s >= c.total / 2) return falaVolta;
+  final pedido = pedidoDoModo(c.modo, s);
+  if (s >= c.total / 2 && (pedido.isEmpty || s < c.total / 2 + 60)) return falaVolta;
+  if (pedido.isNotEmpty) return pedido;
   if (c.bike) return s < 60 ? 'Comece devagar, para esquentar as pernas.' : 'Pedale em um ritmo em que dê para conversar.';
   return s < 60 ? 'Comece devagar, para esquentar o corpo.' : 'Ande em um ritmo em que dê para conversar.';
 }
 
 /// Tempos para escolher, com o que combina com a última vez.
-List<int> temposDeCaminhada(int proximo, {bool bike = false}) => {if (bike) ...[10, 20, 30] else ...[5, 10, 20], proximo}.toList()..sort();
+List<int> temposDeCaminhada(int proximo, {bool bike = false}) => {if (bike) ...[10, 20, 30, 45, 60] else ...[5, 10, 20, 30, 45], proximo}.toList()..sort();
 
-/// Leve pede um pouco mais; pesado pede menos. Nunca passa de 40 minutos andando, nem de 60 pedalando.
-int proximoTempo(int minutos, String como, {bool bike = false}) => switch (como) { 'leve' => minutos + 5, 'pesado' => minutos - 5, _ => minutos }.clamp(5, bike ? 60 : 40);
+/// Leve pede um pouco mais; pesado pede menos. Nunca passa de 45 minutos andando, nem de 60 pedalando.
+int proximoTempo(int minutos, String como, {bool bike = false}) => switch (como) { 'leve' => minutos + 5, 'pesado' => minutos - 5, _ => minutos }.clamp(5, bike ? 60 : 45);
 
 String relogioDe(int s) => '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';

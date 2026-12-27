@@ -71,7 +71,7 @@ void main() {
     await tocar(t, find.text('Encerrar jejum'));
     expect(find.textContaining('Se o corpo pediu, pode parar'), findsOneWidget);
     await tocar(t, find.text('Encerrar agora'));
-    expect(find.text('Toda hora cuidada conta.'), findsOneWidget);
+    expect(find.textContaining('Muito bem! Diga como está'), findsOneWidget);
     await tocar(t, find.text('Sem forças'));
     await tocar(t, find.text('Guardar'));
     expect(api.ultima('encerrar'), ('a', false, 'fraco'));

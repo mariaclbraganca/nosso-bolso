@@ -81,20 +81,6 @@ class FinanceiroExtService {
     SinoFamilia.gravou();
   }
 
-  /// GET que devolve lista sob uma chave (o backend às vezes devolve {"key": [...]}
-  /// e às vezes a lista direto). Normaliza os dois casos.
-  static Future<List<Map<String, dynamic>>> _getList(String url, {Map<String, String>? params, String? key, Duration? timeout}) async {
-    final uri = Uri.parse(url).replace(queryParameters: params ?? {});
-    final res = await http.get(uri, headers: _headers()).timeout(timeout ?? _kTimeout);
-    if (res.statusCode != 200) throw ApiException(_detailDe(res.body, res.statusCode), res.statusCode);
-    final decoded = jsonDecode(res.body);
-    if (decoded is List) return decoded.cast<Map<String, dynamic>>();
-    if (decoded is Map && key != null && decoded[key] is List) {
-      return (decoded[key] as List).cast<Map<String, dynamic>>();
-    }
-    return const [];
-  }
-
   // ── Contas a Pagar ────────────────────────────────────────────────────────
 
   static Future<List<Map<String, dynamic>>> getContas(
@@ -160,62 +146,7 @@ class FinanceiroExtService {
         timeout: _kAiTimeout,
       );
 
-  // ── Parcelas ──────────────────────────────────────────────────────────────
-  // Compras parceladas com contagem regressiva. O backend gera as N transações.
-
-  /// Lista as parcelas da família. Cada item traz `parcelas_pagas` e
-  /// `parcelas_restantes` (calculados pelo backend a partir das datas).
-  static Future<List<Map<String, dynamic>>> getParcelas(
-    String familiaId, {
-    bool apenasAtivas = true,
-  }) =>
-      _getList('$baseUrl/parcelas/', params: {
-        'familia_id': familiaId,
-        'apenas_ativas': '$apenasAtivas',
-      });
-
-  /// Cria uma compra parcelada. O backend gera automaticamente as N transações
-  /// (uma por mês). Retorna a parcela-mãe + quantas transações foram geradas.
-  static Future<Map<String, dynamic>> criarParcela({
-    required String descricao,
-    required double valorTotal,
-    required int numParcelas,
-    required String dataPrimeira, // 'YYYY-MM-DD'
-    required String familiaId,
-    required String usuarioId,
-    String? envelopeId,
-    String? cartao,
-  }) =>
-      _post('$baseUrl/parcelas/', {
-        'descricao': descricao,
-        'valor_total': valorTotal,
-        'num_parcelas': numParcelas,
-        'data_primeira': dataPrimeira,
-        'familia_id': familiaId,
-        'usuario_id': usuarioId,
-        if (envelopeId != null) 'envelope_id': envelopeId,
-        if (cartao != null && cartao.isNotEmpty) 'cartao': cartao,
-      });
-
-  /// Cancela uma parcela. Por padrão remove só as parcelas ainda não vencidas
-  /// (o trigger do banco estorna o saldo automaticamente).
-  static Future<void> cancelarParcela(
-    String parcelaId, {
-    required String familiaId,
-    bool apenasFuturas = true,
-  }) =>
-      _delete('$baseUrl/parcelas/$parcelaId'
-          '?familia_id=$familiaId&apenas_futuras=$apenasFuturas');
-
   // ── Fechamento mensal e visões ────────────────────────────────────────────
-
-  /// Fecha o mês: grava o snapshot de cada envelope e zera os de consumo.
-  /// Idempotente — rodar de novo no mesmo mês só atualiza o snapshot.
-  static Future<Map<String, dynamic>> fecharMes(String familiaId, String mes) =>
-      _post('$baseUrl/fechamento/fechar', {
-        'familia_id': familiaId,
-        'mes': mes,
-      });
 
   /// Visão de um mês: retrato do fechamento (histórico) ou cálculo ao vivo.
   static Future<Map<String, dynamic>> getVisaoMes(String familiaId, String mes) =>
@@ -234,57 +165,4 @@ class FinanceiroExtService {
 
   /// Gastos do dia da família, pendências com envelope sugerido, R$/dia e streak.
   static Future<Map<String, dynamic>> getResumoDia() => _get('$baseUrl/dia/resumo');
-
-  /// Confirma as pendências (sugestão ou ajuste) e fecha o dia da família.
-  static Future<Map<String, dynamic>> fecharDia({
-    Map<String, String> ajustes = const {},
-    List<String> descartar = const [],
-  }) =>
-      _post('$baseUrl/dia/fechar', {
-        'ajustes': [
-          for (final e in ajustes.entries) {'compra_id': e.key, 'envelope_id': e.value},
-        ],
-        'descartar': descartar,
-      });
-
-  // ── Reconciliação de fatura (CSV do Nubank) ────────────────────────────────
-
-  /// Sobe o CSV da fatura e recebe o laudo (os 4 baldes). NÃO grava nada — é o
-  /// diagnóstico para o usuário confirmar. `bytes` é o conteúdo do arquivo.
-  static Future<Map<String, dynamic>> analisarFatura({
-    required String familiaId,
-    required List<int> bytes,
-    required String nomeArquivo,
-  }) async {
-    final uri = Uri.parse('$baseUrl/reconciliacao/analisar')
-        .replace(queryParameters: {'familia_id': familiaId});
-    final req = http.MultipartRequest('POST', uri);
-    final token = supabase.auth.currentSession?.accessToken;
-    if (token != null && token.isNotEmpty) {
-      req.headers['Authorization'] = 'Bearer $token';
-    }
-    req.files.add(http.MultipartFile.fromBytes('arquivo', bytes, filename: nomeArquivo));
-
-    final streamed = await req.send().timeout(const Duration(seconds: 60));
-    final res = await http.Response.fromStream(streamed);
-    if (res.statusCode >= 200 && res.statusCode < 300) {
-      return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
-    }
-    throw ApiException(_detailDe(res.body, res.statusCode), res.statusCode);
-  }
-
-  /// Aplica as decisões confirmadas pelo usuário (inserir esquecidos, ajustar
-  /// divergências). O balde 3 (só no app) não gera ação — manter é o default.
-  static Future<Map<String, dynamic>> aplicarReconciliacao({
-    required String familiaId,
-    required String usuarioId,
-    required List<Map<String, dynamic>> inserir,
-    required List<Map<String, dynamic>> ajustarValor,
-  }) =>
-      _post('$baseUrl/reconciliacao/aplicar', {
-        'familia_id': familiaId,
-        'usuario_id': usuarioId,
-        'inserir': inserir,
-        'ajustar_valor': ajustarValor,
-      });
 }

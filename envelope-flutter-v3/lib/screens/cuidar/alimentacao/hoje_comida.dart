@@ -12,6 +12,8 @@ import '../../shell/abas_modulos.dart';
 import '../jejum/navegacao.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
+import '../pecas/guia_fala.dart';
+import '../pecas/raposa_tela.dart';
 import 'ideia_comida.dart';
 import 'navegacao.dart';
 import 'plano/atalho_plano.dart';
@@ -19,19 +21,19 @@ import 'prato_dia.dart';
 import 'refeicoes_hoje.dart';
 
 /// A raposa: a frase do momento, do que importa mais para o que importa menos.
-FalaCuidar falaDaComida(MinhaComida m, String? aviso, Duration? jejum) {
-  if (aviso != null) return FalaCuidar.raposa(aviso, humor: UnicornMood.celebrate);
-  if (jejum != null) return FalaCuidar.raposa('Em jejum há ${horasMinutos(jejum)}. Quando for comer, eu te ajudo a começar leve.');
-  if (m.fezForca) return const FalaCuidar.raposa('Você fez força hoje! Bora alimentar esse corpo.', humor: UnicornMood.celebrate);
-  if (m.hoje.isEmpty) return const FalaCuidar.raposa('O que tiver no prato, me mostra. Uma foto basta.');
+GuiaFala falaDaComida(MinhaComida m, String? aviso, Duration? jejum) {
+  if (aviso != null) return raposaNa('hoje', texto: aviso, humor: UnicornMood.celebrate);
+  if (jejum != null) return raposaNa('hoje', texto: 'Em jejum há ${horasMinutos(jejum)}. Quando for comer, eu te ajudo a começar leve.');
+  if (m.fezForca) return raposaNa('hoje', texto: 'Você fez força hoje! Bora alimentar esse corpo.', humor: UnicornMood.celebrate);
+  if (m.hoje.isEmpty) return raposaNa('hoje');
   final falta = [Grupo.fruta, Grupo.verde, Grupo.feijao, Grupo.proteina, Grupo.graos].where((g) => !m.gruposHoje.contains(g)).firstOrNull;
   return switch (falta) {
-    Grupo.fruta => const FalaCuidar.raposa('Que tal uma fruta mais tarde? Seu dia ainda não teve nenhuma.'),
-    Grupo.verde => const FalaCuidar.raposa('Uma verdura na próxima refeição deixa o prato mais colorido.'),
-    Grupo.feijao => const FalaCuidar.raposa('Um feijãozinho hoje cairia bem.'),
-    Grupo.proteina => const FalaCuidar.raposa('Algo como ovo, frango ou feijão completa bem o seu dia.'),
-    Grupo.graos => const FalaCuidar.raposa('Falta algo que sustente: arroz, pão ou batata.'),
-    null => const FalaCuidar.raposa('Seu dia teve de tudo. Que beleza de prato!', humor: UnicornMood.celebrate),
+    Grupo.fruta => raposaNa('hoje', texto: 'Que tal uma fruta mais tarde? Seu dia ainda não teve nenhuma.'),
+    Grupo.verde => raposaNa('hoje', texto: 'Uma verdura na próxima refeição deixa o prato mais colorido.'),
+    Grupo.feijao => raposaNa('hoje', texto: 'Um feijãozinho hoje cairia bem.'),
+    Grupo.proteina => raposaNa('hoje', texto: 'Algo como ovo, frango ou feijão completa bem o seu dia.'),
+    Grupo.graos => raposaNa('hoje', texto: 'Falta algo que sustente: arroz, pão ou batata.'),
+    null => raposaNa('hoje', texto: 'Seu dia teve de tudo. Que beleza de prato!', humor: UnicornMood.celebrate),
   };
 }
 
@@ -89,7 +91,6 @@ class HojeComida extends ConsumerWidget {
         falaDaComida(m, aviso?.texto, null)
       else
         RelogioVivo(builder: (_, agora) => falaDaComida(m, aviso?.texto, agora.difference(j!.ativo!.inicio))),
-      const SizedBox(height: 10),
       if (aviso != null && aviso.acabou.isNotEmpty) _Acabou(aviso.acabou),
       for (final c in m.casa.mesa) ConviteMesa(m, c),
       RefeicoesDeHoje(m),

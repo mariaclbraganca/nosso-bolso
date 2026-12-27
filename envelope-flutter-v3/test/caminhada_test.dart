@@ -44,8 +44,8 @@ void main() {
   });
 
   test('Próximo tempo: leve sobe, pesado desce, com limites', () {
-    expect([proximoTempo(10, 'leve'), proximoTempo(10, 'medida'), proximoTempo(10, 'pesado'), proximoTempo(5, 'pesado'), proximoTempo(40, 'leve')], [15, 10, 5, 5, 40]);
-    expect(temposDeCaminhada(15), [5, 10, 15, 20]);
+    expect([proximoTempo(10, 'leve'), proximoTempo(10, 'medida'), proximoTempo(10, 'pesado'), proximoTempo(5, 'pesado'), proximoTempo(45, 'leve')], [15, 10, 5, 5, 45]);
+    expect(temposDeCaminhada(15), [5, 10, 15, 20, 30, 45]);
     expect(TreinoFeito(DateTime(2026), {'p': 'caminhada'}).treino, true);
   });
 
@@ -78,9 +78,7 @@ void main() {
     final api = ApiFalsa(p: treinando(), d: [_chegou()]), midia = MidiaFalsa();
     await abrirTreino(t, api, midia: midia);
     await tocar(t, find.text('Sair para caminhar'));
-    expect(find.text('Diga a alguém de casa que você saiu.'), findsOneWidget);
-    await tocar(t, find.text('Com alguém de casa'));
-    expect(find.text('Diga a alguém de casa que você saiu.'), findsNothing);
+    expect(find.text('Avisar alguém que vou sair'), findsOneWidget);
     await tocar(t, find.text('5 minutos'));
     await tocar(t, find.text('Começar a caminhar'));
     expect(find.text('Caminhando'), findsOneWidget);
@@ -99,6 +97,7 @@ void main() {
     await assentar(t);
     expect(find.textContaining('Você andou 10 minutos'), findsOneWidget);
     await tocar(t, find.text('Foi leve'));
+    await tocar(t, find.text('Pronto'));
     final treinos = (api.ultima('dia') as (String, Map)).$2['treinos'] as List;
     expect(treinos.length, 1); // uma vez só
     expect(treinos.last, containsPair('como', 'leve'));

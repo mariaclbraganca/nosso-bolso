@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nosso_bolso_v3/core/providers/extra_provider.dart';
 import 'package:nosso_bolso_v3/core/services/paginas_celular.dart';

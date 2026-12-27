@@ -8,6 +8,7 @@ import '../../../ui/theme/nb_theme.dart';
 import '../pecas/folha.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'guardar_comida.dart';
 import 'hoje_comida.dart' show AtalhoExames;
 import 'navegacao.dart';
@@ -29,7 +30,8 @@ class AbaMeuComida extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const TopoComida('Meu'),
-        Atalho('eu', 'Seu retrato', 'A sua anamnese. Só você vê.', onTap: () => ref.irComida(TelaComida.retrato)),
+        raposaNa('meu'),
+        ToqueAqui.cartao('meu', child: Atalho('eu', 'Seu retrato', 'As suas respostas. Só você vê.', onTap: () => ref.irComida(TelaComida.retrato))),
         const AtalhoPlano(),
         AtalhoExames(m),
         if (m.eu.meio != null) LinkCuidar('Meus exames', onTap: () => ref.irComida(TelaComida.exames)),

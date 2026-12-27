@@ -32,8 +32,11 @@ class EscolherGastoTela extends ConsumerWidget {
 }
 
 class ValorDaMetaTela extends StatefulWidget {
-  const ValorDaMetaTela(this.g, {super.key});
+  const ValorDaMetaTela(this.g, {super.key, this.menos = 0});
   final GastoDoMes g;
+
+  /// Quanto a pessoa já decidiu diminuir, quando vem de outra conta.
+  final double menos;
 
   @override
   State<ValorDaMetaTela> createState() => _ValorDaMetaTelaState();
@@ -41,7 +44,7 @@ class ValorDaMetaTela extends StatefulWidget {
 
 class _ValorDaMetaTelaState extends State<ValorDaMetaTela> {
   late final _c = contaDaMeta(widget.g, mesDeHoje, DateTime.now());
-  late var _alvo = _c.sugerido;
+  late var _alvo = widget.menos > 0 ? _c.mudar(((_c.limite - widget.menos) / _c.passo).round() * _c.passo, 0) : _c.sugerido;
 
   @override
   Widget build(BuildContext context) {

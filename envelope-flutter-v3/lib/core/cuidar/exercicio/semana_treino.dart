@@ -6,7 +6,7 @@ import '../horarios.dart';
 import 'adaptacao.dart';
 import 'perfil_treino.dart';
 
-const nomeTipo = {'forca': 'Força', 'yoga': 'Yoga', 'respirar': 'Respiração', 'caminhada': 'Caminhada', 'bicicleta': 'Bicicleta'};
+const nomeTipo = {'forca': 'Força', 'yoga': 'Yoga', 'respirar': 'Respiração', 'caminhada': 'Caminhada', 'bicicleta': 'Bicicleta', 'corda': 'Pular corda'};
 
 DateTime segundaDe(DateTime d) => somaDias(soDia(d), 1 - d.weekday);
 
@@ -31,7 +31,7 @@ class TreinoFeito {
   bool get forca => json['forca'] == true;
 
   /// Corpo em movimento: respirar e a descoberta não contam como treino.
-  bool get treino => pratica == 'forca' || pratica == 'yoga' || pratica == 'caminhada' || pratica == 'bicicleta';
+  bool get treino => pratica == 'forca' || pratica == 'yoga' || pratica == 'caminhada' || pratica == 'bicicleta' || pratica == 'corda';
 }
 
 class DiaDaSemana {

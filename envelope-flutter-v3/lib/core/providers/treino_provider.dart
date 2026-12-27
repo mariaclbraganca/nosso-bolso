@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../cuidar/exercicio/adaptacao.dart';
 import '../cuidar/exercicio/aulas_video.dart';
 import '../cuidar/exercicio/caminhada.dart';
+import '../cuidar/exercicio/corda.dart';
 import '../cuidar/exercicio/escolha_treino.dart';
 import '../cuidar/exercicio/evolucao.dart';
 import '../cuidar/exercicio/perfil_treino.dart';
@@ -56,8 +57,15 @@ class MeuTreino {
 
   /// A caminhada ou a pedalada que está acontecendo agora, se houver.
   Caminhada? get andando => Caminhada.ler(_s['andando']);
+  late final corda = Corda.de(_s['corda']);
+
+  /// O desafio escolhido; vazio = nenhum.
+  String get desafio => '${_s['desafio'] ?? ''}';
+  DateTime? get desafioDesde => DateTime.tryParse('${_s['desafio_em']}');
+  List<String> get desafiosFeitos => [for (final x in (_s['desafios_ok'] as List?) ?? const []) '$x'];
+  List<String> get lugares => [for (final x in (_s['lugares'] as List?) ?? const []) '$x'];
   int get minutosDeBicicleta => ((_s['bike_min'] as num?)?.toInt() ?? 10).clamp(5, 60);
-  int get minutosDeCaminhada => ((_s['cam_min'] as num?)?.toInt() ?? 10).clamp(5, 40);
+  int get minutosDeCaminhada => ((_s['cam_min'] as num?)?.toInt() ?? 10).clamp(5, 45);
 
   /// Comeu na última hora, se a conversa com a Alimentação estiver ligada.
   bool get _comeu => ligado(cuidar, 'comida') && [for (final r in (_hoje['refeicoes'] as List?) ?? const []) '${(r as Map)['h']}'].any((h) {

@@ -14,6 +14,7 @@ import 'metas_provider.dart';
 import 'orcamento_mes_provider.dart';
 import 'plano_mensal_provider.dart';
 import 'plano_provider.dart';
+import 'recados_provider.dart';
 import 'transacoes_provider.dart';
 import 'usuarios_provider.dart';
 
@@ -30,6 +31,8 @@ void relerDados(void Function(ProviderOrFamily) invalidar) => [
       comprasPendentesProvider,
       cartoesProvider,
       metasProvider,
+      recadosProvider,
+      muralProvider,
     ].forEach(invalidar);
 
 /// De volta ao app: além de reler, reabre os dados ao vivo, que podem ter

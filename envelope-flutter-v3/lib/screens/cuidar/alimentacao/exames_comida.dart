@@ -7,6 +7,7 @@ import '../../../ui/unicorn/unicorn.dart';
 import '../pecas/icone.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'exames_acoes.dart';
 import 'navegacao.dart';
 
@@ -75,9 +76,8 @@ class ExamesComida extends ConsumerWidget {
     if (e == null) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const TopoComida('Meus exames', para: TelaComida.meu),
-        const FalaCuidar.raposa('Traga o exame que você já tem. Eu leio, você confere, e a sua sugestão muda.', humor: UnicornMood.love),
-        const SizedBox(height: 10),
-        const EntradasExame(),
+        raposaNa('exames', humor: UnicornMood.love),
+        const ToqueAqui.cartao('exames', child: EntradasExame()),
         CartaoCuidar(titulo: 'Como eu cuido disso', filhos: [
           for (final (k, (icone, t, s)) in const [
             ('escudo', 'A leitura acontece no seu celular', 'O arquivo não sai dele. Nome e documento não são guardados, só os números.'),
@@ -93,8 +93,8 @@ class ExamesComida extends ConsumerWidget {
       TopoComida('Meus exames',
           para: TelaComida.meu, fim: BotaoRedondo('mais', dica: 'Novo exame', cor: NBColors.verdeClaro, frente: NBColors.verdeProfundo, onTap: () => novoExame(context, ref))),
       Text('Exame de ${mesLongo(e.data)}${x.lista.length > 1 ? ' · ${x.lista.length} exames guardados' : ''}', style: apoio),
-      FalaCuidar.raposa(
-          x.pausa.isNotEmpty
+      raposaNa('exames',
+          texto: x.pausa.isNotEmpty
               ? x.pausa
               : x.lista.length > 1
                   ? x.resumo
@@ -102,7 +102,6 @@ class ExamesComida extends ConsumerWidget {
                       ? 'Nada fora do lugar que a comida precise ajudar.${x.paraMedico.isEmpty ? ' Que bom!' : ' Mas tem algo para mostrar ao médico.'}'
                       : 'Achei ${n == 1 ? 'um ponto' : '$n pontos'} em que a comida ajuda. Já estou usando nas suas ideias.',
           humor: UnicornMood.love),
-      const SizedBox(height: 10),
       _bloco(ref, 'Leve ao médico', 'Aqui a comida não resolve sozinha.', x.paraMedico),
       _bloco(ref, 'A comida pode ajudar', 'Vale mostrar ao médico também.', alvos),
       _bloco(ref, 'Dentro da referência', 'Nada para mudar agora.', x.emOrdem),

@@ -6,6 +6,7 @@ import '../../../core/providers/jejum_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../pecas/icone.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'cartoes_leitura.dart';
 import 'navegacao.dart';
 
@@ -32,6 +33,7 @@ class _CorpoJejumState extends ConsumerState<CorpoJejum> {
         final prox = aqui + 1 < l.length ? l[aqui + 1] : null;
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TopoJejum(m.emJejum ? 'No corpo' : 'Hora de comer', para: TelaJejum.jejum),
+          raposaNa(m.emJejum ? 'corpo' : 'comer'),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             BotaoRedondo('volta', dica: 'Anterior', onTap: k > 0 ? () => setState(() => _ver = k - 1) : null),
             Container(
@@ -45,7 +47,7 @@ class _CorpoJejumState extends ConsumerState<CorpoJejum> {
               ),
               child: Center(child: Icone(e.icone, tamanho: 56, cor: k <= aqui ? CorCuidar.brasa : NBColors.tintaSuave)),
             ),
-            BotaoRedondo('vai', dica: 'Próxima', onTap: k < l.length - 1 ? () => setState(() => _ver = k + 1) : null),
+            ToqueAqui('corpo', raio: 30, child: BotaoRedondo('vai', dica: 'Próxima', onTap: k < l.length - 1 ? () => setState(() => _ver = k + 1) : null)),
           ]),
           const SizedBox(height: 12),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -69,7 +71,6 @@ class _CorpoJejumState extends ConsumerState<CorpoJejum> {
           if (m.emJejum && prox != null && prox.inicio < meta)
             Text('Próxima etapa em cerca de ${horasMinutos(Duration(hours: prox.inicio.round()) - m.passou)}.',
                 textAlign: TextAlign.center, style: NBText.corpo),
-          const FalaCuidar.raposa('Isto é um guia, não um exame. Quem manda é como você se sente.'),
           const SizedBox(height: 14),
           const ParaLer(),
         ]);

@@ -7,6 +7,7 @@ import '../../../ui/theme/nb_theme.dart';
 import '../../shell/abas_modulos.dart';
 import '../pecas/icone.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'arco_jejum.dart';
 import 'cartoes_leitura.dart';
 import 'folhas_dia.dart';
@@ -48,7 +49,7 @@ class TelaPrincipalJejum extends ConsumerWidget {
           BotaoLargo(m.chegou ? 'Concluir jejum' : 'Encerrar jejum',
               tipo: m.chegou ? TipoBotao.principal : TipoBotao.cinza, onTap: () => encerrarJejum(context, ref))
         else ...[
-          BotaoLargo('Começar jejum de ${j.plano} horas', tipo: TipoBotao.principal, onTap: () => comecarJejum(context, ref)),
+          ToqueAqui.botao('jejum', child: BotaoLargo('Começar jejum de ${j.plano} horas', tipo: TipoBotao.principal, onTap: () => comecarJejum(context, ref))),
           BotaoLargo('Registrar refeição', tipo: TipoBotao.cinza, onTap: () => registrarRefeicao(context, ref)),
         ],
         if (!m.emJejum && !j.dias(agora).last.descanso) LinkCuidar('Hoje quero descansar do jejum', onTap: () => descansarHoje(ref, agora)),

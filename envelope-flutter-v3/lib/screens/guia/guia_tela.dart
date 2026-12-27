@@ -10,6 +10,8 @@ import 'ajustes_guia.dart';
 import 'dia_inteiro.dart';
 import 'montar_guia.dart';
 import 'passo_agora.dart';
+import 'servicos/mudou_dia.dart';
+import 'servicos/servicos_tela.dart';
 
 /// Na primeira tela: só o que fazer agora. O resto fica dentro do guia.
 class CartaoGuia extends ConsumerWidget {
@@ -19,7 +21,7 @@ class CartaoGuia extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final e = ref.watch(guiaProvider);
     if (e == null) return const SizedBox.shrink();
-    if (!e.r.pronta) return Atalho('relogio', 'Montar o meu guia do dia', 'Ele diz uma coisa por vez, na hora certa', onTap: () => abrirTela(context, const MontarGuia()));
+    if (!e.r.pronta) return Atalho('relogio', 'Montar o meu guia do dia', 'Ele diz uma coisa por vez, na hora certa', onTap: () => abrirTela(context, const GuiaTela()));
     final p = e.agora;
     return CartaoNB(
       onTap: () => abrirTela(context, const GuiaTela()),
@@ -63,15 +65,17 @@ class GuiaTela extends ConsumerWidget {
         const SizedBox(height: 10),
         PontosDePasso(e.passos.indexWhere((x) => x.chave == p.chave), e.passos.length),
         const SizedBox(height: 6),
+        if (e.r.servicos) BotaoLargo('Me chamaram agora', onTap: () => abrirTela(context, const MudouDia())),
         if (e.d.leve)
           CartaoCuidar(titulo: 'Dia leve ligado', cor: NBColors.ambarClaro, filhos: [
-            Text('Exercício de 5 minutos e estudo de 15. O resto igual.', style: NBText.corpo),
+            Text(e.r.servicos ? 'Tudo mais curto. Comer e descansar ficam iguais.' : 'Exercício de 5 minutos e estudo de 15. O resto igual.', style: NBText.corpo),
             BotaoLargo('Voltar ao dia normal', onTap: () => ref.mudarGuia((x) => x.mudar('leve', false))),
           ])
         else
           BotaoLargo('Hoje estou com muito cansaço', onTap: () => ref.mudarGuia((x) => x.mudar('leve', true))),
       ],
       BotaoLargo('Ver o dia inteiro', onTap: () => abrirTela(context, const DiaInteiro())),
+      if (e.r.servicos) Atalho('estrela', 'Trabalho, metas e família', 'Fotos com prazo, mensagens e acordar cedo', onTap: () => abrirTela(context, const ServicosTela())),
       LinkCuidar('Mudar horários, estudos e avisos', onTap: () => abrirTela(context, const AjustesGuia())),
     ]);
   }

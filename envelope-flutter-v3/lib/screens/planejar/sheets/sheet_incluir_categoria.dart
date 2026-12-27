@@ -15,16 +15,20 @@ import '../plano_acoes.dart';
 
 /// Inclui no mês uma categoria que já existe ou uma nova.
 class SheetIncluirCategoria extends ConsumerStatefulWidget {
-  const SheetIncluirCategoria({super.key, required this.plano});
+  const SheetIncluirCategoria({super.key, required this.plano, this.nome = '', this.valor = 0});
   final PlanoMensal plano;
+
+  /// Já preenchidos quando a ideia vem de outra tela. A pessoa confere e inclui.
+  final String nome;
+  final double valor;
 
   @override
   ConsumerState<SheetIncluirCategoria> createState() => _SheetIncluirCategoriaState();
 }
 
 class _SheetIncluirCategoriaState extends ConsumerState<SheetIncluirCategoria> {
-  final _nome = TextEditingController(), _valor = TextEditingController();
-  late CategoriaPlano? _cat = widget.plano.livres.firstOrNull;
+  late final _nome = TextEditingController(text: widget.nome), _valor = TextEditingController(text: widget.valor > 0 ? widget.valor.toStringAsFixed(0) : '');
+  late CategoriaPlano? _cat = widget.plano.livres.where((c) => widget.nome.isEmpty || c.nome == widget.nome).firstOrNull;
   bool _todos = false, _salvando = false;
   late FonteOrcamento? _fonte = _fontes().where((f) => f.id == null).firstOrNull;
 

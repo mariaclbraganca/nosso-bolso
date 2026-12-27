@@ -35,6 +35,7 @@ class HojeTreino extends ConsumerWidget {
       if (andando) BotaoGrande(m.andando!.bike ? 'Voltar para a bicicleta' : 'Voltar para a caminhada', 'Ela continua contando', icone: 'sol', principal: true, onTap: () => abrirTela(context, const CaminhadaTela())),
       tela,
       if (extra && !andando) const AulasECaminhada(),
+      if (m.perfil.alerta && tela is! _Chegada) const DesafiosEMural(),
       const BotaoExtra(),
     ]);
   }

@@ -5,6 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../constants.dart';
 
+part 'gemini_key_guarda.dart';
+part 'gemini_erros.dart';
+
 /// Centraliza leitura e rotação de chaves Gemini.
 /// Mantém 3 slots (ia_gemini_key_1..3).
 /// Em uma chamada POST, tenta cada chave em sequência;
@@ -13,41 +16,6 @@ class GeminiKeyService {
   static const _model = 'gemini-2.5-flash';
   static const _baseUrl =
       'https://generativelanguage.googleapis.com/v1/models/$_model:generateContent';
-
-  static const _prefixos = [
-    'ia_gemini_key_1',
-    'ia_gemini_key_2',
-    'ia_gemini_key_3',
-  ];
-
-  // Mantém compatibilidade com chave legada salva pela tela antiga
-  static const _legacyKey = 'ia_gemini_api_key';
-
-  // Armazenamento seguro (Keystore criptografado no Android). As chaves
-  // Gemini são secretas — não devem ficar em SharedPreferences (texto plano).
-  static const _secure = FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
-  );
-
-  /// Migra chaves antigas do SharedPreferences (texto plano) para o
-  /// secure storage, uma única vez. Depois apaga as antigas.
-  static Future<void> _migrarSePreciso() async {
-    try {
-      final jaMigrou = await _secure.read(key: '_migrado_v1');
-      if (jaMigrou == '1') return;
-      final prefs = await SharedPreferences.getInstance();
-      for (final k in [..._prefixos, _legacyKey]) {
-        final v = prefs.getString(k);
-        if (v != null && v.isNotEmpty) {
-          await _secure.write(key: k, value: v);
-          await prefs.remove(k); // remove do armazenamento inseguro
-        }
-      }
-      await _secure.write(key: '_migrado_v1', value: '1');
-    } catch (e) {
-      debugPrint('GeminiKey: erro na migração p/ secure storage: $e');
-    }
-  }
 
   /// Testa se uma chave Gemini é válida fazendo uma chamada mínima ao modelo.
   /// Retorna true só se a API aceitar a chave (HTTP 200). Timeout curto para
@@ -115,37 +83,6 @@ class GeminiKeyService {
     }
 
     debugPrint('GeminiKey: ${chaves.length} chave(s) disponível(is)');
-    return chaves;
-  }
-
-  static Future<List<String>> _buscarChavesSupabase() async {
-    final chaves = <String>[];
-    try {
-      // Formato novo: coluna gemini_api_key
-      final rows = await supabase
-          .from('configuracoes_app')
-          .select('gemini_api_key, gemini_key_2, gemini_key_3')
-          .limit(1);
-      if (rows.isNotEmpty) {
-        for (final col in ['gemini_api_key', 'gemini_key_2', 'gemini_key_3']) {
-          final v = rows.first[col] as String?;
-          if (v != null && v.isNotEmpty) chaves.add(v);
-        }
-      }
-    } catch (_) {}
-    if (chaves.isNotEmpty) return chaves;
-    try {
-      // Legado: chave/valor
-      final rows = await supabase
-          .from('configuracoes_app')
-          .select('valor')
-          .eq('chave', 'GEMINI_API_KEY')
-          .limit(1);
-      if (rows.isNotEmpty) {
-        final v = rows.first['valor'] as String?;
-        if (v != null && v.isNotEmpty) chaves.add(v);
-      }
-    } catch (_) {}
     return chaves;
   }
 
@@ -227,38 +164,4 @@ class GeminiKeyService {
     }
     return resultado;
   }
-}
-
-// ── Exceções ───────────────────────────────────────────────────────────────────
-
-/// Extrai JSON puro de uma resposta que pode vir com markdown (```json ... ```)
-String geminiExtrairJson(String text) {
-  final t = text.trim();
-  // Remove bloco markdown ```json ... ``` ou ``` ... ```
-  final re = RegExp(r'```(?:json)?\s*([\s\S]*?)```');
-  final match = re.firstMatch(t);
-  if (match != null) return match.group(1)!.trim();
-  return t;
-}
-
-class GeminiSemChaveException implements Exception {
-  @override
-  String toString() =>
-      'Chave Gemini não configurada. Configure em Configurações → IA.';
-}
-
-class GeminiCotaEsgotadaException implements Exception {
-  final http.Response? ultimaResposta;
-  const GeminiCotaEsgotadaException([this.ultimaResposta]);
-  @override
-  String toString() =>
-      'Cota de todas as chaves Gemini esgotada. Tente novamente amanhã.';
-}
-
-class GeminiException implements Exception {
-  final int statusCode;
-  final String body;
-  const GeminiException(this.statusCode, this.body);
-  @override
-  String toString() => 'Gemini HTTP $statusCode: $body';
 }

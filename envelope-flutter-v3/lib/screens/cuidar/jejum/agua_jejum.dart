@@ -9,6 +9,7 @@ import '../../../ui/theme/nb_theme.dart';
 import '../pecas/folha.dart';
 import '../pecas/icone.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'avisos_jejum.dart';
 import 'folhas_dia.dart' show grade3;
 
@@ -92,7 +93,7 @@ class _AguaJejumState extends ConsumerState<AguaJejum> with SingleTickerProvider
                         ),
                         BotaoRedondo('sino', dica: 'Ajustes da água', cor: claro, frente: fundo, onTap: _ajustes),
                       ]),
-                      const SizedBox(height: 16),
+                      raposaNa('agua'),
                       FittedBox(
                         child: Text.rich(TextSpan(children: [
                           TextSpan(text: '$ml', style: NBText.saldo.copyWith(fontSize: 64, height: 1.15)),
@@ -120,7 +121,7 @@ class _AguaJejumState extends ConsumerState<AguaJejum> with SingleTickerProvider
                       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                         BotaoRedondo('menos', dica: 'Tirar um copo', tamanho: 60, frente: fundo, onTap: ml > 0 ? () => beber(-1) : null),
                         const SizedBox(width: 24),
-                        Semantics(
+                        ToqueAqui('agua', raio: 56, child: Semantics(
                           button: true,
                           label: 'Bebi ${j.copo} ml',
                           excludeSemantics: true,
@@ -142,7 +143,7 @@ class _AguaJejumState extends ConsumerState<AguaJejum> with SingleTickerProvider
                               ),
                             ),
                           ),
-                        ),
+                        )),
                         const SizedBox(width: 24),
                         BotaoRedondo('garrafa', dica: 'Trocar o tamanho do copo', tamanho: 60, frente: fundo, onTap: _copo),
                       ]),

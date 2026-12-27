@@ -11,6 +11,7 @@ import '../pecas/folha.dart';
 import '../pecas/icone.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'guardar_comida.dart';
 import 'navegacao.dart';
 import 'plano/atalho_plano.dart';
@@ -40,8 +41,7 @@ class SemanaComida extends ConsumerWidget {
     final jejuns = j == null || j.fechado ? null : j.dias(m.agora).where((d) => d.registro != null).length;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const TopoComida('Sua semana'),
-      FalaCuidar.raposa(n >= 5 ? 'Olha que semana bonita. Isso é você cuidando de você.' : 'Eu olho a semana, não um prato só. Um dia diferente não muda nada.', humor: UnicornMood.love),
-      const SizedBox(height: 10),
+      raposaNa('semana', texto: n >= 5 ? 'Olha que semana bonita. Isso é você cuidando de você.' : null, humor: UnicornMood.love),
       const AtalhoPlano(),
       CartaoCuidar(titulo: 'Uma coisa por vez', filhos: [
         Text(nome, style: grande),
@@ -49,7 +49,7 @@ class SemanaComida extends ConsumerWidget {
         BarraProgresso(n / 7, NBColors.verde),
         const SizedBox(height: 6),
         Text('$n de 7 dias. Conta o que entrou, nunca o que faltou.', style: apoio),
-        BotaoLargo('Trocar', onTap: () => _trocar(context, ref)),
+        ToqueAqui.botao('semana', child: BotaoLargo('Trocar', onTap: () => _trocar(context, ref))),
       ]),
       CartaoCuidar(titulo: 'O que apareceu no prato', filhos: [_Grade(m)]),
       CartaoCuidar(titulo: 'À mesa, juntos', filhos: [

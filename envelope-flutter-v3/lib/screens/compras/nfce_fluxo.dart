@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/plano/forma_do_cupom.dart';
+import '../../core/providers/compras_gastos_provider.dart' show reposicaoProvider;
 import '../../core/providers/compras_provider.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/decisao_captura.dart';
@@ -84,6 +85,7 @@ Future<bool> processarNota(
       ),
     );
     ref.invalidate(comprasPendentesProvider);
+    ref.invalidate(reposicaoProvider);
     ref.invalidate(comprasFalhasProvider);
     avisar(compraIdVinculo == null
         ? 'Nota lida. Escolha a categoria para confirmar.'

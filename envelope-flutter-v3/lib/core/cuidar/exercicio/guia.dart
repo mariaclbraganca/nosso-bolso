@@ -9,6 +9,8 @@ import 'andamento.dart';
 import 'montar_treino.dart';
 import 'movimentos.dart';
 
+part 'guia_passo.dart';
+
 class GuiaTreino extends ChangeNotifier {
   GuiaTreino(this.andamento, this.midia, {this.voz = true, this.musica = true, required this.aoTerminar}) {
     midia.telaAcesa(true);
@@ -38,12 +40,6 @@ class GuiaTreino extends ChangeNotifier {
   List<String>? _depois;
 
   Passo get passo => andamento.atual;
-  int get alvo => passo.tempo ?? andamento.reps(passo);
-  bool get porTempo => passo.tempo != null;
-
-  /// Respiração: 4 segundos puxando, 6 soltando.
-  bool get puxando => segundos % 10 < 4;
-  int get contaAr => puxando ? 4 - segundos % 10 : 10 - segundos % 10;
 
   void _dizer(List<String> l) {
     if (_seguro) {

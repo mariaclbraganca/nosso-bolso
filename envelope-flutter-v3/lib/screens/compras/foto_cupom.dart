@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/plano/cupom_foto.dart';
+import '../../core/providers/compras_gastos_provider.dart' show reposicaoProvider;
 import '../../core/providers/compras_provider.dart';
 import '../../core/services/aparelho_cuidar.dart';
 import '../../core/services/api_service.dart';
@@ -79,6 +80,7 @@ class _FotoCupomSheetState extends ConsumerState<FotoCupomSheet> {
         ),
       );
       ref.invalidate(comprasPendentesProvider);
+      ref.invalidate(reposicaoProvider);
       for (final f in _fotos) {
         ref.read(aparelhoProvider).apagar(f.caminho);
       }

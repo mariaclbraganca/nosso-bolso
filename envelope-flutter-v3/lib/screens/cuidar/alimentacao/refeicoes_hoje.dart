@@ -7,6 +7,7 @@ import '../../../ui/theme/nb_theme.dart';
 import '../pecas/folha.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'entradas_comida.dart';
 import 'guardar_comida.dart';
 import 'navegacao.dart';
@@ -60,7 +61,8 @@ class RefeicoesDeHoje extends ConsumerWidget {
               ]),
             ),
             const SizedBox(width: 8),
-            BotaoRedondo('mais', dica: 'Registrar ${q.toLowerCase()}', cor: NBColors.verdeClaro, frente: NBColors.verdeProfundo, tamanho: 46, onTap: () => anotar(ref, m, q)),
+            if (BotaoRedondo('mais', dica: 'Registrar ${q.toLowerCase()}', cor: NBColors.verdeClaro, frente: NBColors.verdeProfundo, tamanho: 46, onTap: () => anotar(ref, m, q)) case final Widget b)
+              q == agora ? ToqueAqui('hoje', child: b) : b,
           ]),
         ),
     ]);

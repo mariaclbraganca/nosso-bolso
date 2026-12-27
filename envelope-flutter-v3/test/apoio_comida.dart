@@ -25,6 +25,9 @@ class AparelhoFalso extends AparelhoCuidar {
   @override
   Future<Uint8List?> abrirPdf() async => pdf;
   @override
+  Future<Uint8List?> limparFoto(String c, {int lado = 1280}) async => fotoLimpa;
+  Uint8List? fotoLimpa = Uint8List.fromList([1, 2, 3]);
+  @override
   Future<Uint8List> ler(String c) async => Uint8List.fromList([1, 2, 3]);
   @override
   Future<String> guardarFoto(String c) async => '$c-guardada';

@@ -8,10 +8,7 @@ import '../../../ui/components/nb_components.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../../sheets/comum.dart';
 
-abstract final class FormPatrimonioSheetTipos {
-  static String nome(String? id) =>
-      _FormPatrimonioSheetState.tipos.firstWhere((t) => t['id'] == id, orElse: () => {'nome': id ?? 'Outro'})['nome']!;
-}
+part 'tipos_patrimonio.dart';
 
 class FormPatrimonioSheet extends ConsumerStatefulWidget {
   final Map<String, dynamic>? contaParaEditar;
@@ -30,15 +27,6 @@ class _FormPatrimonioSheetState extends ConsumerState<FormPatrimonioSheet> {
   final _metaCtrl = TextEditingController();
   String _tipo = 'conta_corrente';
   bool _salvando = false;
-
-  // Mesmos tipos da v2 (os que a tabela contas_patrimonio já recebe).
-  static const tipos = [
-    {'id': 'conta_corrente', 'nome': 'Conta corrente', 'emoji': '🏦'},
-    {'id': 'poupanca', 'nome': 'Poupança', 'emoji': '🐷'},
-    {'id': 'investimento', 'nome': 'Investimento', 'emoji': '📈'},
-    {'id': 'caixinha', 'nome': 'Caixinha', 'emoji': '📦'},
-    {'id': 'carteira', 'nome': 'Carteira física', 'emoji': '👛'},
-  ];
 
   static String _num(num? v) => v == null || v == 0 ? '' : v.toStringAsFixed(2).replaceAll('.', ',');
 
@@ -78,7 +66,7 @@ class _FormPatrimonioSheetState extends ConsumerState<FormPatrimonioSheet> {
     return {
       'nome': nome,
       'tipo': _tipo,
-      'emoji': tipos.firstWhere((t) => t['id'] == _tipo, orElse: () => tipos.first)['emoji'],
+      'emoji': FormPatrimonioSheetTipos.tipos.firstWhere((t) => t['id'] == _tipo, orElse: () => FormPatrimonioSheetTipos.tipos.first)['emoji'],
       'saldo_atual': _saldoNumerico,
       'banco': _bancoCtrl.text.trim().isEmpty ? null : _bancoCtrl.text.trim(),
       'rendimento_mensal': double.tryParse(_rendimentoCtrl.text.replaceAll(',', '.').trim()),
@@ -184,7 +172,7 @@ class _FormPatrimonioSheetState extends ConsumerState<FormPatrimonioSheet> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final t in tipos)
+            for (final t in FormPatrimonioSheetTipos.tipos)
               ChipNB(
                 rotulo: t['nome']!,
                 icone: Text(t['emoji']!, style: const TextStyle(fontSize: 14)),

@@ -12,6 +12,9 @@ String horaDita(int m) {
   return '${t ~/ 60}h${r == 0 ? '' : r.toString().padLeft(2, '0')}';
 }
 
+/// "50 minutos", "4 horas", "3 horas e 40".
+String duracaoDita(int m) => m < 90 ? '$m minutos' : '${m ~/ 60} ${m < 120 ? 'hora' : 'horas'}${m % 60 == 0 ? '' : ' e ${m % 60}'}';
+
 /// O dia do guia vira às 4h: meia-noite e pouco ainda é a noite de hoje.
 DateTime diaDoGuia(DateTime agora) => DateTime(agora.year, agora.month, agora.day - (agora.hour < 4 ? 1 : 0));
 int minutoDoGuia(DateTime agora) => agora.hour * 60 + agora.minute + (agora.hour < 4 ? 1440 : 0);
@@ -22,7 +25,7 @@ class Rotina {
   bool get pronta => m['pronta'] == true;
 
   /// Trabalha fora de casa e volta para almoçar.
-  bool get fora => m['fora'] != false;
+  bool get fora => m['fora'] != false && m['servicos'] != true;
   int hora(String k) => ((m['horas'] as Map?)?[k] as num?)?.toInt() ?? horasIniciais[k]!;
   List<String> get ordem => fora ? const ['acorda', 'sai', 'volta', 'chega', 'deita'] : const ['acorda', 'deita'];
 

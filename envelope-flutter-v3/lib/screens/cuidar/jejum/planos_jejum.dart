@@ -5,6 +5,7 @@ import '../../../core/providers/cuidar_provider.dart';
 import '../../../core/providers/jejum_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'navegacao.dart';
 
 const _fundos = [
@@ -40,6 +41,7 @@ class _PlanosJejumState extends ConsumerState<PlanosJejum> {
     final j = widget.j;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const TopoJejum('Escolha seu plano', para: TelaJejum.jejum),
+      raposaNa('planos', texto: _semana ? 'Escolha quantos dias na semana. Pode mudar depois.' : null),
       Row(children: [
         for (final (v, nome) in const [(false, 'Horas por dia'), (true, 'Dias da semana')])
           Expanded(
@@ -83,8 +85,10 @@ class _PlanosJejumState extends ConsumerState<PlanosJejum> {
                 for (final k in [i, i + 1]) ...[
                   if (k > i) const SizedBox(width: 12),
                   Expanded(
-                    child: _Plano('${planosJejum[k].$1}:${24 - planosJejum[k].$1}', '${planosJejum[k].$1} horas de jejum', planosJejum[k].$2,
-                        _fundos[k], j.plano == planosJejum[k].$1, () => _horas(planosJejum[k].$1)),
+                    child: switch (_Plano('${planosJejum[k].$1}:${24 - planosJejum[k].$1}', '${planosJejum[k].$1} horas de jejum', planosJejum[k].$2,
+                        _fundos[k], j.plano == planosJejum[k].$1, () => _horas(planosJejum[k].$1))) {
+                      final p => k == 0 ? ToqueAqui('planos', raio: 18, child: p) : p,
+                    },
                   ),
                 ],
               ]),

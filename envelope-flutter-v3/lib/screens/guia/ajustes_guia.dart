@@ -12,6 +12,7 @@ import '../cuidar/pecas/tela_simples.dart';
 import '../sheets/comum.dart' show avisar;
 import 'estudos_guia.dart';
 import 'passo_agora.dart';
+import 'servicos/montar_servicos.dart';
 
 class AjustesGuia extends ConsumerWidget {
   const AjustesGuia({super.key});
@@ -20,10 +21,11 @@ class AjustesGuia extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final r = Rotina(ref.watch(estadoCuidarProvider).secao('rotina')), deita = r.hora('deita');
     return TelaSimples('Ajustar o meu guia', filhos: [
-      Atalho('livro', 'Estudos', r.materias.isEmpty ? 'Escolher o que estudar' : 'O que estudar em cada dia', onTap: () => abrirTela(context, const EstudosTela())),
+      if (r.servicos) Atalho('casa', 'Trabalho, aula e casa', 'O que você faz e em quais dias', onTap: () => abrirTela(context, const MontarServicos(ajuste: true)))
+      else Atalho('livro', 'Estudos', r.materias.isEmpty ? 'Escolher o que estudar' : 'O que estudar em cada dia', onTap: () => abrirTela(context, const EstudosTela())),
       Atalho('sino', 'Avisos e água', r.avisa ? 'Ligados. Escolha quais' : 'Desligados', onTap: () => abrirTela(context, const AvisosGuiaTela())),
       CartaoCuidar(titulo: 'Seus horários', filhos: [HorariosGuia(r)]),
-      if (deita > metaDeDormir)
+      if (deita > metaDeDormir && !r.servicos)
         CartaoCuidar(titulo: 'Dormir mais cedo, aos poucos', cor: NBColors.lavandaClara, filhos: [
           Text('Hoje você se deita às ${horaDita(deita)}. Tente ${horaDita(deita - passoDoSono)} por uma semana. Se for bem, tire mais $passoDoSono minutos.', style: NBText.corpo),
           BotaoLargo('Mudar para ${horaDita(deita - passoDoSono)}', onTap: () {
@@ -34,7 +36,7 @@ class AjustesGuia extends ConsumerWidget {
             avisar('Certo. Todo o fim da noite andou $passoDoSono minutos.', desfazer: () => c.guardarSecao('rotina', {'horas': antes}));
           }),
         ]),
-      CartaoCuidar(filhos: [
+      if (!r.servicos) CartaoCuidar(filhos: [
         Chave('Bicicleta no sábado', 'No lugar do exercício, um passeio leve', ligada: r.bicicletaNoSabado, onMudou: (v) => ref.guardarRotina({'bike_sab': v})),
         Chave('Trabalho fora de casa', 'De segunda a sexta', ligada: r.fora, onMudou: (v) => ref.guardarRotina({'fora': v})),
       ]),
@@ -71,7 +73,7 @@ class AvisosGuiaTela extends ConsumerWidget {
       CartaoCuidar(filhos: [Chave('Avisar na hora de cada coisa', 'Cada mascote avisa sobre o que ele cuida', ligada: r.avisa, onMudou: ref.ligarAvisosDoGuia)]),
       if (r.avisa) ...[
         CartaoCuidar(titulo: 'Sobre o que avisar', filhos: [
-          Fichas({for (final t in tiposDeAviso.entries) if (t.key != 'reuniao' && (t.key != 'pausa' || pausa.isNotEmpty)) t.key: t.key == 'pausa' ? pausa : t.value},
+          Fichas({for (final t in tiposDeAviso.entries) if (t.key != 'reuniao' && (r.servicos ? !const {'chegada', 'conta', 'estudo'}.contains(t.key) : !const {'foco', 'casa'}.contains(t.key)) && (t.key != 'pausa' || pausa.isNotEmpty)) t.key: t.key == 'pausa' ? pausa : t.value},
               marcadas: [for (final k in tiposDeAviso.keys) if (!r.desligados.contains(k)) k],
               onTap: (k) => ref.guardarRotina({'off': r.desligados.contains(k) ? [for (final x in r.desligados) if (x != k) x] : [...r.desligados, k]})),
         ]),

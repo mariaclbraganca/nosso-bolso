@@ -10,6 +10,7 @@ import '../../../ui/theme/nb_theme.dart';
 import '../../../ui/unicorn/unicorn.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'ideia_comida.dart';
 import 'navegacao.dart';
 import 'receita_nova.dart';
@@ -51,8 +52,7 @@ class ReceitasComida extends ConsumerWidget {
     final l = [for (final r in m.caderno) (r, quandoFazer(m.momento, r))]..sort((a, b) => a.$2.quando.index.compareTo(b.$2.quando.index));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TopoComida('Nossas receitas', fim: BotaoRedondo('mais', dica: 'Nova receita', cor: NBColors.verdeClaro, frente: NBColors.verdeProfundo, onTap: () => novaReceita(context, ref))),
-      FalaCuidar.raposa(l.isEmpty ? 'Qual receita de vocês merece ficar guardada?' : 'Receita boa não se perde mais! Eu aviso quando for a hora dela.', humor: UnicornMood.celebrate),
-      const SizedBox(height: 10),
+      raposaNa('receitas', texto: l.isEmpty ? 'Qual receita de vocês merece ficar guardada? Toque em “Guardar uma receita”.' : null, humor: UnicornMood.celebrate),
       for (final (r, q) in l)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -74,7 +74,7 @@ class ReceitasComida extends ConsumerWidget {
             ),
           ),
         ),
-      BotaoLargo('Guardar uma receita', tipo: TipoBotao.principal, onTap: () => novaReceita(context, ref)),
+      ToqueAqui.botao('receitas', child: BotaoLargo('Guardar uma receita', tipo: TipoBotao.principal, onTap: () => novaReceita(context, ref))),
       const SizedBox(height: 8),
       Text('O caderno é da casa toda. A indicação de quando fazer é só sua.', textAlign: TextAlign.center, style: apoio),
     ]);

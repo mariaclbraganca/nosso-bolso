@@ -6,6 +6,7 @@ import '../../../core/providers/jejum_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../../../ui/unicorn/unicorn.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'avisos_jejum.dart';
 import 'graficos_jejum.dart';
 import 'hoje_jejum.dart';
@@ -31,6 +32,7 @@ class AbaMeuJejum extends ConsumerWidget {
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const TopoJejum('Meu'),
+      raposaNa('meuJejum', humor: UnicornMood.celebrate),
       CartaoCuidar(filhos: [
         Row(children: [
           Expanded(child: Text('Dias cuidados', style: NBText.secao)),
@@ -83,7 +85,6 @@ class AbaMeuJejum extends ConsumerWidget {
       RitmoJejum(j),
       CartaoPeso(j),
       const CartaoCuidar(titulo: 'Avisos', filhos: [AvisosJejum()]),
-      const FalaCuidar.raposa('Cuidar um pouquinho por dia já muda muita coisa.', humor: UnicornMood.celebrate),
     ]);
   }
 

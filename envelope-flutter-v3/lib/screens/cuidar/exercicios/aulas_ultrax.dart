@@ -5,8 +5,11 @@ import '../../../core/cuidar/exercicio/movimentos.dart';
 import '../../../core/cuidar/exercicio/perfil_treino.dart';
 import '../../../core/providers/treino_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
+import '../mural/desafios_tela.dart';
+import '../mural/mural_tela.dart';
 import '../pecas/tela_simples.dart';
 import 'caminhada_tela.dart';
+import 'corda/corda_tela.dart';
 import 'midia_tela.dart';
 import 'navegacao.dart';
 import 'ultrax_fala.dart';
@@ -66,6 +69,19 @@ class AulasECaminhada extends StatelessWidget {
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         BotaoGrande('Sair para caminhar', 'A partir de 5 minutos', icone: 'sol', onTap: () => abrirTela(context, const CaminhadaTela())),
         BotaoGrande('Andar de bicicleta', 'A partir de 10 minutos', icone: 'bike', onTap: () => abrirTela(context, const CaminhadaTela(bike: true))),
+        BotaoGrande('Pular corda', 'Um jogo: do quintal até Saturno', icone: 'corda', onTap: () => abrirTela(context, const CordaTela())),
         BotaoGrande('Aulas do Ultrax', 'Vídeo e voz ensinando cada movimento', icone: 'passo', onTap: () => abrirTela(context, const AulasDoUltrax())),
+        const DesafiosEMural(),
+      ]);
+}
+
+/// Aparece também para quem está só com a respiração: lá os desafios são leves.
+class DesafiosEMural extends StatelessWidget {
+  const DesafiosEMural({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        BotaoGrande('Desafios', 'Um convite por vez, sem prazo', icone: 'estrela', onTap: () => abrirTela(context, const DesafiosTela())),
+        BotaoGrande('Mural da família', 'Fotos e conquistas da casa', icone: 'gente', onTap: () => abrirTela(context, const MuralTela())),
       ]);
 }

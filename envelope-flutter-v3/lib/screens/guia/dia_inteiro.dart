@@ -31,7 +31,7 @@ class DiaInteiro extends ConsumerWidget {
             checked: e.d.fim[p.chave] == 'fez',
             child: Linha('${horaDita(p.inicio)}  ${p.titulo}',
                 traco: i > 0,
-                texto: e.d.fim[p.chave] == 'nao' ? 'Hoje não' : p.refeicao ? p.texto : p.minutos > 0 ? '${p.minutos} minutos' : '',
+                texto: e.d.fim[p.chave] == 'nao' ? 'Hoje não' : p.refeicao ? p.texto : p.minutos > 0 ? duracaoDita(p.minutos) : '',
                 inicio: RostoGuia(p.quem, tamanho: 38),
                 fim: Icone(e.d.fim[p.chave] == 'fez' ? 'ok' : 'mais', cor: e.d.fim[p.chave] == 'fez' ? NBColors.verde : NBColors.tintaSuave),
                 onTap: () => toca(p)),

@@ -8,6 +8,7 @@ import '../../../ui/unicorn/unicorn.dart';
 import '../pecas/folha.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
+import '../pecas/raposa_tela.dart';
 import 'navegacao.dart';
 
 class LendoExame extends StatelessWidget {
@@ -158,14 +159,13 @@ class _ConferirExameState extends ConsumerState<ConferirExame> {
     final d = _data, n = _duvidas.length;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const TopoComida('Confira comigo', para: TelaComida.exames),
-      FalaCuidar.raposa(
-          _digitado
+      raposaNa('conferir',
+          texto: _digitado
               ? 'Preencha só o que tiver no papel. O resto fica em branco.'
               : n > 0
                   ? 'Fiquei em dúvida: ${junta([for (final k in _duvidas) marcadores[k]!.nome])}. Olha no laudo, por favor?'
-                  : 'Compare com o laudo. Se estiver tudo igual, pode guardar!',
+                  : null,
           humor: UnicornMood.idle),
-      const SizedBox(height: 10),
       CartaoCuidar(filhos: [
         LinhaCampo(
           rotulo: 'Data da coleta',
@@ -181,7 +181,7 @@ class _ConferirExameState extends ConsumerState<ConferirExame> {
         ErroFolha(_erro),
       ]),
       Text('Um número errado muda a sugestão. Por isso você confere antes.', textAlign: TextAlign.center, style: apoio),
-      BotaoLargo(_guardando ? 'Guardando...' : 'Guardar', tipo: TipoBotao.principal, onTap: n > 0 || _guardando ? null : _guardar),
+      ToqueAqui.botao('conferir', child: BotaoLargo(_guardando ? 'Guardando...' : 'Guardar', tipo: TipoBotao.principal, onTap: n > 0 || _guardando ? null : _guardar)),
     ]);
   }
 }

@@ -10,6 +10,7 @@ import '../../core/providers/plano_provider.dart';
 import '../../core/providers/transacoes_provider.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../../ui/unicorn/unicorn.dart';
+import '../compras_gastos/compras_gastos_tela.dart';
 import '../home/widgets/home_cartao_saldo.dart' show nomeMes;
 import '../meta_gasto/meta_escolher.dart';
 import '../sheets/comum.dart';
@@ -90,6 +91,11 @@ class ListaDoPlano extends StatelessWidget {
             legenda: 'Escolha um gasto do mês para diminuir. O limite não muda.',
             filhos: [BotaoSecundario(rotulo: 'Escolher um gasto para diminuir', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EscolherGastoTela())))],
           ),
+        BlocoPlano(
+          titulo: 'Compras e gastos',
+          legenda: 'O que está acabando, o que se repete no mês e o que aparece de vez em quando.',
+          filhos: [BotaoSecundario(rotulo: 'Ver compras e gastos', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ComprasGastosTela())))],
+        ),
         ReceitasPlanoCard(plano: p),
         FaturasPlanoCard(plano: p),
         ContasPlanoCard(plano: p),

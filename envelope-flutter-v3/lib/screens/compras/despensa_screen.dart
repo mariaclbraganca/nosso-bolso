@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/casa_provider.dart';
+import '../../core/providers/compras_gastos_provider.dart';
 import '../../core/providers/compras_provider.dart';
 import '../../core/services/api_service.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
+import '../compras_gastos/acaba_tela.dart' show guardarProduto;
 import '../cuidar/pecas/linhas.dart' show Linha;
 import '../economia/economia_tela.dart';
 import '../sheets/comum.dart';
@@ -65,7 +67,7 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
   }
 }
 
-/// O que acabou na despensa de Alimentação. "Comprei" devolve o item para lá.
+/// O que acabou na despensa e o que mais a família pôs na lista.
 class FaltaEmCasa extends ConsumerWidget {
   const FaltaEmCasa({super.key});
 
@@ -81,7 +83,8 @@ class FaltaEmCasa extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final casa = ref.watch(casaProvider).valueOrNull ?? const Casa({}), falta = casa.paraComprar;
-    if (falta.isEmpty) return const SizedBox.shrink();
+    final outros = ref.watch(reporNaListaProvider), hoje = DateTime.now();
+    if (falta.isEmpty && outros.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: NBSpacing.l),
       child: CartaoNB(
@@ -89,7 +92,9 @@ class FaltaEmCasa extends ConsumerWidget {
           Text('Para comprar', style: NBText.secao),
           for (final (i, k) in falta.indexed)
             Linha(casa.nome(k), traco: i > 0, fim: TextButton(onPressed: () => _comprei(ref, [k]), child: const Text('Comprei'))),
-          if (falta.length > 1) BotaoSecundario(rotulo: 'Comprei tudo', onPressed: () => _comprei(ref, falta)),
+          for (final (i, p) in outros.indexed)
+            Linha(p.nome, traco: i > 0 || falta.isNotEmpty, fim: TextButton(onPressed: () => guardarProduto(ref, p, p.comprei(hoje), '${p.nome}: anotei a compra de hoje.'), child: const Text('Comprei'))),
+          if (falta.length > 1) BotaoSecundario(rotulo: outros.isEmpty ? 'Comprei tudo' : 'Comprei toda a comida', onPressed: () => _comprei(ref, falta)),
         ]),
       ),
     );
