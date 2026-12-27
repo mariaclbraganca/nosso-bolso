@@ -44,3 +44,17 @@ String dataNoMes(String mes, int dia) {
   final ultimo = DateTime(int.parse(mes.substring(0, 4)), int.parse(mes.substring(5, 7)) + 1, 0).day;
   return '$mes-${(dia < ultimo ? dia : ultimo).toString().padLeft(2, '0')}';
 }
+
+enum SituacaoConta { emDia, venceHoje, atrasada }
+
+/// Compara a data inteira: a conta de janeiro não está atrasada em dezembro.
+/// Sem mês guardado, vale o mês de hoje.
+SituacaoConta situacaoDaConta(Map<String, dynamic> fixo, DateTime hoje) {
+  final dia = fixo['dia_vencimento'];
+  if (fixo['pago'] == true || dia is! int) return SituacaoConta.emDia;
+  final mesHoje = '${hoje.year}-${hoje.month.toString().padLeft(2, '0')}';
+  final guardado = '${fixo['mes'] ?? ''}';
+  final mes = guardado.length >= 7 ? guardado.substring(0, 7) : mesHoje;
+  final c = dataNoMes(mes, dia).compareTo('$mesHoje-${hoje.day.toString().padLeft(2, '0')}');
+  return c < 0 ? SituacaoConta.atrasada : c == 0 ? SituacaoConta.venceHoje : SituacaoConta.emDia;
+}

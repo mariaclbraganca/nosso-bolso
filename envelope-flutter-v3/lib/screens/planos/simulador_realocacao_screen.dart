@@ -22,7 +22,7 @@ final destinosInvestimento = [
   DestinoInvestimento('tesouro_selic', 'Tesouro Selic', 'Risco do governo federal. Resgate em D+1.', '🏛️',
       (t) => t.selicMensal * 0.986), // ~0,2% a.a. de custódia
   DestinoInvestimento('lci_lca', 'LCI / LCA 90% CDI', 'Isento de IR. Carência mínima de 90 dias.', '🌾', (t) => t.cdiMensal * 0.9),
-  DestinoInvestimento('poupanca', 'Poupança', '70% da Selic, sem IR. Costuma perder para a inflação.', '🐷', (t) => t.poupancaMensal),
+  DestinoInvestimento('poupanca', 'Poupança', 'Sem IR. Costuma render menos que as outras.', '🐷', (t) => t.poupancaMensal),
 ];
 
 /// Juros compostos: valor × (1 + taxa)^meses, taxa em % a.m.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/plano/contas_lista.dart';
 import '../../../ui/components/nb_components.dart';
 import '../../../ui/theme/nb_theme.dart';
 
@@ -37,16 +38,9 @@ class FixosCard extends StatelessWidget {
     final parcial = !pago && valorPago > 0;
 
     // Status de vencimento
-    final hoje = DateTime.now();
-    bool atrasado = false;
-    bool venceHoje = false;
-    if (diaVenc != null && !pago) {
-      if (hoje.day > diaVenc) {
-        atrasado = true;
-      } else if (hoje.day == diaVenc) {
-        venceHoje = true;
-      }
-    }
+    final situacao = situacaoDaConta(fixo, DateTime.now());
+    final atrasado = situacao == SituacaoConta.atrasada;
+    final venceHoje = situacao == SituacaoConta.venceHoje;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),

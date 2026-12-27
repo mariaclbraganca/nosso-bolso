@@ -56,7 +56,7 @@ $contasDescricao
 CONTEXTO BRASIL (${taxas.dataReferencia} — dados oficiais do Banco Central):
 - Selic: $selicAnual% a.a. (≈$selicMensal% a.m.)
 - CDI: ≈$cdiMensal% a.m. (próximo à Selic)
-- Poupança: 70% da Selic = ≈$poupMensal% a.m. — frequentemente abaixo da inflação real
+- Poupança: ≈$poupMensal% a.m., sem IR
 - Inflação (IPCA acumulado 12m): $ipcaAnual% a.a. (≈$ipcaMensal% a.m.)
 - CDB Liquidez Diária 100% CDI: disponível em fintechs como Nubank, Inter, C6
 - Tesouro Selic: ≈${(taxas.selicAnual - 0.1).toStringAsFixed(1)}% a.a. com liquidez D+1, risco zero

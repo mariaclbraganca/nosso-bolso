@@ -1,11 +1,13 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class TaxasBrasil {
-  final double selicMensal;    // % a.m. ex: 1.15
-  final double cdiMensal;      // % a.m. ex: 1.14
+  final double selicMensal;    // % a.m. ex: 1.08
+  final double cdiMensal;      // % a.m. ex: 1.07
   final double ipcaAnual;      // % a.a. ex: 5.5
+  final double? poupancaOficial; // % a.m. publicada pelo Banco Central
   final String dataReferencia; // ex: "jul/2026"
 
   const TaxasBrasil({
@@ -13,10 +15,32 @@ class TaxasBrasil {
     required this.cdiMensal,
     required this.ipcaAnual,
     required this.dataReferencia,
+    this.poupancaOficial,
   });
 
+  /// O Banco Central publica Selic e CDI em % ao ANO; as contas usam % ao mês.
+  factory TaxasBrasil.doAno({
+    required double selic,
+    required double cdi,
+    required double ipca,
+    required String referencia,
+    double? poupanca,
+  }) =>
+      TaxasBrasil(
+        selicMensal: mensalDe(selic),
+        cdiMensal: mensalDe(cdi),
+        ipcaAnual: ipca,
+        poupancaOficial: poupanca,
+        dataReferencia: referencia,
+      );
+
+  /// Taxa ao mês que, em 12 meses de juros compostos, dá a taxa do ano.
+  static double mensalDe(double anualPct) => (math.pow(1 + anualPct / 100, 1 / 12) - 1) * 100;
+
   double get selicAnual => (pow1(1 + selicMensal / 100, 12) - 1) * 100;
-  double get poupancaMensal => selicMensal * 0.7; // 70% da Selic
+  /// Selic acima de 8,5% a.a.: 0,5% a.m. (+ TR, que só vem na taxa oficial).
+  /// Selic até 8,5% a.a.: 70% da Selic.
+  double get poupancaMensal => poupancaOficial ?? (selicAnual > 8.5 ? 0.5 : mensalDe(selicAnual * 0.7));
   double get ipcaMensal => ipcaAnual / 12;
 
   // Selic anual arredondada para exibição
@@ -30,7 +54,7 @@ class TaxasBrasil {
 }
 
 class BcbService {
-  // Série 432 = Selic meta mensal | 433 = CDI mensal | 13522 = IPCA acumulado 12m
+  // 432 = Selic meta, % a.a. | 4389 = CDI, % a.a. | 13522 = IPCA 12 meses | 195 = poupança, % a.m.
   static const _urlBase = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs';
   static const _suffix = '/dados/ultimos/1?formato=json';
 
@@ -48,36 +72,29 @@ class BcbService {
 
     try {
       final results = await Future.wait([
-        _get('432'),   // Selic mensal
-        _get('433'),   // CDI mensal
-        _get('13522'), // IPCA 12m
+        _get('432'),
+        _get('4389'),
+        _get('13522'),
+        _get('195'),
       ]).timeout(const Duration(seconds: 8));
-
-      final selicMensal = double.tryParse(results[0]) ?? 1.15;
-      final cdiMensal   = double.tryParse(results[1]) ?? 1.14;
-      final ipcaAnual   = double.tryParse(results[2]) ?? 5.5;
 
       final now = DateTime.now();
       final meses = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
       final dataRef = '${meses[now.month - 1]}/${now.year}';
 
-      _cache = TaxasBrasil(
-        selicMensal: selicMensal,
-        cdiMensal: cdiMensal,
-        ipcaAnual: ipcaAnual,
-        dataReferencia: dataRef,
+      _cache = TaxasBrasil.doAno(
+        selic: double.parse(results[0]),
+        cdi: double.parse(results[1]),
+        ipca: double.parse(results[2]),
+        poupanca: double.parse(results[3]),
+        referencia: dataRef,
       );
       _cacheTime = DateTime.now();
       return _cache!;
     } catch (e) {
       debugPrint('BcbService: erro ao buscar taxas: $e — usando fallback');
-      // Fallback seguro se API cair
-      return const TaxasBrasil(
-        selicMensal: 1.15,
-        cdiMensal: 1.14,
-        ipcaAnual: 5.5,
-        dataReferencia: 'dados indisponíveis',
-      );
+      // Reserva: taxas de dezembro de 2026, se o Banco Central não responder.
+      return TaxasBrasil.doAno(selic: 13.75, cdi: 13.65, ipca: 4.82, poupanca: 0.67, referencia: 'aproximadas, de dez/2026');
     }
   }
 
