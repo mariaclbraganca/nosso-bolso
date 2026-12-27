@@ -34,6 +34,14 @@ def somar(moradores: dict[str, str], sozinhos: set[str], dias: list[dict], hoje:
     }
 
 
+def de_fora(user: AuthUser, casa: dict[str, str]) -> set[str]:
+    """Quem prefere sozinho ou ainda não respondeu à entrevista não entra na soma da casa."""
+    perfis = {p["membro_id"]: p for p in perfil_col().find(
+        {"familia_id": user.familia_id}, {"_id": 0, "membro_id": 1, "entrevista.junto": 1, "exercicios.ok": 1})}
+    return {i for i in casa if not (perfis.get(i, {}).get("exercicios") or {}).get("ok")
+            or "nao" in ((perfis[i].get("entrevista") or {}).get("junto") or [])}
+
+
 @router.get("")
 def semana(user: AuthUser = Depends(get_current_user)):
     linhas = get_supabase().table("usuarios").select("id, nome").eq("familia_id", user.familia_id).execute().data or []
@@ -44,11 +52,7 @@ def semana(user: AuthUser = Depends(get_current_user)):
         {"familia_id": user.familia_id, "data": {"$gte": segunda.isoformat(), "$lte": hoje.isoformat()}},
         {"_id": 0, "membro_id": 1, "data": 1, "treinos": 1},
     ))
-    # Quem ainda não respondeu à entrevista não entra na conta.
-    perfis = {p["membro_id"]: p for p in perfil_col().find(
-        {"familia_id": user.familia_id}, {"_id": 0, "membro_id": 1, "entrevista.junto": 1, "exercicios.ok": 1})}
-    sozinhos = {i for i in casa if not (perfis.get(i, {}).get("exercicios") or {}).get("ok")
-                or "nao" in ((perfis[i].get("entrevista") or {}).get("junto") or [])}
+    sozinhos = de_fora(user, casa)
     encontro = (casa_col().find_one({"familia_id": user.familia_id}, {"encontro": 1}) or {}).get("encontro")
     return {**somar(casa, sozinhos, dias, hoje.isoformat(), user.id), "encontro": encontro}
 

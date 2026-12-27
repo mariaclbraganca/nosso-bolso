@@ -29,7 +29,7 @@ def apagar_meus_dados(user: AuthUser = Depends(get_current_user)):
     apagados = {"jejuns": len(db.table("jejum_registros").delete().eq("usuario_id", user.id).execute().data or [])}
     db.table("jejum_together").delete().or_(f"usuario_a.eq.{user.id},usuario_b.eq.{user.id}").execute()
     db.table("jejum_config").delete().eq("usuario_id", user.id).execute()
-    casa_col().update_one({"familia_id": user.familia_id}, {"$unset": {f"restricoes.{user.id}": ""}})
+    casa_col().update_one({"familia_id": user.familia_id}, {"$unset": {f"restricoes.{user.id}": "", f"reuniao.mostrar.{user.id}": ""}})
     dela = {"$or": [{"de": user.id}, {"para": user.id}]}
     mesa_col().delete_many(dela)
     forcas_col().delete_many(dela)

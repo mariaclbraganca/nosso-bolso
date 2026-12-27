@@ -28,6 +28,7 @@ from ia_cuidar.router_forca import router as forca_router
 from ia_cuidar.router_jejum_registro import router as jejum_registro_router
 from ia_cuidar.router_leitura import router as leitura_router
 from ia_cuidar.router_sonhos import router as sonhos_router
+from ia_cuidar.router_reuniao import router as reuniao_router
 from ia_cuidar.router_extra import router as extra_router
 from ia_cuidar.colecoes import ensure_cuidar_indexes
 from ia_financeiro.router_contas import router_contas
@@ -98,6 +99,7 @@ app.include_router(apagar_router,    prefix="/api/v1/cuidar",      tags=["cuidar
 app.include_router(casa_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(alimentos_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(sonhos_router, prefix="/api/v1/cuidar", tags=["cuidar"])
+app.include_router(reuniao_router, prefix="/api/v1/cuidar", tags=["cuidar"])
 app.include_router(extra_router, prefix="/api/v1/cuidar", tags=["cuidar"])
 app.include_router(familia_router,   prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(leitura_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])

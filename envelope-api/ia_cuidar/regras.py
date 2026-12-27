@@ -6,10 +6,10 @@ import re
 from datetime import date, datetime
 
 SECOES_PERFIL = {"entrevista", "anamnese", "jejum", "alimentacao", "exercicios", "ligacoes", "avisos", "plano",
-                 "ajudas", "mente", "lazer", "extra"}
+                 "ajudas", "mente", "lazer", "extra", "rotina"}
 CAMPOS_DIA = {
     "agua_ml", "descanso", "refeicoes", "chegada", "depois", "treinos", "respiracao", "acabou", "convite",
-    "seu_dia", "mente", "extra",
+    "seu_dia", "mente", "extra", "guia",
 }
 ALIMENTOS = {
     "arroz", "feijao", "macarrao", "pao", "batata", "aveia", "farofa", "salada", "legumes", "sopa", "banana", "fruta", "frango",
