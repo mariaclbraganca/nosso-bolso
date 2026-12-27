@@ -9,7 +9,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 
 from auth import AuthUser, get_current_user
-from ia_cuidar import despensa, regras
+from ia_cuidar import cupom_foto, despensa, regras
 from ia_saude.gemini_client import chamar_gemini
 
 router = APIRouter(prefix="/ler", tags=["cuidar"])
@@ -38,7 +38,7 @@ def _json(texto: str) -> dict:
     return dados
 
 
-async def _ler(payload: dict, pergunta: str) -> dict | None:
+async def _ler(payload: dict, pergunta: str, tamanho: int = 4096) -> dict | None:
     """None quando a IA falha: o app segue com a pessoa preenchendo."""
     imagem, tipo = payload.get("imagem"), payload.get("tipo")
     if tipo not in TIPOS or not isinstance(imagem, str) or not 100 < len(imagem) <= 6_000_000:
@@ -50,7 +50,7 @@ async def _ler(payload: dict, pergunta: str) -> dict | None:
     try:
         return _json(await chamar_gemini({
             "contents": [{"parts": [{"inline_data": {"mime_type": tipo, "data": imagem}}, {"text": pergunta}]}],
-            "generationConfig": {"temperature": 0, "maxOutputTokens": 4096},
+            "generationConfig": {"temperature": 0, "maxOutputTokens": tamanho},
         }))
     except Exception as erro:  # rede, cota, resposta estranha
         logger.warning("leitura por foto falhou: %s", type(erro).__name__)
@@ -68,6 +68,13 @@ async def ler_compra(payload: dict, user: AuthUser = Depends(get_current_user)):
     lido = await _ler(payload, _COMPRA)
     itens = (lido or {}).get("itens")
     return {"leu": lido is not None, "itens": [k for k in despensa.ITENS if isinstance(itens, list) and k in itens]}
+
+
+@router.post("/cupom")
+async def ler_cupom(payload: dict, user: AuthUser = Depends(get_current_user)):
+    """leu=false é falha da leitura; leu=true sem itens é foto sem nada legível."""
+    lido = await _ler(payload, cupom_foto.PERGUNTA, 24_000)
+    return {"leu": lido is not None, **cupom_foto.limpar_cupom(lido or {})}
 
 
 @router.post("/receita")

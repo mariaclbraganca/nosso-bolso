@@ -21,6 +21,7 @@ from ia_saude.mongo_client_saude import ensure_saude_indexes
 from ia_cuidar.router_cuidar import router as cuidar_router
 from ia_cuidar.router_apagar import router as apagar_router
 from ia_cuidar.router_casa import router as casa_router
+from ia_cuidar.router_alimentos import router as alimentos_router
 from ia_cuidar.router_familia import router as familia_router
 from ia_cuidar.router_forca import router as forca_router
 from ia_cuidar.router_jejum_registro import router as jejum_registro_router
@@ -90,6 +91,7 @@ app.include_router(jejum_registro_router, prefix="/api/v1/saude",      tags=["je
 app.include_router(forca_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(apagar_router,    prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(casa_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
+app.include_router(alimentos_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(familia_router,   prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(leitura_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(cuidar_router,     prefix="/api/v1/cuidar",      tags=["cuidar"])

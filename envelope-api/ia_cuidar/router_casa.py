@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from auth import AuthUser, get_current_user
 from database import get_supabase
 from ia_compras.mongo_client import get_compras_collection
-from ia_cuidar import despensa, regras
+from ia_cuidar import consumo, despensa, regras
 from ia_cuidar.colecoes import casa_col, mesa_col
 
 router = APIRouter(prefix="/casa", tags=["cuidar"])
@@ -31,12 +31,15 @@ def ler(user: AuthUser = Depends(get_current_user)):
     hoje = _hoje()
     compras = get_compras_collection().find(
         {"familia_id": user.familia_id, "status_integracao": {"$ne": "cancelado"}},
-        {"data_compra": 1, "itens.nome_padronizado": 1, "itens.nome_original": 1, "itens.status_consumo": 1},
-    ).sort("data_compra", -1).limit(60)
+        {"data_compra": 1, "itens.nome_padronizado": 1, "itens.nome_original": 1, "itens.status_consumo": 1,
+         "itens.quantidade": 1, "itens.unidade": 1},
+    ).sort("data_compra", -1).limit(120)
+    compras = list(compras)
     nomes = _moradores(user)
     mesa = mesa_col().find({"para": user.id, "familia_id": user.familia_id, "data": {"$gte": (hoje - timedelta(days=2)).isoformat()}})
     return {
-        "despensa": despensa.montar(list(compras), casa.get("despensa") or {}, hoje),
+        "despensa": despensa.montar(compras, casa.get("despensa") or {}, hoje),
+        "alimentos": consumo.montar(compras, consumo.juntar_marcas(casa.get("despensa") or {}, casa.get("alimentos") or {}), hoje),
         "mesa": [{"id": str(m["chave"]), "de": nomes.get(m["de"], "Alguém da família"), "data": m["data"], "refeicao": m["refeicao"]} for m in mesa],
         "moradores": [{"id": i, "nome": n} for i, n in nomes.items() if i != user.id],
         "restricoes": [{"nome": nomes[i], "evita": v} for i, v in (casa.get("restricoes") or {}).items() if i in nomes and i != user.id and v],
