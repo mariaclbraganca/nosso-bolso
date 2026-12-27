@@ -13,6 +13,7 @@ import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
 import 'guardar_comida.dart';
 import 'navegacao.dart';
+import 'plano/atalho_plano.dart';
 
 const _metas = {'fruta': (Grupo.fruta, 'Uma fruta por dia'), 'verde': (Grupo.verde, 'Verdura ou legume todo dia'), 'feijao': (Grupo.feijao, 'Feijão na maioria dos dias')};
 
@@ -41,6 +42,7 @@ class SemanaComida extends ConsumerWidget {
       const TopoComida('Sua semana'),
       FalaCuidar.raposa(n >= 5 ? 'Olha que semana bonita. Isso é você cuidando de você.' : 'Eu olho a semana, não um prato só. Um dia diferente não muda nada.', humor: UnicornMood.love),
       const SizedBox(height: 10),
+      const AtalhoPlano(),
       CartaoCuidar(titulo: 'Uma coisa por vez', filhos: [
         Text(nome, style: grande),
         const SizedBox(height: 8),

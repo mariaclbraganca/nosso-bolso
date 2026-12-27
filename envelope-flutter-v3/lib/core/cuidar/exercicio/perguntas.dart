@@ -47,7 +47,7 @@ const perguntasTreino = [
     '1': ('1 dia', 'Falta só mais um para o recomendado.'),
     '2': ('2 dias ou mais', 'Você já está no recomendado. Vamos cobrir o corpo todo.'),
   }),
-  PerguntaTreino('saude', 2, 'Algum destes casos é o seu?', 'Protege você aqui e no Jejum. Ninguém da família vê.', {
+  PerguntaTreino('saude', 2, 'Algum destes casos é o seu?', 'Aqui é só sobre o corpo. Sobre as emoções eu pergunto depois. Se tiver dúvida sobre uma dor no peito, marque. Ninguém da família vê.', {
     'peito': ('Dor ou aperto no peito', 'Anotado. Vou cuidar disso com você.'),
     'ar': ('Falta de ar sem motivo ou com pouco esforço', 'Anotado. Vou cuidar disso com você.'),
     'tont': ('Tontura forte, desmaio ou coração disparado', 'Anotado. Vou cuidar disso com você.'),

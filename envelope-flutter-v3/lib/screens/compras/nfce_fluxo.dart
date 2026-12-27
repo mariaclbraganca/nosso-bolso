@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/plano/forma_do_cupom.dart';
 import '../../core/providers/compras_provider.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/decisao_captura.dart';
@@ -25,6 +26,7 @@ Map<String, dynamic> montarBodyIngestao({
   required String qrUrl,
   required Map<String, dynamic> extraido,
   String? compraIdVinculo,
+  String? forma,
 }) =>
     {
       'familia_id': familiaId,
@@ -45,6 +47,7 @@ Map<String, dynamic> montarBodyIngestao({
           },
       ],
       if (compraIdVinculo != null) 'compra_id': compraIdVinculo,
+      if (forma != null) 'forma_pagamento': forma,
     };
 
 /// Caminho comprovado da v2: o servidor baixa a nota na SEFAZ (/scrape), o
@@ -70,6 +73,7 @@ Future<bool> processarNota(
         qrUrl: url,
         extraido: extraido,
         compraIdVinculo: compraIdVinculo,
+        forma: formaDoCupom(texto),
       ),
     );
     ref.invalidate(comprasPendentesProvider);

@@ -11,6 +11,7 @@ import '../pecas/pecas.dart';
 import 'guardar_comida.dart';
 import 'hoje_comida.dart' show AtalhoExames;
 import 'navegacao.dart';
+import 'plano/atalho_plano.dart';
 
 /// Marca ou desmarca o que a pessoa evita; a casa só fica sabendo se ela quis.
 Future<void> mudarEvita(WidgetRef ref, MinhaComida m, String k) async {
@@ -29,6 +30,7 @@ class AbaMeuComida extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const TopoComida('Meu'),
         Atalho('eu', 'Seu retrato', 'A sua anamnese. Só você vê.', onTap: () => ref.irComida(TelaComida.retrato)),
+        const AtalhoPlano(),
         AtalhoExames(m),
         if (m.eu.meio != null) LinkCuidar('Meus exames', onTap: () => ref.irComida(TelaComida.exames)),
         CartaoCuidar(titulo: 'O que eu quero com a comida', filhos: [

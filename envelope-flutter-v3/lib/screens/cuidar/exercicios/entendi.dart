@@ -7,7 +7,7 @@ import '../../../core/providers/treino_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
-import 'folhas_treino.dart' show ligar;
+import 'folhas_treino.dart' show conversaComMedico, ligar;
 import 'navegacao.dart';
 
 /// "Foi isso que entendi".
@@ -32,10 +32,17 @@ class EntendiTreino extends ConsumerWidget {
       ]),
       if (p.alerta)
         CartaoCuidar(titulo: 'Um cuidado antes', cor: NBColors.ambarClaro, filhos: [
-          Text('Pelo que você contou, converse com um médico antes de treinar. Até lá, a respiração está liberada.', style: NBText.corpo),
+          // Diz qual resposta pede o cuidado: sem isso a pessoa corrige a errada.
+          Text('Você marcou: ${junta([for (final k in p.casos) perguntaDe('saude').nome(k).toLowerCase()])}.', style: forte),
+          Text('Por isso, converse com um médico antes de treinar. Até lá, a respiração está liberada.', style: NBText.corpo),
           const SizedBox(height: 6),
           Text('Dor no peito ou falta de ar forte agora? Ligue 192.', style: forte),
           BotaoLargo('Ligar 192', onTap: () => ligar('192')),
+          BotaoLargo('Mudar esta resposta', onTap: () {
+            ref.read(perguntaTreinoProvider.notifier).state = (n: perguntasTreino.indexWhere((x) => x.id == 'saude'), so: true);
+            ref.irTreino(TelaTreino.pergunta);
+          }),
+          BotaoLargo('Já falei com um médico', onTap: () => conversaComMedico(context, ref, p)),
         ]),
       BotaoLargo('É isso mesmo', tipo: TipoBotao.principal, onTap: () => ref.irTreino(p.alerta ? TelaTreino.comeco : TelaTreino.descobre)),
       BotaoLargo('Corrigir', onTap: () {

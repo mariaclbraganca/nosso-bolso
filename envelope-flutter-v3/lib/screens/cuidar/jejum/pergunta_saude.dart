@@ -23,7 +23,7 @@ Future<bool> perguntarSaude(BuildContext context, WidgetRef ref) async {
           marcadas.add(k);
         });
     return [
-      Text('Protege você aqui e nos Exercícios. Ninguém da família vê.', style: NBText.corpo.copyWith(color: NBColors.tintaSuave)),
+      Text('Aqui é só sobre o corpo, não sobre as emoções. Se tiver dúvida sobre uma dor no peito, marque. Vale também para os Exercícios, e ninguém da família vê.', style: NBText.corpo.copyWith(color: NBColors.tintaSuave)),
       for (final e in {...casosDeSaude, 'nenhum': 'Nenhum', 'pref': 'Prefiro não dizer'}.entries)
         Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -34,6 +34,8 @@ Future<bool> perguntarSaude(BuildContext context, WidgetRef ref) async {
     ];
   });
   if (r == null) return false;
+  // A mesma resposta não desfaz a liberação do médico.
+  if (antes != null && r.toSet().containsAll(antes) && r.length == antes.length) return true;
   await ref.read(cuidarProvider.notifier).guardarSecao('entrevista', {'saude': r, 'medico_jejum': false, 'medico_treino': false});
   return true;
 }

@@ -23,6 +23,7 @@ class PerfilTreino {
 
   /// Só respiração até o médico liberar.
   bool get alerta => casosDeCuidado.any(r('saude').contains) && respostas['medico_treino'] != true;
+  List<String> get casos => [for (final k in r('saude')) if (casosDeCuidado.contains(k)) k];
   bool get temCaso => casosDeCuidado.any(r('saude').contains);
 
   /// Treino sempre no passo mais leve.

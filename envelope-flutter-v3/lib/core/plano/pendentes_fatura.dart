@@ -50,9 +50,33 @@ List<Map<String, dynamic>> pendentesSemLancamento(
   return resto;
 }
 
-/// Forma da captura pendente: Pix enviado, cartão do iFood Benefícios (VA) ou crédito.
-String formaDaCaptura(Map<String, dynamic> p) => p['tipo_notificacao'] == 'pix_enviado'
-    ? 'pix'
-    : p['fonte'] == 'ifood'
-        ? 'va'
-        : 'credito';
+/// Forma que o servidor informou (pela notificação ou pelo cupom); null = não se
+/// sabe e a tela pergunta. Débito e Pix são a mesma escolha na tela.
+String? formaConhecida(Map<String, dynamic> p) {
+  final f = p['forma_pagamento'] as String?;
+  if (f != null) return f == 'debito' ? 'pix' : f;
+  if (p['tipo_notificacao'] == 'pix_enviado') return 'pix';
+  if (p['tipo_notificacao'] == 'compra') return 'credito';
+  return p['fonte'] == 'ifood' ? 'va' : null;
+}
+
+/// Para somar o que está pendente: sem forma conhecida, conta como crédito.
+String formaDaCaptura(Map<String, dynamic> p) => formaConhecida(p) ?? 'credito';
+
+/// O que vai ao servidor ao confirmar: a forma escolhida na tela vai junto,
+/// senão uma compra no crédito descontaria do saldo.
+Map<String, dynamic> corpoDaConfirmacao({
+  required Map<String, dynamic> captura,
+  required String envelopeId,
+  required Map<String, dynamic> perfil,
+  required int parcelas,
+  required String forma,
+}) =>
+    {
+      'compra_id': captura['compra_id'],
+      'envelope_id': envelopeId,
+      'familia_id': perfil['familia_id'],
+      'usuario_id': perfil['id'],
+      'parcelas': parcelas,
+      'forma_pagamento': forma,
+    };

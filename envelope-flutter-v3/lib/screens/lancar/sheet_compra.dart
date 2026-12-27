@@ -12,7 +12,9 @@ import '../../core/utils/moeda.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../sheets/comum.dart';
+import '../../core/plano/pendentes_fatura.dart';
 import 'categoria_temporaria.dart';
+import 'escolha_forma.dart';
 import 'lancar_campos.dart';
 import 'lancar_previa.dart';
 import '../../core/plano/cartoes.dart';
@@ -35,15 +37,14 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
           ? ''
           : brl((widget.captura!['valor_total'] as num).toDouble()).replaceAll(RegExp(r'[^\d,.]'), ''));
   late final _descricao = TextEditingController(text: widget.captura?['supermercado'] as String?);
-  late String _forma = widget.captura?['tipo_notificacao'] == 'pix_enviado' ? 'pix' : 'credito';
+  // Captura sem forma conhecida começa sem nada marcado: a pessoa diz.
+  late String? _forma = widget.captura == null ? 'credito' : formaConhecida(widget.captura!);
   String? _envelopeId;
   int _parcelas = 1;
   String? _cartaoId; // null = cartão principal
   bool _salvando = false;
   String? _dica; // de onde veio o envelope pré-selecionado
   bool _temporaria = false; // a descrição vira uma categoria só deste mês
-
-  static const _formas = {'credito': 'Crédito', 'pix': 'Pix/Débito', 'va': 'Vale-alimentação'};
 
   @override
   void initState() {
@@ -76,9 +77,11 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
   Map<String, dynamic>? _envelopeVa(List<Map<String, dynamic>> envs) => envs.where(ehEnvelopeVa).firstOrNull;
 
   Future<void> _salvar() async {
+    final forma = _forma;
+    if (forma == null) return avisar('Diga como a compra foi paga: crédito, Pix/débito ou vale.', erro: true);
     final envs = ref.read(envelopesViseisProvider);
-    final temp = _temporaria && _forma != 'va';
-    var envId = _forma == 'va' ? (_envelopeVa(envs)?['id'] as String?) : _envelopeId;
+    final temp = _temporaria && forma != 'va';
+    var envId = forma == 'va' ? (_envelopeVa(envs)?['id'] as String?) : _envelopeId;
     if (_total <= 0) return avisar('Informe o valor da compra.', erro: true);
     if (temp && _descricao.text.trim().isEmpty) return avisar('Escreva a descrição: ela vira o nome da categoria.', erro: true);
     if (envId == null && !temp) {
@@ -90,7 +93,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
       l: ref.read(limiteMesProvider).valueOrNull,
       envelope: envs.where((e) => e['id'] == envId).firstOrNull,
       valor: _valorMes,
-      forma: _forma,
+      forma: forma,
     );
     // Só grava cartao_id de cartão cadastrado (o "Nubank" padrão não existe na tabela).
     final cartaoEscolhido = _forma == 'credito' && _cartaoId != null && _cartaoId != Cartao.padrao.id ? _cartaoId : null;
@@ -98,13 +101,8 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
     try {
       if (temp) envId = await categoriaTemporaria(ref, desc);
       if (widget.captura != null) {
-        await ApiService.post('/api/v1/compras/confirmar', {
-          'compra_id': widget.captura!['compra_id'],
-          'envelope_id': envId,
-          'familia_id': p['familia_id'],
-          'usuario_id': p['id'],
-          'parcelas': _n,
-        });
+        await ApiService.post('/api/v1/compras/confirmar',
+            corpoDaConfirmacao(captura: widget.captura!, envelopeId: envId!, perfil: p, parcelas: _n, forma: forma));
         ref.invalidate(comprasPendentesProvider);
       } else {
         final criada = await ApiService.post('/transacoes/', {
@@ -114,7 +112,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
           'usuario_id': p['id'],
           'familia_id': p['familia_id'],
           'descricao': _n > 1 ? '${desc.isEmpty ? 'Compra parcelada' : desc} · 1/$_n' : (desc.isEmpty ? null : desc),
-          'forma_pagamento': _forma,
+          'forma_pagamento': forma,
           if (cartaoEscolhido != null) 'cartao_id': cartaoEscolhido,
           // Parcelada: o servidor grava as parcelas 2..n junto (tudo ou nada).
           if (_n > 1) ...{'parcelas': _n, 'valor_parcela': valorParcela(_total, _n), 'mes_fatura_parcela2': mesSegundaParcela(ref, _cartaoId)},
@@ -141,12 +139,12 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
     final cartoes = ref.watch(cartoesProvider).valueOrNull ?? const [Cartao.padrao];
     final cartao = cartoes.firstWhere((c) => c.id == _cartaoId, orElse: () => cartoes.first);
     final mesFatura = mesDaFaturaAberta(cartao, DateTime.now());
-    final previa = previaDaCompra(
+    final previa = _forma == null ? null : previaDaCompra(
       l: ref.watch(limiteMesProvider).valueOrNull,
       captura: widget.captura,
       total: _total,
       parcelas: _n,
-      forma: _forma,
+      forma: _forma!,
       envelopeId: _envelopeId,
       fatura: (nome: '${cartao.nome} ${cartao.vencimento(mesFatura).substring(8)}/${mesFatura.substring(5)}', mes: mesFatura,
           valor: ref.watch(faturaDoCartaoProvider((cartaoId: cartao.id, mesVenc: mesFatura)))),
@@ -156,7 +154,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
       filhos: [
         TopoSheet(
           titulo: captura ? 'Confirmar compra' : 'Registrar compra',
-          subtitulo: captura ? 'Capturada do Nubank. Escolha a categoria e se foi parcelada.' : null,
+          subtitulo: captura ? 'Confira como foi paga e escolha a categoria.' : null,
         ),
         const SizedBox(height: NBSpacing.l),
         CampoValor(controller: _valor, rotulo: 'VALOR TOTAL DA COMPRA', autofocus: !captura, onChanged: (_) => setState(() {})),
@@ -169,9 +167,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
           onTemporaria: (v) => setState(() => _temporaria = v),
         ),
         const SizedBox(height: NBSpacing.l),
-        Text('FORMA DE PAGAMENTO', style: NBText.eyebrow),
-        const SizedBox(height: 6),
-        Segmentado<String>(opcoes: _formas, valor: _forma, onChanged: (f) => setState(() => _forma = f)),
+        EscolhaForma(forma: _forma, onChanged: (f) => setState(() => _forma = f)),
         if (_forma == 'credito')
           OpcoesCredito(
             cartoes: captura ? const [] : cartoes,

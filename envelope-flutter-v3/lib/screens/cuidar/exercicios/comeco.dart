@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/cuidar/alimentos.dart' show junta;
 import '../../../core/cuidar/exercicio/adaptacao.dart';
 import '../../../core/cuidar/exercicio/escolha_treino.dart';
 import '../../../core/cuidar/exercicio/perfil_treino.dart';
+import '../../../core/cuidar/exercicio/perguntas.dart' show perguntaDe;
 import '../../../core/cuidar/exercicio/semana_treino.dart';
 import '../../../core/cuidar/horarios.dart';
 import '../../../core/providers/treino_provider.dart';
@@ -21,7 +23,7 @@ const _saida = {
 };
 
 List<String> _porques(PerfilTreino p) => p.alerta
-    ? const ['Você marcou um cuidado de saúde. Primeiro o médico, depois o treino.']
+    ? ['Você marcou: ${junta([for (final k in p.casos) perguntaDe('saude').nome(k).toLowerCase()])}. Primeiro o médico, depois o treino.']
     : [
         'A OMS recomenda força em dois ou mais dias da semana. Começamos pequeno e vamos até lá.',
         if (p.tem('sent', '8')) 'Você passa mais de 8 horas sentado: as pausas quebram esse tempo.',

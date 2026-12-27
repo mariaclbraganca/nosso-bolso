@@ -7,7 +7,8 @@ import '../pecas/icone.dart';
 import '../pecas/pecas.dart';
 
 enum TelaComida { hoje, despensa, registrar, semana, meu, lendo, prato, perguntas, retrato, exames, exameLendo, exameConferir, exameDetalhe, familia, receitas, receita, receitaEditar,
-  comer, tipoComida, ingredientes, semIngrediente, cozinhar, comidaPronta, compras, fotoCupom, cupomLendo, cupomConferir, cupomCaiu, escreverCompras, casaTem, mercado, comoAjudo }
+  comer, tipoComida, ingredientes, semIngrediente, cozinhar, comidaPronta, compras, fotoCupom, cupomLendo, cupomConferir, cupomCaiu, escreverCompras, casaTem, mercado, comoAjudo,
+  planoInicio, planoSei, planoLista, planoPergunta, plano, planoTroca, planoTrocas, planoEntendi, planoFolha }
 
 /// De cada tela da Despensa, para onde o voltar leva.
 const voltaDaDespensa = {
@@ -15,6 +16,12 @@ const voltaDaDespensa = {
   TelaComida.cozinhar: TelaComida.ingredientes, TelaComida.comidaPronta: TelaComida.cozinhar, TelaComida.compras: TelaComida.despensa, TelaComida.fotoCupom: TelaComida.compras,
   TelaComida.cupomLendo: TelaComida.despensa, TelaComida.cupomConferir: TelaComida.despensa, TelaComida.cupomCaiu: TelaComida.despensa, TelaComida.escreverCompras: TelaComida.compras,
   TelaComida.casaTem: TelaComida.despensa, TelaComida.mercado: TelaComida.casaTem, TelaComida.comoAjudo: TelaComida.despensa,
+};
+
+/// O mesmo para as telas do plano alimentar.
+const voltaDoPlano = {
+  TelaComida.planoInicio: TelaComida.meu, TelaComida.planoSei: TelaComida.planoInicio, TelaComida.planoLista: TelaComida.planoInicio, TelaComida.planoPergunta: TelaComida.planoInicio,
+  TelaComida.plano: TelaComida.semana, TelaComida.planoTroca: TelaComida.plano, TelaComida.planoTrocas: TelaComida.plano, TelaComida.planoEntendi: TelaComida.plano, TelaComida.planoFolha: TelaComida.plano,
 };
 
 final telaComidaProvider = StateProvider<TelaComida>((_) => TelaComida.hoje);
@@ -117,8 +124,9 @@ class BarraComida extends ConsumerWidget {
   static TelaComida _aba(TelaComida t) => switch (t) {
         TelaComida.receitas || TelaComida.receita => TelaComida.despensa,
         TelaComida.exames || TelaComida.exameDetalhe || TelaComida.retrato => TelaComida.meu,
+        TelaComida.planoInicio || TelaComida.planoSei || TelaComida.planoLista => TelaComida.meu,
         TelaComida.familia => TelaComida.hoje,
-        _ => voltaDaDespensa.containsKey(t) ? TelaComida.despensa : t,
+        _ => voltaDaDespensa.containsKey(t) ? TelaComida.despensa : voltaDoPlano.containsKey(t) ? TelaComida.semana : t,
       };
 
   @override

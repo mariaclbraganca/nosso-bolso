@@ -6,6 +6,7 @@ import '../../../core/cuidar/exercicio/escolha_treino.dart';
 import '../../../core/cuidar/exercicio/estudos.dart';
 import '../../../core/cuidar/exercicio/movimentos.dart';
 import '../../../core/cuidar/exercicio/perfil_treino.dart';
+import '../../../core/providers/ref_firme.dart';
 import '../../../core/providers/treino_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../../sheets/comum.dart' show avisar;
@@ -31,6 +32,18 @@ Future<void> abrirEndereco(String url) async {
     if (await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication)) return;
   } catch (_) {/* sem navegador */}
   avisar('Não consegui abrir agora.', erro: true);
+}
+
+/// A pessoa diz que o médico já olhou o caso; ou volta a se proteger.
+Future<void> conversaComMedico(BuildContext context, WidgetRef ref, PerfilTreino p) async {
+  ref = ref.firme;
+  if (!p.alerta) return ref.mudarEntrevista({'medico_treino': false});
+  final sim = await abrirFolha<bool>(context, 'O médico já liberou?', (c, _) => [
+        Text('Os treinos começam leves. Siga os cuidados que o médico passou e pare se passar mal.', style: NBText.corpo),
+        BotaoLargo('Sim, já conversei e posso treinar', tipo: TipoBotao.principal, onTap: () => Navigator.pop(c, true)),
+        BotaoLargo('Ainda não', onTap: () => Navigator.pop(c)),
+      ]);
+  if (sim == true) ref.mudarEntrevista({'medico_treino': true});
 }
 
 /// Dor no peito, falta de ar ou tontura. Devolve true para encerrar.

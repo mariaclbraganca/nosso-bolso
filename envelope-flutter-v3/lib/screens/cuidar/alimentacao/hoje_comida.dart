@@ -6,6 +6,7 @@ import '../../../core/cuidar/horarios.dart';
 import '../../../core/providers/casa_provider.dart';
 import '../../../core/providers/comida_provider.dart';
 import '../../../core/providers/jejum_provider.dart';
+import '../../../core/providers/plano_alimentar_provider.dart';
 import '../../../ui/unicorn/unicorn.dart';
 import '../../shell/abas_modulos.dart';
 import '../jejum/navegacao.dart';
@@ -13,6 +14,7 @@ import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
 import 'ideia_comida.dart';
 import 'navegacao.dart';
+import 'plano/atalho_plano.dart';
 import 'prato_dia.dart';
 import 'refeicoes_hoje.dart';
 
@@ -102,6 +104,7 @@ class HojeComida extends ConsumerWidget {
         }),
       AtalhoExames(m),
       IdeiaComida(m),
+      if (ref.watch(meuPlanoProvider)?.pronto == true) const AtalhoPlano(),
       if (m.diaDeForca && !m.emJejum)
         Text('Hoje é dia de força em Exercícios. Coma pelo menos uma hora antes.', textAlign: TextAlign.center, style: apoio),
     ]);

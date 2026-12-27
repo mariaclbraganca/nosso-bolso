@@ -35,17 +35,6 @@ class SobreMim extends ConsumerWidget {
     return l.isEmpty ? 'Sem resposta' : junta([for (final x in l) p.nome(x)]);
   }
 
-  Future<void> _liberou(BuildContext context, WidgetRef ref) async {
-    ref = ref.firme;
-    if (!m.perfil.alerta) return ref.mudarEntrevista({'medico_treino': false});
-    final sim = await abrirFolha<bool>(context, 'O médico já liberou?', (c, _) => [
-          Text('Os treinos começam leves. Siga os cuidados que o médico passou e pare se passar mal.', style: NBText.corpo),
-          BotaoLargo('Sim, já conversei e fui liberado para treinar', tipo: TipoBotao.principal, onTap: () => Navigator.pop(c, true)),
-          BotaoLargo('Ainda não', onTap: () => Navigator.pop(c)),
-        ]);
-    if (sim == true) ref.mudarEntrevista({'medico_treino': true});
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const TituloTreino('O que o app sabe sobre mim'),
@@ -65,7 +54,7 @@ class SobreMim extends ConsumerWidget {
         if (m.perfil.temCaso)
           CartaoCuidar(cor: NBColors.ambarClaro, filhos: [
             Text(m.perfil.alerta ? 'Só a respiração está liberada.' : 'Treino leve liberado por você.', style: forte),
-            BotaoLargo(m.perfil.alerta ? 'Já falei com um médico' : 'Voltar a proteger', onTap: () => _liberou(context, ref)),
+            BotaoLargo(m.perfil.alerta ? 'Já falei com um médico' : 'Voltar a proteger', onTap: () => conversaComMedico(context, ref, m.perfil)),
           ]),
         const CartaoCuidar(titulo: 'Conversa entre os módulos', filhos: [LigacoesModulos()]),
         AvisoDiario(m),

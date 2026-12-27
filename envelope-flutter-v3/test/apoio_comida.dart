@@ -66,6 +66,16 @@ Map<String, dynamic> respondido({Map<String, dynamic> an = const {}, Map<String,
       'alimentacao': {'obj': 'energia', ...comida},
     };
 
+/// Entrevista do plano completa, de uma pessoa inventada.
+Map<String, dynamic> planoRespondido([Map<String, dynamic> r = const {}]) => {
+      'fim': true,
+      'r': {
+        'obj': 'energia', 'sexo': 'm', 'dia': 'sentado', 'treino': '2', 'mudou': 'nao', 'cond': ['pressao'], 'rem': ['sono', 'outro'], 'horarem': ['noite'],
+        'quais': [{'n': 'Zolpidem', 'c': 'sono', 'f': 'as'}, {'n': 'diazepan', 'c': '', 'f': ''}, {'n': 'Remédio inventado', 'c': '', 'f': 'dia'}],
+        'alerg': ['nada'], 'refs': ['almoco', 'lt', 'jantar'], 'bom': ['feijao'], 'marroz': 2, 'mfeijao': .5, 'mcarne': 'uma', 'ama': ['frango'], 'onde': 'marmita', ...r,
+      },
+    };
+
 Map<String, dynamic> refeicao(String q, String t, Map<String, num> i, {String h = '12:00', String quem = 'eu'}) => {'q': q, 't': t, 'h': h, 'i': i, 'quem': quem};
 
 Map<String, dynamic> exame(String data, Map<String, (num, num?, num?)> v) => {

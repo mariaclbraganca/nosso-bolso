@@ -81,15 +81,16 @@ class _PerguntaDaEntrevistaState extends ConsumerState<PerguntaDaEntrevista> {
   bool get _respondeu => p.tipo == TipoPergunta.corpo || (p.tipo == TipoPergunta.mente ? mente.any((x) => x != null) : v.isNotEmpty);
 
   Future<void> _segue() async {
-    if (_respondeu) {
+    // Desmarcar tudo também é mudança: sem guardar, a resposta antiga continuava valendo.
+    if (_respondeu || mexeu) {
       ref.mudarEntrevista({
-        p.id: p.tipo == TipoPergunta.mente ? mente : v,
+        p.id: p.tipo == TipoPergunta.mente ? mente : p.id == 'saude' && v.isEmpty ? null : v,
         // Mudou a saúde: a liberação antiga do médico não vale para o caso novo.
         if (p.id == 'saude' && mexeu) ...{'medico_treino': false, 'medico_jejum': false},
       });
     }
     ref.read(sugestaoProvider.notifier).state = null;
-    if (widget.so) return ref.irTreino(TelaTreino.mim);
+    if (widget.so) return ref.irTreino(_dona);
     if (widget.n < perguntasTreino.length - 1) {
       ref.read(perguntaTreinoProvider.notifier).state = (n: widget.n + 1, so: false);
     } else {
@@ -97,8 +98,11 @@ class _PerguntaDaEntrevistaState extends ConsumerState<PerguntaDaEntrevista> {
     }
   }
 
+  /// Quem ainda não terminou a conversa volta para a conferência.
+  TelaTreino get _dona => widget.m.perfil.conversou ? TelaTreino.mim : TelaTreino.entendi;
+
   void _volta() => widget.so
-      ? ref.irTreino(TelaTreino.mim)
+      ? ref.irTreino(_dona)
       : widget.n > 0
           ? ref.read(perguntaTreinoProvider.notifier).state = (n: widget.n - 1, so: false)
           : ref.irTreino(widget.m.perfil.conversou ? TelaTreino.mim : TelaTreino.entrada);
@@ -135,7 +139,7 @@ class _PerguntaDaEntrevistaState extends ConsumerState<PerguntaDaEntrevista> {
       },
       if (fala.isNotEmpty) p.sweet ? FalaCuidar.sweet(fala) : FalaCuidar.happy(fala),
       BotaoLargo(
-        widget.so ? 'Guardar' : p.tipo == TipoPergunta.corpo && v.isEmpty ? 'Nada dói' : _respondeu ? 'Continuar' : 'Pular',
+        widget.so ? 'Guardar' : p.tipo == TipoPergunta.corpo && v.isEmpty ? 'Nada dói' : _respondeu || mexeu ? 'Continuar' : 'Pular',
         tipo: _respondeu ? TipoBotao.principal : TipoBotao.contorno,
         onTap: _segue,
       ),

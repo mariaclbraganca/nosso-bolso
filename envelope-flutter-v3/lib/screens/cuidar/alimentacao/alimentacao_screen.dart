@@ -4,6 +4,7 @@ import '../../../core/providers/comida_provider.dart';
 import '../../../core/providers/cozinha_provider.dart';
 import '../../../core/providers/cuidar_provider.dart';
 import '../../../core/providers/cupom_provider.dart';
+import '../../../core/providers/plano_alimentar_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../pecas/pecas.dart';
 import 'despensa/ajudas.dart';
@@ -26,6 +27,8 @@ import 'ideia_comida.dart';
 import 'meu_comida.dart';
 import 'navegacao.dart';
 import 'perguntas_comida.dart';
+import 'plano/abrir_plano.dart';
+import 'plano/navegar_plano.dart';
 import 'prato_comida.dart';
 import 'receita_nova.dart';
 import 'receitas_comida.dart';
@@ -45,7 +48,7 @@ class AlimentacaoScreen extends ConsumerWidget {
         TelaComida.retrato || TelaComida.exames => TelaComida.meu,
         TelaComida.exameLendo || TelaComida.exameConferir || TelaComida.exameDetalhe => TelaComida.exames,
         TelaComida.receita || TelaComida.receitaEditar => TelaComida.receitas,
-        _ => voltaDaDespensa[t] ?? TelaComida.hoje,
+        _ => voltaDaDespensa[t] ?? voltaDoPlano[t] ?? TelaComida.hoje,
       };
 
   @override
@@ -69,8 +72,10 @@ class AlimentacaoScreen extends ConsumerWidget {
         _ => TelaComida.cupomCaiu,
       };
     }
-    final antes = primeira ? null : _antes(t, corrigindo: p?.indice != null);
-    const semBarra = {TelaComida.perguntas, TelaComida.lendo, TelaComida.prato, TelaComida.exameLendo, TelaComida.exameConferir, TelaComida.receitaEditar, TelaComida.escreverCompras};
+    final plano = ref.watch(meuPlanoProvider), pergunta = ref.watch(perguntaPlanoProvider);
+    if (t == TelaComida.planoTroca && (plano?.podeMontar != true || plano!.rascunho || plano.dia.linha(ref.watch(linhaPlanoProvider) ?? '') == null)) t = TelaComida.plano;
+    final antes = primeira ? null : t == TelaComida.planoPergunta ? pergunta.volta ?? TelaComida.planoInicio : _antes(t, corrigindo: p?.indice != null);
+    const semBarra = {TelaComida.perguntas, TelaComida.lendo, TelaComida.prato, TelaComida.exameLendo, TelaComida.exameConferir, TelaComida.receitaEditar, TelaComida.escreverCompras, TelaComida.planoSei, TelaComida.planoPergunta};
 
     return PopScope(
       canPop: antes == null,
@@ -89,6 +94,7 @@ class AlimentacaoScreen extends ConsumerWidget {
                     TelaComida.perguntas => ref.watch(perguntaProvider).n,
                     TelaComida.cozinhar => ref.watch(cozinhaProvider).passo,
                     TelaComida.comer => ref.watch(trocaIdeiaProvider),
+                    TelaComida.planoPergunta => pergunta.chave,
                     _ => 0,
                   })),
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -128,6 +134,7 @@ class AlimentacaoScreen extends ConsumerWidget {
                         TelaComida.casaTem => CasaTem(m),
                         TelaComida.mercado => ListaDoMercado(m),
                         TelaComida.comoAjudo => ComoAjudo(m),
+                        _ => telaDoPlano(t, plano!, ref.watch(linhaPlanoProvider)),
                       },
                     ),
                   ),

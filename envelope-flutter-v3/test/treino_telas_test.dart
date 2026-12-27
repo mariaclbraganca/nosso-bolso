@@ -139,9 +139,38 @@ void main() {
     await toque(t, 'Fechar');
     await toque(t, 'Sobre mim');
     await toque(t, 'Já falei com um médico');
-    await toque(t, 'Sim, já conversei e fui liberado para treinar');
+    await toque(t, 'Sim, já conversei e posso treinar');
     expect(perfilMandado(a, 'entrevista')['medico_treino'], true);
     expect(c.read(meuTreinoProvider)!.perfil.alerta, isFalse);
+    await fechar(t);
+  });
+
+  testWidgets('desmarcar o caso de saúde vale: o aviso do médico some', (t) async {
+    final a = ApiFalsa(p: treinando(entrevista: {'saude': ['peito']}));
+    final c = await abrirTreino(t, a);
+    expect(c.read(meuTreinoProvider)!.perfil.alerta, isTrue);
+    c.read(telaTreinoProvider.notifier).state = TelaTreino.entendi;
+    await assentar(t);
+    expect(find.text('Você marcou: dor ou aperto no peito.'), findsOneWidget);
+    await toque(t, 'Mudar esta resposta');
+    await toque(t, 'Dor ou aperto no peito');
+    await toque(t, 'Guardar');
+    expect(perfilMandado(a, 'entrevista')['saude'], isNull);
+    expect(c.read(meuTreinoProvider)!.perfil.alerta, isFalse);
+    c.read(telaTreinoProvider.notifier).state = TelaTreino.entendi;
+    await assentar(t);
+    expect(find.text('Um cuidado antes'), findsNothing);
+    await fechar(t);
+  });
+
+  testWidgets('quem já foi ao médico diz isso na própria conferência', (t) async {
+    final a = ApiFalsa(p: treinando(entrevista: {'saude': ['peito']}));
+    final c = await abrirTreino(t, a);
+    c.read(telaTreinoProvider.notifier).state = TelaTreino.entendi;
+    await assentar(t);
+    await toque(t, 'Já falei com um médico');
+    await toque(t, 'Sim, já conversei e posso treinar');
+    expect(find.text('Um cuidado antes'), findsNothing);
     await fechar(t);
   });
 

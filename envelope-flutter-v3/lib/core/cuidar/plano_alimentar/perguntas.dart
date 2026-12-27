@@ -1,0 +1,138 @@
+/// As perguntas da entrevista do plano, na ordem. Uma por tela.
+library;
+
+enum TipoPergunta { uma, varias, numero, remedios, texto }
+
+class PerguntaPlano {
+  const PerguntaPlano(this.parte, this.chave, this.tipo, this.titulo, this.motivo, {this.ajuda = '', this.opcoes = const {}, this.limites = const (0, 0, 0), this.unidades = const ('', '')});
+  final int parte;
+  final String chave, titulo, ajuda;
+
+  /// Resposta para "Por que você pergunta isso?".
+  final String motivo;
+  final TipoPergunta tipo;
+
+  /// O texto depois da quebra de linha é o apoio, em letra menor.
+  final Map<String, String> opcoes;
+
+  /// Menor, maior e onde começa.
+  final (double, double, double) limites;
+  final (String, String) unidades;
+}
+
+const partesPlano = ['Você', 'Sua saúde', 'O que comeu ontem', 'Seu dia', 'Seu jeito de comer', 'Seus gostos', 'Seu prato'];
+
+const perguntasPlano = [
+  PerguntaPlano(0, 'obj', TipoPergunta.uma, 'O que você quer melhorar primeiro?',
+      'O plano começa por aqui. Mudar uma coisa de cada vez costuma durar mais.',
+      ajuda: 'Escolha uma coisa. As outras vêm depois.',
+      opcoes: {'energia': 'Ter mais disposição', 'natural': 'Comer mais comida natural', 'forca': 'Ganhar força', 'exame': 'Melhorar um exame', 'peso': 'Emagrecer com calma', 'manter': 'Continuar bem como estou'}),
+  PerguntaPlano(0, 'sexo', TipoPergunta.uma, 'Qual conta eu uso para o seu corpo?',
+      'A quantidade de ferro e de energia muda. Se preferir não dizer, eu uso as duas contas.',
+      ajuda: 'As fórmulas dos estudos são separadas por sexo.',
+      opcoes: {'h': 'A de homem', 'm': 'A de mulher', 'x': 'Prefiro não dizer'}),
+  PerguntaPlano(0, 'dia', TipoPergunta.uma, 'Como é o seu corpo no dia a dia?',
+      'Quem anda e carrega peso precisa de mais comida.',
+      opcoes: {'sentado': 'Quase sempre sentado', 'pe': 'Bastante tempo em pé ou andando', 'carga': 'Com esforço físico'}),
+  PerguntaPlano(0, 'treino', TipoPergunta.uma, 'Em quantos dias da semana você faz exercício?',
+      'Exercício aumenta a comida e a proteína de que você precisa.',
+      opcoes: {'0': 'Nenhum', '2': '1 ou 2 dias', '4': '3 a 5 dias', '6': '6 ou 7 dias'}),
+  PerguntaPlano(0, 'mudou', TipoPergunta.uma, 'Seu peso mudou sem você querer nos últimos meses?',
+      'Perder peso sem motivo é assunto para o médico antes do plano.',
+      opcoes: {'nao': 'Não', 'perdi': 'Perdi peso sem querer', 'ganhei': 'Ganhei peso sem querer', 'ns': 'Não sei'}),
+  PerguntaPlano(1, 'cond', TipoPergunta.varias, 'Algum médico já disse que você tem algo desta lista?',
+      'Alguns casos só o médico ou nutricionista pode ajustar. Neles eu preparo a consulta, sem montar porções.',
+      ajuda: 'Pode marcar mais de uma.',
+      opcoes: {'pressao': 'Pressão alta', 'colest': 'Colesterol alto', 'pre': 'Pré-diabetes', 'diab': 'Diabetes', 'rim': 'Doença dos rins', 'cor': 'Doença do coração', 'grav': 'Gravidez ou amamentação', 'bari': 'Cirurgia bariátrica', 'estom': 'Gastrite ou refluxo', 'nada': 'Nenhum destes'}),
+  PerguntaPlano(1, 'rem', TipoPergunta.varias, 'Você toma algum destes remédios?',
+      'Alguns pedem cuidado com sal, queijo ou folhas. Eu nunca mudo remédio nem dose.',
+      ajuda: 'São os que mais mexem com a comida.',
+      opcoes: {'sono': 'Remédio para dormir ou para ansiedade\ncomo zolpidem, alprazolam e clonazepam', 'litio': 'Lítio', 'conv': 'Remédio para convulsão ou para o humor\ncomo carbamazepina e fenitoína', 'imao': 'Antidepressivo do tipo IMAO\ncomo tranilcipromina', 'coag': 'Anticoagulante\ncomo varfarina', 'metf': 'Metformina', 'omep': 'Omeprazol ou parecido', 'diur': 'Diurético ou corticoide', 'outro': 'Outro remédio\nvocê escreve o nome em seguida', 'nada': 'Nenhum'}),
+  PerguntaPlano(1, 'quais', TipoPergunta.remedios, 'Qual é o nome de cada remédio?',
+      'O nome certo muda o cuidado com a comida. E a lista vai pronta para o médico.',
+      ajuda: 'Do jeito que você lembrar. Pode ser um por vez.'),
+  PerguntaPlano(1, 'horarem', TipoPergunta.varias, 'Quando você toma?',
+      'Tem remédio que vai com comida e tem remédio que vai longe dela. O plano respeita o que o médico combinou.',
+      ajuda: 'Pode marcar mais de uma.',
+      opcoes: {'jejum': 'Em jejum, ao acordar', 'manha': 'De manhã, com comida', 'almoco': 'No almoço', 'noite': 'À noite'}),
+  PerguntaPlano(1, 'alerg', TipoPergunta.varias, 'Alguma comida faz mal ao seu corpo?',
+      'Ela sai do plano de vez e nunca aparece nas trocas.',
+      ajuda: 'Alergia ou intolerância.',
+      opcoes: {'leite': 'Leite', 'gluten': 'Trigo e glúten', 'ovo': 'Ovo', 'amend': 'Amendoim ou castanhas', 'peixe': 'Peixe', 'camarao': 'Camarão e frutos do mar', 'nada': 'Nenhuma'}),
+  PerguntaPlano(1, 'intest', TipoPergunta.uma, 'Como está o seu intestino?',
+      'Ajuda a escolher feijão, frutas, verduras e água na medida certa.',
+      opcoes: {'bem': 'Funciona bem', 'preso': 'Preso', 'solto': 'Solto', 'varia': 'Muda muito'}),
+  PerguntaPlano(2, 'refs', TipoPergunta.varias, 'Ontem, em quais horas você comeu?',
+      'É mais fácil lembrar de ontem do que dizer “eu costumo”. O Ministério da Saúde pergunta assim.',
+      ajuda: 'Só o que aconteceu. Não tem resposta errada.',
+      opcoes: {'cafe': 'Café da manhã', 'lm': 'Lanche da manhã', 'almoco': 'Almoço', 'lt': 'Lanche da tarde', 'jantar': 'Jantar', 'ceia': 'Antes de dormir'}),
+  PerguntaPlano(2, 'bom', TipoPergunta.varias, 'Ontem, você comeu alguma destas?',
+      'Feijão, fruta e verdura são o começo de quase todo plano bom.',
+      opcoes: {'feijao': 'Feijão', 'fruta': 'Fruta', 'verdura': 'Verdura ou legume\nsem contar batata e mandioca', 'nada': 'Nenhuma destas'}),
+  PerguntaPlano(2, 'ultra', TipoPergunta.varias, 'E alguma destas, ontem?',
+      'Eu escolho só uma para trocar primeiro. As outras ficam.',
+      ajuda: 'Não é bronca. É para eu saber de onde a gente parte.',
+      opcoes: {'doce': 'Refrigerante ou suco de caixinha', 'embut': 'Presunto, salsicha ou hambúrguer', 'pacote': 'Macarrão instantâneo ou salgadinho', 'biscoito': 'Biscoito recheado ou guloseima', 'nada': 'Nenhuma destas'}),
+  PerguntaPlano(2, 'comum', TipoPergunta.uma, 'Ontem foi um dia comum?',
+      'Um dia só engana. Se foi diferente, vale refazer estas perguntas em outro dia.',
+      opcoes: {'sim': 'Sim, foi normal', 'fds': 'Foi folga ou fim de semana', 'dif': 'Não, foi diferente'}),
+  PerguntaPlano(3, 'dificil', TipoPergunta.uma, 'Em qual refeição é mais difícil comer bem?',
+      'É nela que o plano ajuda primeiro.',
+      opcoes: {'cafe': 'Café da manhã', 'almoco': 'Almoço', 'lanche': 'Lanche da tarde', 'jantar': 'Jantar'}),
+  PerguntaPlano(3, 'onde', TipoPergunta.uma, 'Onde você almoça nos dias de trabalho?',
+      'Comida de marmita precisa aguentar a viagem.',
+      opcoes: {'casa': 'Em casa', 'marmita': 'Levo marmita', 'rua': 'Compro na rua'}),
+  PerguntaPlano(3, 'tempo', TipoPergunta.uma, 'Quanto tempo dá para cozinhar em dia de trabalho?',
+      'Só entram comidas que cabem nesse tempo.',
+      opcoes: {'5': 'Quase nada, uns 5 minutos', '15': 'Uns 15 minutos', '30': 'Meia hora ou mais'}),
+  PerguntaPlano(3, 'cafe', TipoPergunta.uma, 'Quantas xícaras de café você toma por dia?',
+      'Café perto do almoço atrapalha o ferro do feijão, e café tarde atrapalha o sono.',
+      opcoes: {'0': 'Nenhuma', '2': '1 ou 2', '4': '3 ou 4', '5': '5 ou mais'}),
+  PerguntaPlano(3, 'alcool', TipoPergunta.uma, 'Você bebe álcool?',
+      'Muda a conta e a conversa sobre remédios.',
+      opcoes: {'nao': 'Não', 'pouco': 'Às vezes', 'semana': 'Toda semana', 'dia': 'Quase todo dia'}),
+  PerguntaPlano(3, 'sono', TipoPergunta.uma, 'Como você dorme?',
+      'Dormir mal aumenta a fome e a vontade de doce.',
+      opcoes: {'bem': 'Bem, quase sempre', 'pouco': 'Durmo pouco', 'acorda': 'Acordo muito', 'turno': 'Trabalho de noite'}),
+  PerguntaPlano(4, 'sente', TipoPergunta.varias, 'O que incomoda você na comida?',
+      'Textura e cheiro contam de verdade. O que incomoda não entra no plano.',
+      ajuda: 'Pode marcar mais de uma.',
+      opcoes: {'mole': 'Textura mole ou pastosa', 'mist': 'Comidas misturadas no prato', 'cheiro': 'Cheiro forte', 'pedaco': 'Pedaço de cebola ou tomate', 'quente': 'Comida muito quente', 'nada': 'Nada me incomoda'}),
+  PerguntaPlano(4, 'repete', TipoPergunta.uma, 'Você prefere repetir ou variar?',
+      'Para muita gente, repetir dá sossego. O plano pode repetir sem problema.',
+      opcoes: {'repete': 'Gosto de repetir', 'meio': 'Um pouco de cada', 'varia': 'Gosto de variar'}),
+  PerguntaPlano(4, 'esquece', TipoPergunta.uma, 'Você esquece de comer?',
+      'Se acontece, o plano mostra como ligar o aviso calmo na hora de comer.',
+      opcoes: {'nao': 'Não', 'as': 'Às vezes', 'muito': 'Muitas vezes'}),
+  PerguntaPlano(4, 'cansaco', TipoPergunta.uma, 'Quando falta força para cozinhar, o que acontece?',
+      'O plano traz uma opção pronta para esses dias.',
+      opcoes: {'pao': 'Como pão ou biscoito', 'pede': 'Peço comida', 'nada': 'Fico sem comer', 'outro': 'Alguém da casa faz'}),
+  PerguntaPlano(4, 'sofre', TipoPergunta.uma, 'Pensar em comida ou no seu corpo faz você sofrer?',
+      'Se faz, eu escondo números e contas, e sugiro uma pessoa que cuida disso.',
+      ajuda: 'Só você vê esta resposta.',
+      opcoes: {'nao': 'Não', 'as': 'Às vezes', 'muito': 'Muitas vezes'}),
+  PerguntaPlano(5, 'ama', TipoPergunta.varias, 'O que não pode faltar na sua semana?',
+      'Um plano sem o que você gosta não dura.',
+      ajuda: 'Pode marcar mais de uma.',
+      opcoes: {'arroz': 'Arroz', 'feijao': 'Feijão', 'pao': 'Pão', 'ovo': 'Ovo', 'carne': 'Carne', 'frango': 'Frango', 'queijo': 'Queijo', 'fruta': 'Fruta', 'salada': 'Salada', 'doce': 'Um doce'}),
+  PerguntaPlano(5, 'evita', TipoPergunta.varias, 'O que você não come de jeito nenhum?',
+      'Sai do plano e das trocas.',
+      opcoes: {'figado': 'Fígado', 'peixe': 'Peixe', 'ovo': 'Ovo', 'leite': 'Leite', 'carne': 'Carne vermelha', 'legumes': 'Legumes cozidos', 'cru': 'Salada crua', 'nada': 'Como de tudo'}),
+  PerguntaPlano(5, 'prazer', TipoPergunta.uma, 'Qual refeição da semana é só por prazer?',
+      'Comer também é encontro e alegria.',
+      ajuda: 'Ela faz parte do plano, sem compensar depois.',
+      opcoes: {'sex': 'Sexta à noite', 'sab': 'Sábado', 'dom': 'Almoço de domingo', 'varia': 'Muda toda semana'}),
+  PerguntaPlano(6, 'marroz', TipoPergunta.numero, 'Quantas colheres de arroz você põe no almoço?',
+      'Eu parto do seu prato de verdade, e não de um prato inventado.',
+      ajuda: 'Colher de sopa cheia. Pense no prato de sempre.',
+      limites: (0, 12, 4), unidades: ('colher de arroz', 'colheres de arroz')),
+  PerguntaPlano(6, 'mfeijao', TipoPergunta.numero, 'E quantas conchas de feijão?',
+      'Feijão é o primeiro da lista do Ministério da Saúde.',
+      limites: (0, 5, 1), unidades: ('concha de feijão', 'conchas de feijão')),
+  PerguntaPlano(6, 'mcarne', TipoPergunta.uma, 'Qual o tamanho da carne, do frango ou do peixe?',
+      'A palma da mão mede sem precisar de balança.',
+      opcoes: {'meia': 'Metade da palma da mão', 'uma': 'Uma palma da mão', 'duas': 'Duas palmas da mão', 'nao': 'Não como carne'}),
+  PerguntaPlano(6, 'livre', TipoPergunta.texto, 'Quer me contar mais alguma coisa?',
+      'Às vezes o mais importante é o que ninguém perguntou.',
+      ajuda: 'Pode deixar em branco.'),
+];

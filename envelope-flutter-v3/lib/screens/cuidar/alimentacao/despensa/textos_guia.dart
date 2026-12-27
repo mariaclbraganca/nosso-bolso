@@ -18,4 +18,11 @@ const explicacoes = {
   TelaComida.cupomConferir: 'Em cima está o nome que eu entendi. Embaixo, em letra menor, está como veio no cupom. Se um nome estiver trocado, toque nele para tirar.',
   TelaComida.cupomCaiu: 'O problema não foi você. A leitura usa a internet e ela não respondeu. Toque em “Tentar de novo”.',
   TelaComida.escreverCompras: 'Comece a escrever o nome do alimento. Eu mostro os nomes parecidos. Toque no certo e ele entra na lista.',
+  TelaComida.planoInicio: 'É uma conversa. Eu pergunto sobre a sua saúde, a sua rotina e o que você gosta. No fim aparece o plano: o que comer em cada refeição, quanto e o que pode trocar.',
+  TelaComida.planoSei: 'Toque no número para mudar. Quando estiver certo, toque no botão verde lá embaixo.',
+  TelaComida.plano: 'Cada quadro é uma refeição. Coma tudo o que está nele, ou só o que está na parte “OU”. A cor do lado mostra o grupo da comida. Tocou na comida, aparecem as que podem entrar no lugar.',
+  TelaComida.planoTroca: 'Todas estas comidas valem mais ou menos o mesmo para o seu corpo. Escolha uma e eu mudo no plano. Dá para desfazer.',
+  TelaComida.planoTrocas: 'Procure o grupo da comida que você quer trocar. Se no plano são 2 porções, use 2 vezes a medida que está aqui.',
+  TelaComida.planoEntendi: 'Leia devagar. Se algo não é verdade, abra “Conferir ou corrigir minhas respostas” e toque na resposta errada.',
+  TelaComida.planoFolha: 'Na consulta, abra esta tela e mostre o celular. Aqui está o que você contou e o que vale a pena perguntar.',
 };
