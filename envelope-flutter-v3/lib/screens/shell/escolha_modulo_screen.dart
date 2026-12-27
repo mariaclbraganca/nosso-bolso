@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/cuidar/horarios.dart';
+import '../../core/providers/guia_provider.dart' show guiaProvider;
 import '../../core/providers/comida_provider.dart';
 import '../../core/providers/compras_provider.dart';
 import '../../core/providers/fixos_provider.dart';
@@ -15,6 +16,8 @@ import '../config/config_screen.dart';
 import '../config/relatorio_completo_screen.dart';
 import '../cuidar/familia/cartao_familia.dart';
 import '../config/ajudas_tela.dart';
+import '../guia/guia_tela.dart';
+import '../reuniao/inicio_reuniao.dart';
 import '../sheets/comum.dart';
 import '../viver/curtir_telas.dart';
 import '../viver/seu_dia_cartao.dart';
@@ -42,7 +45,7 @@ class EscolhaModuloScreen extends ConsumerWidget {
 
     // Alimentação e exercícios (sempre o seu)
     final comida = ref.watch(minhaComidaProvider), jejum = ref.watch(meuJejumProvider);
-    final treino = ref.watch(meuTreinoProvider);
+    final treino = ref.watch(meuTreinoProvider), guia = ref.watch(guiaProvider.select((g) => g?.r.pronta ?? false));
 
     return Scaffold(
       body: SafeArea(
@@ -53,8 +56,12 @@ class EscolhaModuloScreen extends ConsumerWidget {
             const SizedBox(height: 2),
             Text('${data[0].toUpperCase()}${data.substring(1)}', style: NBText.legenda),
             const SizedBox(height: NBSpacing.l),
-            const SeuDia(),
+            // Quem montou o guia segue por ele; os outros respondem como está o dia.
+            if (!guia) ...[const SeuDia(), const SizedBox(height: NBSpacing.m)],
+            const CartaoGuia(),
             const SizedBox(height: NBSpacing.l),
+            const CartaoReuniao(),
+            const SizedBox(height: NBSpacing.m),
             _CartaoModulo(
               titulo: 'Finanças',
               icone: Icons.account_balance_wallet_outlined,

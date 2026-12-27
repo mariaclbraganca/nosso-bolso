@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Os rostos dos avisos são chamados pelo nome, a partir do Dart: sem isto o corte de recursos os apaga. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/mascote_*,@mipmap/ic_launcher" />

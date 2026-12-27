@@ -6,7 +6,6 @@ import 'package:nosso_bolso_v3/core/cuidar/exercicio/evolucao.dart';
 import 'package:nosso_bolso_v3/core/providers/comida_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/treino_provider.dart';
 import 'package:nosso_bolso_v3/screens/cuidar/exercicios/navegacao.dart';
-import 'package:nosso_bolso_v3/screens/cuidar/familia/encontro_familia.dart';
 import 'apoio_fotos.dart';
 import 'apoio_treino.dart';
 
@@ -76,29 +75,5 @@ void main() {
         await fechar(t);
       });
     }
-    testWidgets('encontro da família: seis passos cabem ($nome)', (t) async {
-      if (pastaFotos.isNotEmpty) await t.runAsync(carregarLetras);
-      final a = _api();
-      await abrirJejum(t, a, largura: largura, texto: texto, mais: [contasDaSemanaProvider.overrideWithValue(3)], tela: EncontroFamilia(FamiliaCuidando({
-        'somados': 6, 'meta': 9, 'hoje': ['Ana'], 'participo': true,
-        'encontro': {'acao': 'Uma refeição por dia juntos, sem celular', 'em': '2026-01-04', 'anterior': null},
-      })));
-      for (var i = 0; i < 6; i++) {
-        await confere(t, 'encontro$i');
-        if (i == 5) {
-          final f = find.text('Conferir juntos as contas da semana');
-          await t.ensureVisible(f);
-          await t.tap(f);
-          await t.pump();
-        }
-        final b = find.text(i == 5 ? 'Encerrar o encontro' : 'Continuar');
-        await t.ensureVisible(b);
-        await t.pump(const Duration(milliseconds: 300));
-        await t.tap(b);
-        await t.pump(const Duration(milliseconds: 400));
-      }
-      expect(a.nomes, contains('encontro'));
-      await fechar(t);
-    });
   }
 }

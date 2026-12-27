@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/cuidar/exercicio/convite_dia.dart';
 import '../../../core/cuidar/exercicio/perguntas.dart';
 import '../../../core/providers/treino_provider.dart';
+import '../../../core/providers/vigia_guia_provider.dart' show guiaAvisaProvider;
 import '../../../core/services/convite_treino_service.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
@@ -12,7 +13,7 @@ import 'acoes_treino.dart';
 final conviteTreinoProvider = Provider<void>((ref) {
   final m = ref.watch(meuTreinoProvider);
   if (m == null) return;
-  final p = m.perfil, quando = p.primeira('quando'), quer = p.conversou && p.dados['aviso'] == true;
+  final p = m.perfil, quando = p.primeira('quando'), quer = p.conversou && p.dados['aviso'] == true && !ref.watch(guiaAvisaProvider);
   ConviteTreinoService.sincronizar(
     quer ? proximosConvites(m.agora, quando: quando, cuidouHoje: m.deHoje.isNotEmpty || m.hojeNao) : const [],
     textoDoConvite(quando, p.alerta ? 3 : m.ad.dur),

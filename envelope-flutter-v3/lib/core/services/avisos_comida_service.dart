@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'mascote_aviso.dart';
 
 /// O tempo do fogão e a hora de comer, marcados no próprio celular: avisam
 /// mesmo com o app fechado.
@@ -12,13 +13,13 @@ class AvisosComidaService {
   static Future<void> _fila = Future.value();
   static bool get _tem => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  static Future<void> _marcar(int id, String titulo, String texto, DateTime hora, AndroidNotificationDetails canal, {String? abre, bool exato = false}) async {
+  static Future<void> _marcar(int id, String titulo, String texto, DateTime hora, NotificationDetails canal, {String? abre, bool exato = false}) async {
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation('America/Sao_Paulo'));
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     await android?.requestNotificationsPermission();
     final podeExato = exato && (await android?.canScheduleExactNotifications() ?? false);
-    await _plugin.zonedSchedule(id, titulo, texto, tz.TZDateTime.from(hora, tz.local), NotificationDetails(android: canal),
+    await _plugin.zonedSchedule(id, Mascote.raposa.titulo(titulo), texto, tz.TZDateTime.from(hora, tz.local), canal,
         androidScheduleMode: podeExato ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
         uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime, payload: abre);
   }
@@ -31,8 +32,8 @@ class AvisosComidaService {
       if (ate == null) return;
       await _marcar(_idTempo, 'Tempo da cozinha', texto, ate, exato: true, abre: 'cozinhar',
           som
-              ? const AndroidNotificationDetails('cozinha_tempo', 'Tempo da cozinha', importance: Importance.max, priority: Priority.high, audioAttributesUsage: AudioAttributesUsage.alarm)
-              : const AndroidNotificationDetails('cozinha_tempo_mudo', 'Tempo da cozinha, sem som', importance: Importance.high, playSound: false));
+              ? avisoDe(Mascote.raposa, 'cozinha_tempo', 'Tempo da cozinha', texto: texto, importancia: Importance.max, uso: AudioAttributesUsage.alarm)
+              : avisoDe(Mascote.raposa, 'cozinha_tempo_mudo', 'Tempo da cozinha, sem som', texto: texto, som: false));
     }).catchError((Object e) => debugPrint('[Cozinha] tempo: $e'));
   }
 
@@ -47,7 +48,7 @@ class AvisosComidaService {
         await _plugin.cancel(_base + i);
       }
       for (final (i, a) in avisos.take(3).indexed) {
-        await _marcar(_base + i, 'Hora de comer', a.texto, a.hora, abre: 'comer', const AndroidNotificationDetails('hora_de_comer', 'Hora de comer', importance: Importance.high));
+        await _marcar(_base + i, 'Hora de comer', a.texto, a.hora, abre: 'comer', avisoDe(Mascote.raposa, 'hora_de_comer', 'Hora de comer', texto: a.texto));
       }
     }).catchError((Object e) {
       _ultimo = null;

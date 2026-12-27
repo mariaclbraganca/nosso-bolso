@@ -4,7 +4,8 @@ import '../cuidar/familia/convite_respirar.dart';
 import '../../core/providers/compras_provider.dart';
 import '../../core/providers/dia_provider.dart';
 import '../../core/services/app_navigator.dart';
-import '../../core/services/notification_service.dart';
+import '../../core/services/alarme_fechamento.dart';
+import '../../core/services/avisos_dinheiro.dart';
 import '../../core/providers/envelopes_provider.dart';
 import '../../core/providers/plano_provider.dart';
 import '../../core/providers/insights_provider.dart';
@@ -66,18 +67,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final envelopes = next.valueOrNull;
       if (envelopes == null) return;
       for (final env in novosNegativos(_negativosAvisados, envelopes)) {
-        NotificationService.notificarEnvelopeNegativo(
-          envelopeId: env['id'] as String,
-          nomeEnvelope: env['nome_envelope'] as String? ?? 'Categoria',
-          saldoAtual: (env['saldo_atual'] as num).toDouble(),
-        );
+        AvisosDinheiro.categoriaNegativa(id: env['id'] as String, nome: env['nome_envelope'] as String? ?? 'Categoria');
       }
     });
 
     // Alguém da família já fechou hoje: não toca o alarme de hoje neste celular.
     ref.listen<AsyncValue<Map<String, dynamic>>>(resumoDiaProvider, (_, next) {
       if (next.valueOrNull?['fechado'] == true) {
-        NotificationService.agendarAlarmeFechamento(hojeFechado: true);
+        AlarmeFechamento.agendar(hojeFechado: true);
       }
     });
 

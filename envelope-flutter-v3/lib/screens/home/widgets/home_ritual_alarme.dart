@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/services/alarme_fechamento.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../ui/theme/nb_theme.dart';
 
@@ -49,5 +50,5 @@ Future<void> _preparar(BuildContext context) async {
   await prefs.setBool(_kPermissaoPedida, true);
   if (ativar != true) return;
   await NotificationService.pedirPermissoesAlarme();
-  await NotificationService.agendarAlarmeFechamento();
+  await AlarmeFechamento.agendar();
 }

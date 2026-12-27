@@ -6,6 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../cuidar/horarios.dart';
 import '../cuidar/jejum_avisos.dart';
 import '../cuidar/jejum_regras.dart';
+import 'mascote_aviso.dart';
 
 /// Avisos do jejum no Android: o tempo fixo enquanto a pessoa jejua e os
 /// lembretes que ela ligou, marcados no próprio celular.
@@ -14,6 +15,7 @@ class JejumNotificationService {
   static final _plugin = FlutterLocalNotificationsPlugin();
   static Timer? _minuto;
   static bool _pronto = false;
+  static const _canais = {'jejum_janela': 'Começo e fim do jejum', 'jejum_hidratacao': 'Lembrete de água'};
   static String? _ultimo;
   static Future<void> _fila = Future.value();
 
@@ -58,8 +60,8 @@ class JejumNotificationService {
     await Future.wait([for (var i = 0; i < _quantos; i++) _plugin.cancel(_base + i)]);
     for (final (i, a) in avisos.take(_quantos).indexed) {
       await _plugin.zonedSchedule(
-        _base + i, a.titulo, a.texto, tz.TZDateTime.from(a.hora, tz.local),
-        NotificationDetails(android: AndroidNotificationDetails(a.canal, a.canal, importance: Importance.high)),
+        _base + i, Mascote.raposa.titulo(a.titulo), a.texto, tz.TZDateTime.from(a.hora, tz.local),
+        avisoDe(Mascote.raposa, a.canal, _canais[a.canal] ?? 'Jejum', texto: a.texto, discreto: a.canal == 'jejum_janela'),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
       );
@@ -75,6 +77,7 @@ class JejumNotificationService {
       NotificationDetails(
         android: AndroidNotificationDetails(
           'jejum_timer', 'Tempo do jejum',
+          largeIcon: DrawableResourceAndroidBitmap(Mascote.raposa.figura), visibility: NotificationVisibility.secret,
           importance: Importance.low, priority: Priority.low,
           ongoing: true, autoCancel: false, onlyAlertOnce: true, showWhen: false,
           showProgress: true, maxProgress: 100, progress: (m.parte * 100).clamp(0, 100).toInt(),

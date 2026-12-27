@@ -57,7 +57,7 @@ class PrivacidadeSaude extends ConsumerWidget {
     }
     await ref.read(aparelhoProvider).apagarFotos();
     await ref.read(paginasCelularProvider).apagar(eu);
-    lembrarPausas(const []);
+    lembrarPausas(const [], '');
     for (final x in <ProviderOrFamily>[cuidarProvider, examesProvider, casaProvider, jejumLinhasProvider, historicoPesoProvider, extraProvider]) {
       ref.invalidate(x);
     }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/cuidar/plano_alimentar/em_casa.dart';
 import '../../../../core/cuidar/plano_alimentar/escolha.dart';
 import '../../../../core/cuidar/plano_alimentar/montar.dart';
 import '../../../../core/cuidar/plano_alimentar/textos.dart';
@@ -9,6 +10,7 @@ import '../../../../ui/theme/nb_theme.dart';
 import '../../pecas/linhas.dart';
 import '../../pecas/pecas.dart';
 import '../navegacao.dart';
+import 'casa_plano.dart';
 
 String porcoes(int n) => '$n ${n > 1 ? 'porções' : 'porção'}';
 
@@ -20,9 +22,10 @@ String medidaNoPlano(MeuPlano m, String k, int n) => !aVontade(m, trocas[k]!.gru
 
 /// Uma comida com a cor do grupo dela.
 class ComidaDoPlano extends StatelessWidget {
-  const ComidaDoPlano(this.comida, this.medida, {super.key, this.apoioGrupo, this.onTrocar});
+  const ComidaDoPlano(this.comida, this.medida, {super.key, this.apoioGrupo, this.casa = EmCasa.naoSei, this.onTrocar});
   final String comida, medida;
   final String? apoioGrupo;
+  final EmCasa casa;
   final VoidCallback? onTrocar;
 
   @override
@@ -48,6 +51,9 @@ class ComidaDoPlano extends StatelessWidget {
                     Text(t.nome, style: forte.copyWith(fontSize: 17)),
                     Text(medida, style: NBText.corpo),
                     if (apoioGrupo != null) Text(apoioGrupo!, style: apoio.copyWith(color: Color(t.grupo.cor), fontWeight: FontWeight.w600)),
+                    if (casa != EmCasa.naoSei)
+                      Text(casa == EmCasa.tem ? 'Tem em casa' : 'Acabou. Está na lista do mercado',
+                          style: apoio.copyWith(color: casa == EmCasa.tem ? NBColors.verdeProfundo : NBColors.ambarTexto, fontWeight: FontWeight.w600)),
                   ]),
                 ),
                 if (onTrocar != null) Text('Trocar', style: NBText.rotulo.copyWith(color: NBColors.verde, fontSize: 15)),
@@ -77,6 +83,7 @@ class RefeicaoDoPlano extends ConsumerWidget {
           child: m.rascunho
               ? ComidaDoPlano(x.comida, 'quantidade: o profissional preenche')
               : ComidaDoPlano(x.comida, medidaNoPlano(m, x.comida, x.porcoes),
+                  casa: emCasa(x.comida, m.m.casa.situacao),
                   apoioGrupo: aVontade(m, x.grupo) ? null : '${porcoes(x.porcoes)} de ${x.grupo.nome.toLowerCase()}',
                   onTrocar: () {
                     r.read(linhaPlanoProvider.notifier).state = x.id;
@@ -90,6 +97,7 @@ class RefeicaoDoPlano extends ConsumerWidget {
               for (final (k, n) in ou)
                 Padding(padding: const EdgeInsets.only(top: 4), child: Text('${trocas[k]!.nome}: ${medidaNoPlano(m, k, n)}', style: NBText.corpo)),
             ])),
+      ReceitasDoPlano(m, ref, linhas),
     ]);
   }
 }

@@ -8,10 +8,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/constants.dart';
 import 'core/providers/ajudas_provider.dart';
 import 'core/providers/auth_provider.dart';
+import 'core/providers/cuidar_provider.dart';
 import 'core/providers/usuarios_provider.dart';
 import 'core/services/active_notifications_service.dart';
 import 'core/services/app_navigator.dart';
 import 'core/services/ifood_notification_service.dart';
+import 'core/services/lembrete_registro.dart';
 import 'core/services/notificacao_fila_service.dart';
 import 'core/services/notification_service.dart';
 import 'screens/auth/entrar_screen.dart';
@@ -59,6 +61,7 @@ Future<void> _iniciar() async {
     await NotificationService.init();
     await IfoodNotificationService.init();
     await NotificationService.agendarTodas();
+    CuidarNotifier.aoRegistrarHoje = LembreteRegistro.registrou;
   }
 
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(

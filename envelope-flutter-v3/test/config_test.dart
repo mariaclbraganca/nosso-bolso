@@ -98,13 +98,13 @@ void main() {
     final cafe = t.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Café da manhã'));
     expect(cafe.value, isFalse);
 
-    final hidratacao = find.widgetWithText(SwitchListTile, 'Hidratação');
-    await t.ensureVisible(hidratacao);
+    final reuniao = find.widgetWithText(SwitchListTile, 'Alarme da reunião');
+    await t.ensureVisible(reuniao);
     await t.pumpAndSettle();
-    await t.tap(find.descendant(of: hidratacao, matching: find.byType(Switch)));
+    await t.tap(find.descendant(of: reuniao, matching: find.byType(Switch)));
     await t.pumpAndSettle();
-    expect(t.widget<SwitchListTile>(hidratacao).value, isFalse);
-    expect((await SharedPreferences.getInstance()).getBool('notif_hidratacao'), isFalse);
+    expect(t.widget<SwitchListTile>(reuniao).value, isFalse);
+    expect((await SharedPreferences.getInstance()).getBool('notif_reuniao'), isFalse);
     expect(find.text('Alarme do fechamento do dia'), findsOneWidget);
   });
 

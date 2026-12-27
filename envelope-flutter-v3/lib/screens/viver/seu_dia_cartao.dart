@@ -4,6 +4,7 @@ import '../../core/providers/cozinha_provider.dart';
 import '../../core/providers/seu_dia_provider.dart';
 import '../../core/services/app_navigator.dart';
 import '../../core/services/avisos_viver_service.dart';
+import '../../core/services/mascote_aviso.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../../ui/unicorn/unicorn.dart';
 import '../cuidar/alimentacao/navegacao.dart';
@@ -55,7 +56,7 @@ class _Agora extends ConsumerWidget {
   void _adiar(WidgetRef ref, Tarefa t) {
     ref.marcarTarefa('adiados', t.chave);
     final agora = DateTime.now(), hora = DateTime(agora.year, agora.month, agora.day, 18), lembra = t.conta != null && agora.isBefore(hora);
-    if (lembra) AvisosViver.marcar(AvisosViver.conta, hora, t.atrasada ? 'Conta em aberto' : 'Conta que vence hoje', '${t.conta!['nome'] ?? 'Uma conta'} ainda não foi marcada como paga.', abre: 'contas');
+    if (lembra) AvisosViver.marcar(AvisosViver.conta, Mascote.geronimo, hora, t.atrasada ? 'Conta em aberto' : 'Conta que vence hoje', '${t.conta!['nome'] ?? 'Uma conta'} ainda não foi marcada como paga.', abre: 'contas', discreto: true);
     avisar(
         lembra
             ? '${t.atrasada ? 'A conta já venceu' : 'A conta vence hoje'}. Vou lembrar você às 18h, só uma vez.'

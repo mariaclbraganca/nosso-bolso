@@ -4,6 +4,7 @@ import '../../core/plano/contas_proximas.dart' show venceEm;
 import '../../core/plano/plano_mes.dart';
 import '../../core/providers/seu_dia_provider.dart' show contasDoMesTodasProvider;
 import '../../core/services/avisos_viver_service.dart';
+import '../../core/services/mascote_aviso.dart';
 import '../../core/viver/contas_em_fila.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../../ui/unicorn/unicorn.dart';
@@ -27,7 +28,7 @@ class _ContaPorVezState extends ConsumerState<ContaPorVez> {
     // Conta fixa já tem o aviso do aplicativo no dia do vencimento.
     final jaAvisa = c['origem'] == 'fixo' && dias > 0;
     final hora = dias > 0 ? DateTime(agora.year, agora.month, agora.day + dias, 9) : agora.hour < 18 ? DateTime(agora.year, agora.month, agora.day, 18) : DateTime(agora.year, agora.month, agora.day + 1, 9);
-    if (!jaAvisa) AvisosViver.marcar(aviso, hora, dias < 0 ? 'Conta em aberto' : 'Conta que vence hoje', '${c['nome'] ?? 'Uma conta'} ainda não foi marcada como paga.', abre: 'contas');
+    if (!jaAvisa) AvisosViver.marcar(aviso, Mascote.geronimo, hora, dias < 0 ? 'Conta em aberto' : 'Conta que vence hoje', '${c['nome'] ?? 'Uma conta'} ainda não foi marcada como paga.', abre: 'contas', discreto: true);
     setState(() => _depois.add(k));
     avisar(
         dias > 0

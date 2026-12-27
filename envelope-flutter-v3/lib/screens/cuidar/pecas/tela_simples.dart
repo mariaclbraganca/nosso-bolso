@@ -134,11 +134,14 @@ class Par extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(children: [
-          Expanded(child: Text(nome, style: NBText.corpo)),
-          const SizedBox(width: 12),
-          Text(valor, style: forte),
-        ]),
+        // Letra grande em celular pequeno: o valor desce, para não quebrar palavra.
+        child: MediaQuery.textScalerOf(context).scale(1) > 1.3 && MediaQuery.sizeOf(context).width < 400
+            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(nome, style: NBText.corpo), Text(valor, style: forte)])
+            : Row(children: [
+                Expanded(child: Text(nome, style: NBText.corpo)),
+                const SizedBox(width: 12),
+                Expanded(child: Text(valor, textAlign: TextAlign.end, style: forte)),
+              ]),
       );
 }
 

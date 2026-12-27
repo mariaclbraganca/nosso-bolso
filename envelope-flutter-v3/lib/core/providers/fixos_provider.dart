@@ -3,7 +3,7 @@ import 'usuarios_provider.dart';
 import '../constants.dart';
 import '../plano/contas_proximas.dart';
 import '../services/api_service.dart';
-import '../services/notification_service.dart';
+import '../services/avisos_dinheiro.dart';
 import 'mes_provider.dart';
 import 'envelopes_provider.dart';
 
@@ -41,7 +41,7 @@ final fixosMesAtualProvider = Provider<List<Map<String, dynamic>>>((ref) {
   final fixosMes = todos.where((f) => f['mes'] == mes && f['deleted_at'] == null).toList();
 
   // Agenda notificações sempre que a lista muda (idempotente por ID)
-  NotificationService.agendarAlertasFixos(fixosMes, mes);
+  AvisosDinheiro.agendarFixos(fixosMes, mes);
 
   return fixosMes;
 });
@@ -63,7 +63,7 @@ final contasProximasProvider = Provider<List<ContaProxima>>((ref) {
   final contas = [...ref.watch(fixosDoMesProvider(mesDoDia(hoje)))];
   if (fim.month != hoje.month) {
     final seguinte = ref.watch(fixosDoMesProvider(mesDoDia(fim)));
-    NotificationService.agendarAlertasFixos(seguinte, mesDoDia(fim));
+    AvisosDinheiro.agendarFixos(seguinte, mesDoDia(fim));
     contas.addAll(seguinte);
   }
   return contasProximas(contas, hoje);

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/vigia_guia_provider.dart' show guiaAvisaProvider;
 import '../../../../core/cuidar/cardapio.dart';
 import '../../../../core/cuidar/despensa/aviso_comer.dart';
 import '../../../../core/providers/ajuda_provider.dart';
@@ -64,7 +65,7 @@ class _VigiasDaCozinhaState extends ConsumerState<VigiasDaCozinha> {
 final avisoDeComerProvider = Provider<void>((ref) {
   final m = ref.watch(minhaComidaProvider);
   if (m == null) return;
-  if (!m.eu.feita || !m.ajuda('aviso') || m.emJejum || m.casa.lista.isEmpty) {
+  if (!m.eu.feita || !m.ajuda('aviso') || m.emJejum || m.casa.lista.isEmpty || ref.watch(guiaAvisaProvider)) {
     AvisosComidaService.refeicoes(const []);
     return;
   }

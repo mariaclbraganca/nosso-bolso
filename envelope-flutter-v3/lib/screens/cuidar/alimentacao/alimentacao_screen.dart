@@ -74,7 +74,7 @@ class AlimentacaoScreen extends ConsumerWidget {
     }
     final plano = ref.watch(meuPlanoProvider), pergunta = ref.watch(perguntaPlanoProvider);
     if (t == TelaComida.planoTroca && (plano?.podeMontar != true || plano!.rascunho || plano.dia.linha(ref.watch(linhaPlanoProvider) ?? '') == null)) t = TelaComida.plano;
-    final antes = primeira ? null : t == TelaComida.planoPergunta ? pergunta.volta ?? TelaComida.planoInicio : _antes(t, corrigindo: p?.indice != null);
+    final antes = primeira ? null : t == TelaComida.planoPergunta ? pergunta.volta ?? TelaComida.planoInicio : voltaParaPlano(t, ref.watch(veioDoPlanoProvider)) ?? _antes(t, corrigindo: p?.indice != null);
     const semBarra = {TelaComida.perguntas, TelaComida.lendo, TelaComida.prato, TelaComida.exameLendo, TelaComida.exameConferir, TelaComida.receitaEditar, TelaComida.escreverCompras, TelaComida.planoSei, TelaComida.planoPergunta};
 
     return PopScope(

@@ -24,6 +24,11 @@ const voltaDoPlano = {
   TelaComida.plano: TelaComida.semana, TelaComida.planoTroca: TelaComida.plano, TelaComida.planoTrocas: TelaComida.plano, TelaComida.planoEntendi: TelaComida.plano, TelaComida.planoFolha: TelaComida.plano,
 };
 
+/// A receita foi aberta pelo plano: o voltar leva de volta para ele.
+final veioDoPlanoProvider = StateProvider<bool>((_) => false);
+const _daReceita = {TelaComida.receita, TelaComida.ingredientes, TelaComida.semIngrediente, TelaComida.cozinhar, TelaComida.comidaPronta};
+TelaComida? voltaParaPlano(TelaComida t, bool veio) => veio && (t == TelaComida.receita || t == TelaComida.ingredientes) ? TelaComida.plano : null;
+
 final telaComidaProvider = StateProvider<TelaComida>((_) => TelaComida.hoje);
 
 /// O comentário depois de guardar e o que perguntar que acabou.
@@ -86,6 +91,7 @@ extension IrComida on WidgetRef {
   void irComida(TelaComida t) {
     if (t != TelaComida.despensa) read(recadoDespensaProvider.notifier).state = null;
     if (t != TelaComida.hoje) read(avisoComidaProvider.notifier).state = null;
+    if (!_daReceita.contains(t)) read(veioDoPlanoProvider.notifier).state = false;
     read(telaComidaProvider.notifier).state = t;
   }
 }

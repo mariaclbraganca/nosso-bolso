@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/avisos_viver_service.dart';
+import '../services/mascote_aviso.dart';
 import '../services/cuidar_api_service.dart';
 import '../services/paginas_celular.dart';
 import 'usuarios_provider.dart';
@@ -46,8 +47,8 @@ Future<void> prepararPagina(CuidarApi api, PaginasCelular celular, PaginaExtra p
   await Future.wait([for (var i = 0; i < 4; i++) baixar()], eagerError: true);
 }
 
-/// Até três lembretes por dia, sem dizer o assunto.
-void lembrarPausas(Iterable<int> horas) {
+/// Até três lembretes por dia. [titulo] vem do banco e é tudo o que aparece.
+void lembrarPausas(Iterable<int> horas, String titulo) {
   const numeros = [AvisosViver.pausa, 7727, 7728];
   final l = horas.where((h) => h >= 0 && h < 24).take(3).toList(), agora = DateTime.now();
   for (final (i, n) in numeros.indexed) {
@@ -56,6 +57,6 @@ void lembrarPausas(Iterable<int> horas) {
       continue;
     }
     final hoje = DateTime(agora.year, agora.month, agora.day, l[i]);
-    AvisosViver.marcar(n, hoje.isAfter(agora) ? hoje : hoje.add(const Duration(days: 1)), 'Nosso Bolso', 'Hora da sua pausa.', abre: 'exercicios', todoDia: true);
+    AvisosViver.marcar(n, Mascote.ultrax, hoje.isAfter(agora) ? hoje : hoje.add(const Duration(days: 1)), 'Está na hora', titulo, abre: 'exercicios', todoDia: true, discreto: true);
   }
 }

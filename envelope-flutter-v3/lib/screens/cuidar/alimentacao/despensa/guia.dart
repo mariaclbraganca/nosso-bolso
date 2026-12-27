@@ -18,8 +18,10 @@ class TopoDespensa extends ConsumerWidget {
   final String titulo;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      TopoComida(titulo, para: voltaDaDespensa[ref.watch(telaComidaProvider)] ?? TelaComida.hoje);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(telaComidaProvider);
+    return TopoComida(titulo, para: voltaParaPlano(t, ref.watch(veioDoPlanoProvider)) ?? voltaDaDespensa[t] ?? TelaComida.hoje);
+  }
 }
 
 /// A raposa guia a tela: diz o que fazer, lê em voz alta e explica de outro jeito.

@@ -10,6 +10,7 @@ import '../../pecas/linhas.dart';
 import '../../pecas/pecas.dart';
 import '../despensa/guia.dart';
 import '../navegacao.dart';
+import 'casa_plano.dart';
 import 'linha_plano.dart';
 import 'navegar_plano.dart';
 
@@ -43,6 +44,7 @@ class TelaMeuPlano extends ConsumerWidget {
       FaltaNomeRemedio(m),
       if (avisos.isNotEmpty)
         CartaoCuidar(titulo: 'O que eu considerei', filhos: [Pontos(avisos)]),
+      FaltaNoPlano(m),
       for (final e in dia.refeicoes.entries) RefeicaoDoPlano(m, e.key, e.value),
       if (!r) ...[
         CartaoCuidar(titulo: 'Sobremesa, 2 vezes na semana', filhos: [

@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import '../services/api_service.dart';
-import '../services/notification_service.dart';
+import '../services/avisos_dinheiro.dart';
 import 'usuarios_provider.dart';
 
 final comprasPendentesProvider =
@@ -17,7 +17,7 @@ final comprasPendentesProvider =
     final lista = List<Map<String, dynamic>>.from(jsonDecode(resp.body));
     // Notifica se há pendentes (só uma vez por abertura — não repete se já viu)
     if (lista.isNotEmpty) {
-      NotificationService.notificarComprasPendentes(lista.length);
+      AvisosDinheiro.comprasPendentes(lista.length);
     }
     return lista;
   }

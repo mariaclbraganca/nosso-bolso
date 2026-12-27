@@ -102,7 +102,7 @@ class ReceitaAberta extends ConsumerWidget {
           '${p['nome']} não come ${junta([for (final e in x) restricoes[e]!.toLowerCase()])}',
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      TopoComida(r.nome, para: TelaComida.receitas, fim: BotaoRedondo('lapis', dica: 'Editar receita', onTap: () => editarReceita(ref, r))),
+      TopoComida(r.nome, para: voltaParaPlano(TelaComida.receita, ref.watch(veioDoPlanoProvider)) ?? TelaComida.receitas, fim: BotaoRedondo('lapis', dica: 'Editar receita', onTap: () => editarReceita(ref, r))),
       Text('${_dados(r)} ${c.serve == 1 ? 'pessoa' : 'pessoas'}${c.feita == 0 ? '' : ' · feita ${c.feita} ${c.feita == 1 ? 'vez' : 'vezes'}'}', style: apoio),
       const SizedBox(height: 10),
       CartaoCuidar(filhos: [

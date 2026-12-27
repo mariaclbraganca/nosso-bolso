@@ -86,7 +86,7 @@ class _PaginaExtraTelaState extends ConsumerState<PaginaExtraTela> with WidgetsB
         case 'guardar':
           await ref.read(cuidarProvider.notifier).guardarSecao('extra', {'dados': c.arguments as String});
         case 'avisos':
-          lembrarPausas((jsonDecode(c.arguments as String) as List).cast<int>());
+          lembrarPausas((jsonDecode(c.arguments as String) as List).cast<int>(), widget.pagina.titulo);
         case 'sair':
           Navigator.of(context).pop();
       }

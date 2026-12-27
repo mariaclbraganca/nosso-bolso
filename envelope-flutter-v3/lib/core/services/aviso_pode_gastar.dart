@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 import '../../ui/theme/nb_theme.dart' show brl;
+import 'mascote_aviso.dart';
 
 /// Aviso diário às 11h30: "Pode gastar ainda em dezembro: R$ X".
 ///
@@ -33,13 +34,10 @@ class AvisoPodeGastar {
       if (quando.isBefore(agora)) quando = quando.add(const Duration(days: 1));
       await plugin.zonedSchedule(
         _id,
-        'Seu mês hoje',
+        Mascote.geronimo.titulo('Quanto ainda pode gastar'),
         texto,
         quando,
-        const NotificationDetails(
-          android: AndroidNotificationDetails('pode_gastar', 'Pode gastar no mês',
-              importance: Importance.high, priority: Priority.high),
-        ),
+        avisoDe(Mascote.geronimo, 'pode_gastar', 'Pode gastar no mês', texto: texto),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: DateTimeComponents.time,

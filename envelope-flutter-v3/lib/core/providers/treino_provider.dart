@@ -132,9 +132,6 @@ class FamiliaCuidando {
   int get meta => (_m['meta'] as num?)?.round() ?? 0;
   bool get participo => _m['participo'] == true;
   List<String> get hoje => [for (final x in (_m['hoje'] as List?) ?? const []) '$x'];
-  Mapa? get _e => (_m['encontro'] as Map?)?.cast<String, dynamic>();
-  String get combinado => '${_e?['acao'] ?? ''}';
-  DateTime? get combinadoEm => DateTime.tryParse('${_e?['em']}');
 }
 
 final familiaCuidandoProvider = FutureProvider.autoDispose<FamiliaCuidando>((ref) async => FamiliaCuidando(await ref.watch(cuidarApiProvider).familiaCuidando()));

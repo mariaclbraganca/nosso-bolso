@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/financeiro_ext_service.dart';
-import '../services/notification_service.dart';
+import '../services/avisos_dinheiro.dart';
 import 'usuarios_provider.dart';
 
 final contasMesProvider = FutureProvider.autoDispose
@@ -26,16 +26,10 @@ final contasMesProvider = FutureProvider.autoDispose
     final idRaw = c['_id'] ?? c['id'];
     final id = idRaw is int ? idRaw : (idRaw?.toString().hashCode ?? 0).abs() % 100000;
     final nome    = c['nome'] as String? ?? 'Conta';
-    final valor   = (c['valor'] as num?)?.toDouble() ?? 0.0;
     if (vencStr == null || idRaw == null) continue;
     final venc = DateTime.tryParse(vencStr);
     if (venc == null) continue;
-    await NotificationService.agendarAlertaConta(
-      contaId:   id,
-      nomeConta: nome,
-      valor:     valor,
-      vencimento: venc,
-    );
+    await AvisosDinheiro.agendarConta(contaId: id, nome: nome, vencimento: venc);
   }
   return contas;
 });

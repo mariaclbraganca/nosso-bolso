@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/app_navigator.dart';
@@ -8,8 +9,13 @@ import '../cuidar/exercicios/aviso_treino.dart';
 import '../cuidar/exercicios/exercicios_screen.dart';
 import '../lancar/lancar.dart';
 import '../mente/mente_screen.dart';
+import '../guia/guia_tela.dart';
+import '../reuniao/alarme_tela.dart';
 import 'escolha_modulo_screen.dart';
 import '../../core/providers/aviso_pode_gastar_provider.dart';
+import '../../core/providers/relogio_provider.dart';
+import '../../core/providers/reuniao_provider.dart' show vigiaReuniaoProvider;
+import '../../core/providers/vigia_guia_provider.dart' show vigiaGuiaProvider;
 import '../../core/providers/sincronia_provider.dart';
 import '../../ui/components/aviso_versao_nova.dart';
 import 'financas_shell.dart';
@@ -32,15 +38,26 @@ class ShellScreen extends ConsumerStatefulWidget {
 }
 
 class _ShellScreenState extends ConsumerState<ShellScreen> {
+  /// Acerta a hora de minuto em minuto e quando o app volta a abrir.
+  late final AppLifecycleListener _voltou;
+  late final Timer _minuto;
+  void _acertarHora() {
+    if (mounted) ref.read(relogioProvider.notifier).state = DateTime.now();
+  }
+
   @override
   void initState() {
     super.initState();
+    _voltou = AppLifecycleListener(onResume: _acertarHora);
+    _minuto = Timer.periodic(const Duration(minutes: 1), (_) => _acertarHora());
     registrarDestinos(_abrir);
     WidgetsBinding.instance.addPostFrameCallback((_) => NotificationService.abrirPeloAviso());
   }
 
   @override
   void dispose() {
+    _voltou.dispose();
+    _minuto.cancel();
     cancelarDestinos();
     super.dispose();
   }
@@ -84,6 +101,12 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         modulo(Modulo.exercicios);
       case Destino.mente:
         modulo(Modulo.mente);
+      case Destino.reuniao:
+        _voltar();
+        navigatorKey.currentState?.push(MaterialPageRoute<void>(builder: (_) => const AlarmeReuniaoTela()));
+      case Destino.guia:
+        _voltar();
+        navigatorKey.currentState?.push(MaterialPageRoute<void>(builder: (_) => const GuiaTela()));
     }
   }
 
@@ -96,6 +119,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     ref.watch(conviteTreinoProvider); // convite do dia, só para quem ligou
     ref.watch(avisoDeComerProvider); // hora de comer, já com a comida
     ref.watch(avisoPodeGastarProvider); // aviso das 11h30 com o pode gastar
+    ref.watch(vigiaGuiaProvider); // avisos do guia, só para quem montou
+    ref.watch(vigiaReuniaoProvider); // alarme de domingo e combinados do dia
     return PopScope(
       canPop: modulo == null,
       onPopInvokedWithResult: (didPop, _) {

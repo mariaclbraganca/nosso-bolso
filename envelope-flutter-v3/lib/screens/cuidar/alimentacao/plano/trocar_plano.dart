@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/cuidar/plano_alimentar/em_casa.dart';
 import '../../../../core/cuidar/plano_alimentar/montar.dart';
 import '../../../../core/cuidar/plano_alimentar/trocas.dart';
 import '../../../../core/providers/plano_alimentar_provider.dart';
@@ -25,7 +26,8 @@ class TrocarNoPlano extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = m.p.podem(linha.grupo), nome = refeicoesPlano[linha.refeicao]!.toLowerCase();
+    final casa = m.m.casa.situacao, podem = m.p.podem(linha.grupo), nome = refeicoesPlano[linha.refeicao]!.toLowerCase();
+    final l = [for (final e in const [EmCasa.tem, EmCasa.naoSei, EmCasa.acabou]) for (final k in podem) if (emCasa(k, casa) == e) k];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TopoComida(linha.refeicao == 'ceia' ? 'Trocar $nome' : 'Trocar no $nome', para: TelaComida.plano),
       GuiaRaposa(l.length > 1
@@ -34,7 +36,7 @@ class TrocarNoPlano extends ConsumerWidget {
       for (final k in l)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Opcao('${trocas[k]!.nome}\n${medidaNoPlano(m, k, linha.porcoes)}', marcada: k == linha.comida, onTap: () => _trocar(ref, k)),
+          child: Opcao('${trocas[k]!.nome}\n${medidaNoPlano(m, k, linha.porcoes)}${switch (emCasa(k, casa)) { EmCasa.tem => '\nTem em casa', EmCasa.acabou => '\nAcabou em casa', _ => '' }}', marcada: k == linha.comida, onTap: () => _trocar(ref, k)),
         ),
       Text('O que você não come ou faz mal já ficou de fora.', style: apoio),
     ]);

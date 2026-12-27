@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../cuidar/horarios.dart';
 import '../mente/mente.dart';
 import '../services/avisos_viver_service.dart';
+import '../services/mascote_aviso.dart';
 import 'cuidar_provider.dart';
 
 export '../mente/mente.dart';
@@ -80,7 +81,7 @@ extension AcoesMente on WidgetRef {
   Future<void> guardarPreocupacao(String texto, {bool amanha = false, bool compra = false}) {
     final agora = DateTime.now(), dia = somaDias(soDia(agora), 1);
     if (amanha) {
-      AvisosViver.marcar(compra ? AvisosViver.compra : AvisosViver.preocupacao, dia.add(Duration(hours: compra ? 10 : 9)), 'Um lembrete seu', 'Você pediu para ver uma coisa hoje de manhã.', abre: 'mente');
+      AvisosViver.marcar(compra ? AvisosViver.compra : AvisosViver.preocupacao, Mascote.rabbit, dia.add(Duration(hours: compra ? 10 : 9)), 'Um lembrete seu', 'Você pediu para ver uma coisa hoje de manhã.', abre: 'mente', discreto: true);
     }
     final l = _m.lembretes.where((x) => !compra || !x.compra);
     return _guardar({'lembrar': [_json((id: '${agora.microsecondsSinceEpoch}', texto: texto, dia: amanha ? chaveDia(dia) : '', compra: compra)), for (final x in l) _json(x)]});
@@ -104,5 +105,5 @@ void marcarSono(int minutos, bool ligado) {
   final agora = DateTime.now();
   var h = soDia(agora).add(Duration(minutes: minutos % (24 * 60)));
   if (!h.isAfter(agora)) h = h.add(const Duration(days: 1));
-  AvisosViver.marcar(AvisosViver.dormir, h, 'Hora de ir desacelerando', 'Quatro passos simples para dormir melhor.', abre: 'mente', todoDia: true);
+  AvisosViver.marcar(AvisosViver.dormir, Mascote.rabbit, h, 'Hora de ir desacelerando', 'Quatro passos simples para dormir melhor.', abre: 'mente', todoDia: true);
 }

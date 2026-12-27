@@ -96,7 +96,11 @@ class CuidarNotifier extends AsyncNotifier<EstadoCuidar> {
     await _aplicar(EstadoCuidar(perfil: {...e.perfil, nome: secao}, dias: e.dias, lido: e.lido));
   }
 
+  /// Avisa o celular que hoje já tem refeição (o app liga isto ao abrir).
+  static void Function()? aoRegistrarHoje;
+
   Future<void> guardarDia(DateTime data, Mapa campos) async {
+    if ((campos['refeicoes'] as List?)?.isNotEmpty == true && chaveDia(data) == chaveDia(DateTime.now())) aoRegistrarHoje?.call();
     final e = state.valueOrNull ?? const EstadoCuidar(), k = chaveDia(data);
     _filaDias = {..._filaDias, k: {...?_filaDias[k], ...campos}};
     await _aplicar(EstadoCuidar(perfil: e.perfil, dias: {...e.dias, k: {...?e.dias[k], ...campos}}, lido: e.lido));

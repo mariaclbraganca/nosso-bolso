@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/cuidar/exercicio/caminhada.dart';
 import '../../../core/providers/treino_provider.dart';
 import '../../../core/services/avisos_viver_service.dart';
+import '../../../core/services/mascote_aviso.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../../../ui/unicorn/unicorn.dart';
 import '../../sheets/comum.dart' show avisar;
@@ -32,8 +33,8 @@ class _CaminhadaTelaState extends ConsumerState<CaminhadaTela> {
 
   void _avisar(Caminhada? c) {
     final agora = DateTime.now(), volta = c?.horaDeVoltar(agora), fim = c?.horaDoFim(agora);
-    volta == null ? AvisosViver.desmarcar(AvisosViver.metade) : AvisosViver.marcar(AvisosViver.metade, volta, 'Hora de voltar', 'Metade do tempo já foi. Faça o mesmo caminho.', abre: 'exercicios', forte: true);
-    fim == null ? AvisosViver.desmarcar(AvisosViver.chegada) : AvisosViver.marcar(AvisosViver.chegada, fim, 'Chegou! Muito bem', 'O tempo que você escolheu terminou.', abre: 'exercicios', forte: true);
+    volta == null ? AvisosViver.desmarcar(AvisosViver.metade) : AvisosViver.marcar(AvisosViver.metade, Mascote.ultrax, volta, 'Hora de voltar', 'Metade do tempo já foi. Faça o mesmo caminho.', abre: 'exercicios', forte: true);
+    fim == null ? AvisosViver.desmarcar(AvisosViver.chegada) : AvisosViver.marcar(AvisosViver.chegada, Mascote.ultrax, fim, 'Chegou! Muito bem', 'O tempo que você escolheu terminou.', abre: 'exercicios', forte: true);
   }
 
   void _guardar(Caminhada? c) {

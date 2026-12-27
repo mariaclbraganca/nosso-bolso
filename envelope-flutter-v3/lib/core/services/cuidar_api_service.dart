@@ -65,7 +65,10 @@ class CuidarApi {
   Future<void> apagarReceita(String chave) => _pedir('DELETE', '/cuidar/receitas/$chave');
   Future<void> guardarPeso(Map<String, dynamic> p) => _pedir('POST', '/saude/peso', p);
   Future<Map<String, dynamic>> familiaCuidando() async => _mapa(await _pedir('GET', '/cuidar/familia'));
-  Future<void> guardarEncontro(String acao, String? como) => _pedir('PUT', '/cuidar/familia/encontro', {'acao': acao, 'como': como});
+
+  /// A reunião de domingo. [caminho]: '', '/mostrar', '/combinados/x', '/semanas/x'.
+  Future<Map<String, dynamic>> reuniao() async => _mapa(await _pedir('GET', '/cuidar/reuniao'));
+  Future<void> mudarReuniao(String metodo, String caminho, [Map<String, dynamic>? corpo]) => _pedir(metodo, '/cuidar/reuniao$caminho', corpo);
 
   /// O que o módulo antigo de exercícios registrou.
   Future<List<Map<String, dynamic>>> treinosAntigos(String membroId) async =>

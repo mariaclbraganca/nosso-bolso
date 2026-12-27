@@ -7,7 +7,7 @@ import '../../core/providers/mes_provider.dart';
 import '../../core/providers/usuarios_provider.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/financeiro_ext_service.dart';
-import '../../core/services/notification_service.dart';
+import '../../core/services/avisos_dinheiro.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../../ui/unicorn/unicorn.dart';
@@ -32,7 +32,7 @@ class ContasAcoes {
     try {
       await FinanceiroExtService.marcarPaga(id, pago: pago);
       if (pago && conta['recorrente'] == true) await lancarProximo(conta);
-      if (pago) NotificationService.cancelarAlertaConta((id.hashCode).abs() % 100000);
+      if (pago) AvisosDinheiro.cancelarConta((id.hashCode).abs() % 100000);
       recarregarBoletos(ref);
     } catch (e) {
       avisar(mensagemErro(e), erro: true);
@@ -61,7 +61,7 @@ class ContasAcoes {
     if (!_emAndamento.add('fixo-$id')) return;
     try {
       await ApiService.patch('/fixos/$id', {'pago': pago});
-      if (pago) NotificationService.cancelarAlertasFixo(id);
+      if (pago) AvisosDinheiro.cancelarFixo(id);
     } catch (e) {
       final msg = mensagemErro(e);
       if (msg.toLowerCase().contains('saldo')) {
