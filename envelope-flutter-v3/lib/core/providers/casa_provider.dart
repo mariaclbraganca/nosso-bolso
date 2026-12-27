@@ -8,6 +8,8 @@ import '../services/cuidar_api_service.dart';
 import 'cuidar_provider.dart' show Mapa;
 import 'usuarios_provider.dart';
 
+export 'despensa_provider.dart';
+
 /// Lê do celular na hora e confere com o servidor por trás.
 abstract class GuardadoNotifier<T> extends AsyncNotifier<T> {
   String get nome;
@@ -65,49 +67,6 @@ abstract class GuardadoNotifier<T> extends AsyncNotifier<T> {
     }
   }
 }
-
-class Casa {
-  const Casa(this.json);
-  final Mapa json;
-  Map<String, dynamic> get _d => (json['despensa'] as Map?)?.cast<String, dynamic>() ?? const {};
-
-  /// true, false ou null quando ninguém contou ainda.
-  bool? tem(String k) => (_d[k] as Map?)?['tem'] as bool?;
-  bool duvida(String k) => (_d[k] as Map?)?['duvida'] == true;
-  Set<String> get itens => {for (final k in _d.keys) if (tem(k) == true) k};
-  List<String> get faltando => [for (final k in _d.keys) if (tem(k) == false) k];
-  List<Mapa> _l(String k) => [for (final x in (json[k] as List?) ?? const []) (x as Map).cast<String, dynamic>()];
-  List<Mapa> get mesa => _l('mesa');
-  List<Mapa> get moradores => _l('moradores');
-  List<Mapa> get restricoes => _l('restricoes');
-}
-
-class CasaNotifier extends GuardadoNotifier<Casa> {
-  @override
-  String get nome => 'casa';
-  @override
-  Casa get vazio => const Casa({});
-  @override
-  Casa ler(Object json) => Casa((json as Map).cast<String, dynamic>());
-  @override
-  Object escrever(Casa v) => v.json;
-  @override
-  Future<Object> buscar() => api.casa();
-
-  Future<void> marcar(Map<String, bool> itens) {
-    final c = state.valueOrNull ?? vazio, em = chaveDia(DateTime.now());
-    return mudar(
-        Casa({...c.json, 'despensa': {...c._d, for (final e in itens.entries) e.key: {'tem': e.value, 'em': em, 'origem': 'marcado', 'duvida': false}}}),
-        () => api.marcarDespensa(itens));
-  }
-
-  Future<void> responder(String id) {
-    final c = state.valueOrNull ?? vazio;
-    return mudar(Casa({...c.json, 'mesa': [for (final m in c.mesa) if (m['id'] != id) m]}), () => api.responderMesa(id));
-  }
-}
-
-final casaProvider = AsyncNotifierProvider<CasaNotifier, Casa>(CasaNotifier.new);
 
 class ReceitasNotifier extends GuardadoNotifier<List<Mapa>> {
   @override

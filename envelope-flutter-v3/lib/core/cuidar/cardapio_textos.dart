@@ -3,6 +3,8 @@ library;
 
 import 'alimentos.dart';
 import 'cardapio.dart';
+import 'despensa/comidas.dart';
+import 'despensa/preparo.dart';
 
 String _min(Iterable<Grupo> g) => junta([for (final x in g) x.nome.toLowerCase()]);
 
@@ -17,8 +19,10 @@ String porqueExame(Momento m, Receita r) {
   ].join(', e ')}.';
 }
 
-String temEmCasa(Receita r) {
-  final l = conferirEmCasa(r);
+String nomeComida(String k) => (comidas[k]?.nome ?? itensDespensa[k] ?? k.replaceAll('-', ' ')).toLowerCase();
+
+String temEmCasa(Receita r, [Momento? m]) {
+  final l = r.guia != null && m != null ? [for (final k in m.conferir(r)) nomeComida(k)] : conferirEmCasa(r);
   return l.isEmpty ? 'Tudo isso tem na sua despensa.' : 'Confira se tem em casa: ${junta(l)}.';
 }
 
@@ -27,13 +31,28 @@ List<String> porque(Momento m, Receita r) {
   final novos = m.novos(r), exame = porqueExame(m, r);
   return [
     if (r.casa != null) 'É receita de vocês.',
-    temEmCasa(r),
+    temEmCasa(r, m),
     if (m.emJejum) 'O Jejum avisou: para voltar a comer, começar leve cai melhor.',
     if (m.fezForca) r.proteina ? 'Exercícios avisou: hoje teve força. Por isso tem proteína.' : 'Hoje teve força, mas falta proteína na despensa.',
     if (novos.isNotEmpty && m.feitas.isNotEmpty) 'Ainda não apareceu hoje: ${_min(novos)}.',
     if (exame.isNotEmpty) exame,
     if (m.semanaCheia) 'Semana cheia: melhor usar o que já está em casa.',
     if (m.evita.isNotEmpty) 'Sem ${junta([for (final e in m.evita) restricoes[e]!.toLowerCase()])}, como você pediu.',
+  ];
+}
+
+/// Por que esta comida, na Despensa: frases inteiras e simples.
+List<String> motivos(Momento m, Receita r) {
+  final falta = m.falta(r), duvida = m.conferir(r), sem = m.daSem(r), p = proteinaDe(r), exame = porqueExame(m, r);
+  final perto = [for (final k in r.guia?.ing.keys ?? const <String>[]) if (m.perto.contains(k)) nomeComida(k)];
+  return [
+    if (falta.isNotEmpty) 'Só falta comprar ${nomeComida(falta.first)}.' else if (duvida.isNotEmpty) 'Confira se ainda tem ${junta([for (final k in duvida) nomeComida(k)])}.' else if (sem.isEmpty) 'Tem tudo na sua casa.',
+    if (sem.isNotEmpty) 'Se não tiver ${junta([for (final k in sem) nomeComida(k)])}, dá para fazer sem.',
+    if (perto.isNotEmpty) 'Usa ${junta(perto)}, que ${perto.length == 1 ? 'estraga' : 'estragam'} primeiro.',
+    if (m.fezForca && p != null) 'Você treinou força hoje. Esta comida tem ${nomeComida(p)}, que ajuda os músculos.',
+    if (m.emJejum) r.leve ? 'Você está em jejum. Comida leve é melhor para voltar a comer.' : 'Você está em jejum. Deixe esta para a segunda refeição.',
+    if (exame.isNotEmpty) exame,
+    if (m.evita.isNotEmpty) 'Não leva ${junta([for (final e in m.evita) restricoes[e]!.toLowerCase()])}, como você pediu.',
   ];
 }
 
@@ -55,7 +74,7 @@ enum Quando { hoje, depois, mercado, atencao }
     if (exame.isNotEmpty) exame,
     if (novos.isNotEmpty) 'Traz ${_min(novos)}, que ainda não apareceu hoje.',
     if (m.emJejum) r.leve ? 'Leve, boa para sair do jejum.' : 'Melhor na segunda refeição depois do jejum.',
-    temEmCasa(r),
+    temEmCasa(r, m),
   ].join(' ');
   if (serveJa && (!m.emJejum || r.leve)) return (quando: Quando.hoje, selo: 'Dá para fazer hoje', texto: texto);
   return (

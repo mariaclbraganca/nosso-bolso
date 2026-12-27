@@ -9,6 +9,7 @@ import '../sheets/comum.dart';
 import 'widgets/form_meta_sheet.dart';
 import 'widgets/meta_aporte_sheet.dart';
 import 'widgets/metas_card.dart';
+import '../../ui/components/acima_do_teclado.dart';
 
 class MetasTab extends ConsumerWidget {
   const MetasTab({super.key});
@@ -48,7 +49,7 @@ class MetasTab extends ConsumerWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => const FormMetaSheet(),
+      builder: (_) => const AcimaDoTeclado(child: FormMetaSheet()),
     );
     if (res == true) ref.invalidate(metasProvider);
   }
@@ -61,7 +62,7 @@ class MetasTab extends ConsumerWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => MetaAporteSheet(meta: meta),
+      builder: (_) => AcimaDoTeclado(child: MetaAporteSheet(meta: meta)),
     );
   }
 

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/app_navigator.dart';
+import '../../core/services/notification_service.dart';
+import '../cuidar/alimentacao/despensa/vigias.dart' show avisoDeComerProvider;
+import '../cuidar/alimentacao/navegacao.dart';
 import '../cuidar/exercicios/aviso_treino.dart';
 import '../cuidar/exercicios/exercicios_screen.dart';
 import '../lancar/lancar.dart';
@@ -32,6 +35,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   void initState() {
     super.initState();
     registrarDestinos(_abrir);
+    WidgetsBinding.instance.addPostFrameCallback((_) => NotificationService.abrirPeloAviso());
   }
 
   @override
@@ -66,6 +70,12 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       case Destino.alimentacao:
         modulo(Modulo.alimentacao);
         ref.read(abaAlimentacaoProvider.notifier).state = 0;
+      case Destino.comer || Destino.cozinhar:
+        modulo(Modulo.alimentacao);
+        ref.read(abaAlimentacaoProvider.notifier).state = 0;
+        ref.read(tipoComidaProvider.notifier).state = null;
+        ref.read(trocaIdeiaProvider.notifier).state = 0;
+        ref.irComida(d == Destino.comer ? TelaComida.comer : TelaComida.cozinhar);
       case Destino.jejum:
         modulo(Modulo.alimentacao);
         ref.read(abaAlimentacaoProvider.notifier).state = 2;
@@ -81,6 +91,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     final modulo = ref.watch(moduloProvider);
     ref.watch(sincroniaFamiliaProvider); // aparelhos da família sempre iguais
     ref.watch(conviteTreinoProvider); // convite do dia, só para quem ligou
+    ref.watch(avisoDeComerProvider); // hora de comer, já com a comida
     ref.watch(avisoPodeGastarProvider); // aviso das 11h30 com o pode gastar
     return PopScope(
       canPop: modulo == null,

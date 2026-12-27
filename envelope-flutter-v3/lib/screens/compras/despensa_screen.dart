@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../core/cuidar/alimentos.dart' show itensDespensa;
 import '../../core/providers/casa_provider.dart';
 import '../../core/providers/compras_provider.dart';
 import '../../core/services/api_service.dart';
@@ -69,8 +68,8 @@ class FaltaEmCasa extends ConsumerWidget {
 
   Future<void> _comprei(WidgetRef ref, List<String> itens) async {
     try {
-      await ref.read(casaProvider.notifier).marcar({for (final k in itens) k: true});
-      avisar(itens.length == 1 ? '${itensDespensa[itens.first]} voltou para a despensa.' : 'Tudo voltou para a despensa.');
+      await ref.read(casaProvider.notifier).marcar({for (final k in itens) k: {'tem': true}});
+      avisar(itens.length == 1 ? '${ref.read(casaProvider).valueOrNull?.nome(itens.first)} voltou para a despensa.' : 'Tudo voltou para a despensa.');
     } catch (e) {
       avisar('Não consegui salvar. ${mensagemErro(e)}', erro: true);
     }
@@ -78,7 +77,7 @@ class FaltaEmCasa extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final falta = [for (final k in ref.watch(casaProvider).valueOrNull?.faltando ?? const <String>[]) if (itensDespensa.containsKey(k)) k];
+    final casa = ref.watch(casaProvider).valueOrNull ?? const Casa({}), falta = casa.faltando;
     if (falta.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: NBSpacing.l),
@@ -86,7 +85,7 @@ class FaltaEmCasa extends ConsumerWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('Acabou em casa', style: NBText.secao),
           for (final (i, k) in falta.indexed)
-            Linha(itensDespensa[k]!, traco: i > 0, fim: TextButton(onPressed: () => _comprei(ref, [k]), child: const Text('Comprei'))),
+            Linha(casa.nome(k), traco: i > 0, fim: TextButton(onPressed: () => _comprei(ref, [k]), child: const Text('Comprei'))),
           if (falta.length > 1) BotaoSecundario(rotulo: 'Comprei tudo', onPressed: () => _comprei(ref, falta)),
         ]),
       ),

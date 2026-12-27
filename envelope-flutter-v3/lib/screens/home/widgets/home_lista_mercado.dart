@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/cuidar/alimentos.dart' show itensDespensa, junta;
+import '../../../core/cuidar/alimentos.dart' show junta;
 import '../../../core/providers/casa_provider.dart';
 import '../../../ui/components/nb_components.dart';
 import '../../../ui/theme/nb_theme.dart';
@@ -12,7 +12,7 @@ class HomeListaMercado extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final falta = [for (final k in ref.watch(casaProvider).valueOrNull?.faltando ?? const <String>[]) if (itensDespensa[k] != null) itensDespensa[k]!];
+    final casa = ref.watch(casaProvider).valueOrNull ?? const Casa({}), falta = [for (final k in casa.faltando) casa.nome(k)];
     if (falta.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: NBSpacing.m),

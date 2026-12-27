@@ -14,6 +14,7 @@ import 'widgets/patrimonio_pin_sheet.dart';
 import 'widgets/patrimonio_meta_card.dart';
 import 'package:nosso_bolso_v3/screens/planos/simulador_realocacao_screen.dart';
 import '../../../core/providers/fixos_provider.dart';
+import '../../ui/components/acima_do_teclado.dart';
 
 /// "Poupança · Nubank · 0,85% a.m." — tipo, banco e rendimento quando houver.
 String subtituloConta(Map<String, dynamic> c) {
@@ -37,7 +38,7 @@ class PatrimonioTab extends ConsumerWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => const PatrimonioPinSheet(),
+      builder: (_) => const AcimaDoTeclado(child: PatrimonioPinSheet()),
     );
   }
 
@@ -49,7 +50,7 @@ class PatrimonioTab extends ConsumerWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => FormPatrimonioSheet(contaParaEditar: conta),
+      builder: (_) => AcimaDoTeclado(child: FormPatrimonioSheet(contaParaEditar: conta)),
     );
   }
 

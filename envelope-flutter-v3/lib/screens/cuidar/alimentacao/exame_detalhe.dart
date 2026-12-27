@@ -19,8 +19,8 @@ class DetalheExame extends ConsumerWidget {
     if (h.isEmpty) return const TopoComida('Meus exames', para: TelaComida.exames);
     final x = marcadores[k]!, r = h.last.$2, ajuda = m.exames.alvos.contains(k), c = m.exames.comparar(k);
     final emCasa = [
-      for (final d in m.casa.itens)
-        if (x.alimentos.any((a) => alimentos[a]!.despensa == d) && contem({d: 1}, m.eu.evita).isEmpty) itensDespensa[d]!,
+      for (final a in x.alimentos)
+        if (contem({a: 1}, m.eu.evita).isEmpty) for (final k in m.casa.doPrato(a)) m.casa.nome(k),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TopoComida(x.nome, para: TelaComida.exames),

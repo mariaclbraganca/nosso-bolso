@@ -36,7 +36,7 @@ void main() {
     expect((refeicoesMandadas(api).single as Map)['i'], {'arroz': 4.0, 'feijao': 1.0, 'ovos': 2.0});
     expect(find.text('Acabou algum destes?'), findsOneWidget);
     await tocar(t, find.text('Ovos'));
-    expect(api.ultima('despensa'), {'ovos': false});
+    expect(api.ultima('alimentos'), {'ovos': {'tem': false}});
     expect(c.read(casaProvider).valueOrNull!.faltando, ['ovos']);
   });
 
@@ -153,9 +153,14 @@ void main() {
     final api = pronta();
     final c = await abrirComida(t, api);
     await tocar(t, find.text('Despensa'));
+    await tocar(t, find.text('Ver o que tem em casa'));
+    await tocar(t, find.text('Carnes e ovos'));
     await tocar(t, find.text('Ovos'));
-    expect(api.ultima('despensa'), {'ovos': false});
-    expect(find.text('Ovos\nacabou'), findsOneWidget);
+    expect(api.ultima('alimentos'), {'ovos': {'tem': false}});
+    expect(find.text('1 para comprar'), findsOneWidget);
+    await t.pump(const Duration(seconds: 6));
+    await assentar(t);
+    await tocar(t, find.text('Arroz e grãos'));
     api.semInternet = true;
     await tocar(t, find.text('Arroz'));
     expect(c.read(casaProvider).valueOrNull!.tem('arroz'), isTrue, reason: 'não guardou, então volta');
@@ -199,7 +204,7 @@ void main() {
 
   testWidgets('nada de dinheiro nem de culpa em nenhuma tela', (t) async {
     final c = await abrirComida(t, pronta(), contas: 9);
-    for (final x in [TelaComida.hoje, TelaComida.despensa, TelaComida.semana, TelaComida.meu]) {
+    for (final x in [TelaComida.hoje, TelaComida.despensa, TelaComida.comer, TelaComida.tipoComida, TelaComida.casaTem, TelaComida.mercado, TelaComida.semana, TelaComida.meu]) {
       c.read(telaComidaProvider.notifier).state = x;
       await assentar(t);
       expect(find.textContaining(r'R$'), findsNothing);

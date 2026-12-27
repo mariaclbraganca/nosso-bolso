@@ -15,7 +15,7 @@ const int navPlanos = 3;
 
 /// Lugares que outras partes do app (notificações, atalhos do Início) abrem,
 /// trocando de módulo se preciso.
-enum Destino { modulos, financas, envelopes, contas, extrato, compras, alimentacao, jejum, exercicios }
+enum Destino { modulos, financas, envelopes, contas, extrato, compras, alimentacao, comer, cozinhar, jejum, exercicios }
 
 void Function(Destino)? _abrir;
 

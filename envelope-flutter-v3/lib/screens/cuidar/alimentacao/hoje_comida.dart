@@ -114,12 +114,12 @@ class _Acabou extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final aviso = ref.read(avisoComidaProvider.notifier);
+    final aviso = ref.read(avisoComidaProvider.notifier), casa = ref.watch(casaProvider).valueOrNull ?? const Casa({});
     return CartaoCuidar(titulo: 'Acabou algum destes?', filhos: [
       Text('Um toque e vai para a lista do mercado.', style: apoio),
-      Fichas({for (final d in itens) d: itensDespensa[d]!}, marcadas: const [], onTap: (d) {
-        aviso.state = (texto: 'Anotado: ${itensDespensa[d]} foi para a lista do mercado.', acabou: [for (final x in itens) if (x != d) x]);
-        tentar(() => ref.read(casaProvider.notifier).marcar({d: false}));
+      Fichas({for (final d in itens) d: casa.nome(d)}, marcadas: const [], onTap: (d) {
+        aviso.state = (texto: 'Anotado: ${casa.nome(d)} foi para a lista do mercado.', acabou: [for (final x in itens) if (x != d) x]);
+        tentar(() => ref.read(casaProvider.notifier).marcar({d: {'tem': false}}));
       }),
       LinkCuidar('Ainda tem tudo', onTap: () => aviso.state = null),
     ]);

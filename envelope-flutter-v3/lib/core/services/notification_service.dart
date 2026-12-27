@@ -48,6 +48,10 @@ class NotificationService {
   static void _onTap(NotificationResponse r) {
     final payload = r.payload ?? '';
     debugPrint('[Notification] tapped: $payload');
+    _abrirPor(payload);
+  }
+
+  static void _abrirPor(String payload) {
     switch (payload) {
       case payloadFechamentoDia:
         abrirFechamentoDia();
@@ -55,6 +59,10 @@ class NotificationService {
         abrirDestino(Destino.extrato);
       case 'nutricao':
         abrirDestino(Destino.alimentacao);
+      case 'comer':
+        abrirDestino(Destino.comer);
+      case 'cozinhar':
+        abrirDestino(Destino.cozinhar);
       case 'exercicios':
         abrirDestino(Destino.exercicios);
     }
@@ -65,6 +73,21 @@ class NotificationService {
     final d = await _plugin.getNotificationAppLaunchDetails();
     return (d?.didNotificationLaunchApp ?? false) &&
         d?.notificationResponse?.payload == payloadFechamentoDia;
+  }
+
+  static bool _viuAbertura = false;
+
+  /// App estava fechado e foi aberto por um aviso: leva ao lugar dele, uma vez.
+  /// O alarme das 23h30 tem o próprio caminho.
+  static Future<void> abrirPeloAviso() async {
+    if (kIsWeb || _viuAbertura) return;
+    _viuAbertura = true;
+    try {
+      final d = await _plugin.getNotificationAppLaunchDetails(), p = d?.notificationResponse?.payload ?? '';
+      if (d?.didNotificationLaunchApp == true && p != payloadFechamentoDia) _abrirPor(p);
+    } catch (e) {
+      debugPrint('[Notification] abertura: $e'); // sem o plugin (testes)
+    }
   }
 
   /// Alarme das 23h30: abre o lançamento com as compras a confirmar.

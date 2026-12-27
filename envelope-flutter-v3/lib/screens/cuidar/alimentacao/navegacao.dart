@@ -6,7 +6,16 @@ import '../../../ui/theme/nb_theme.dart';
 import '../pecas/icone.dart';
 import '../pecas/pecas.dart';
 
-enum TelaComida { hoje, despensa, registrar, semana, meu, lendo, prato, perguntas, retrato, exames, exameLendo, exameConferir, exameDetalhe, familia, receitas, receita, receitaEditar }
+enum TelaComida { hoje, despensa, registrar, semana, meu, lendo, prato, perguntas, retrato, exames, exameLendo, exameConferir, exameDetalhe, familia, receitas, receita, receitaEditar,
+  comer, tipoComida, ingredientes, semIngrediente, cozinhar, comidaPronta, compras, fotoCupom, cupomLendo, cupomConferir, cupomCaiu, escreverCompras, casaTem, mercado, comoAjudo }
+
+/// De cada tela da Despensa, para onde o voltar leva.
+const voltaDaDespensa = {
+  TelaComida.comer: TelaComida.despensa, TelaComida.tipoComida: TelaComida.comer, TelaComida.ingredientes: TelaComida.comer, TelaComida.semIngrediente: TelaComida.ingredientes,
+  TelaComida.cozinhar: TelaComida.ingredientes, TelaComida.comidaPronta: TelaComida.cozinhar, TelaComida.compras: TelaComida.despensa, TelaComida.fotoCupom: TelaComida.compras,
+  TelaComida.cupomLendo: TelaComida.despensa, TelaComida.cupomConferir: TelaComida.despensa, TelaComida.cupomCaiu: TelaComida.despensa, TelaComida.escreverCompras: TelaComida.compras,
+  TelaComida.casaTem: TelaComida.despensa, TelaComida.mercado: TelaComida.casaTem, TelaComida.comoAjudo: TelaComida.despensa,
+};
 
 final telaComidaProvider = StateProvider<TelaComida>((_) => TelaComida.hoje);
 
@@ -57,8 +66,18 @@ class Prato {
 
 final pratoProvider = StateProvider<Prato?>((_) => null);
 
+/// O tipo de comida pedido; null segue a hora do dia.
+final tipoComidaProvider = StateProvider<String?>((_) => null);
+
+/// O ingrediente que a pessoa disse que não tem.
+final semQualProvider = StateProvider<String>((_) => '');
+
+/// A frase da raposa na volta à Despensa, depois de guardar ou terminar.
+final recadoDespensaProvider = StateProvider<String?>((_) => null);
+
 extension IrComida on WidgetRef {
   void irComida(TelaComida t) {
+    if (t != TelaComida.despensa) read(recadoDespensaProvider.notifier).state = null;
     if (t != TelaComida.hoje) read(avisoComidaProvider.notifier).state = null;
     read(telaComidaProvider.notifier).state = t;
   }
@@ -99,7 +118,7 @@ class BarraComida extends ConsumerWidget {
         TelaComida.receitas || TelaComida.receita => TelaComida.despensa,
         TelaComida.exames || TelaComida.exameDetalhe || TelaComida.retrato => TelaComida.meu,
         TelaComida.familia => TelaComida.hoje,
-        _ => t,
+        _ => voltaDaDespensa.containsKey(t) ? TelaComida.despensa : t,
       };
 
   @override

@@ -1,6 +1,8 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'espera_comprovante.dart';
 import '../../core/plano/plano_mes.dart';
 import '../../core/providers/plano_provider.dart';
 import '../../core/providers/usuarios_provider.dart';
@@ -108,22 +110,18 @@ Future<void> pagarParteDialogo(BuildContext context, Map<String, dynamic> c) asy
 /// sem ela, o Gemini Decision 2 escolhe entre as [pendentes] e o usuário confirma.
 Future<void> lerComprovante(BuildContext context, WidgetRef ref, List<Map<String, dynamic>> pendentes,
     {Map<String, dynamic>? fixa}) async {
-  final arq = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1800);
+  final arq = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1280);
   if (arq == null || !context.mounted) return;
   final bytes = await arq.readAsBytes();
   final mime = arq.mimeType ?? (arq.name.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg');
-  avisar('Lendo o comprovante…');
-  final dados = await ComprovanteService.ler(bytes, mime);
+  final lido = await esperarLeitura(context, _lerEEscolher(bytes, mime, pendentes, fixa));
   if (!context.mounted) return;
-  if (dados == null) {
-    avisar('Não consegui ler o comprovante. Informe o valor à mão.', erro: true);
+  if (lido == null) {
+    avisar(fixa != null ? 'O comprovante não foi lido. Informe o valor.' : 'O comprovante não foi lido. Toque na conta para registrar o pagamento.');
     if (fixa != null) await pagarParteDialogo(context, fixa);
     return;
   }
-  final escolha = fixa != null
-      ? (conta: fixa, confianca: 1.0, porIa: false)
-      : await ComprovanteService.escolherConta(dados, pendentes);
-  if (!context.mounted) return;
+  final (dados, escolha) = lido;
   final conta = await _confirmar(context, dados, escolha, pendentes);
   if (conta == null || !context.mounted) return;
   final fam = ref.read(perfilUsuarioLogadoProvider).valueOrNull?['familia_id'] as String? ?? '';
@@ -131,6 +129,13 @@ Future<void> lerComprovante(BuildContext context, WidgetRef ref, List<Map<String
   if (!guardou) avisar('Pagamento registrado, mas o arquivo do comprovante não foi guardado.');
   final valor = dados.valor > _falta(conta) ? _falta(conta) : dados.valor;
   await _pagar(ref, conta, valor);
+}
+
+Future<(DadosComprovante, ContaDoComprovante?)?> _lerEEscolher(
+    Uint8List bytes, String mime, List<Map<String, dynamic>> pendentes, Map<String, dynamic>? fixa) async {
+  final dados = await ComprovanteService.ler(bytes, mime);
+  if (dados == null) return null;
+  return (dados, fixa != null ? (conta: fixa, confianca: 1.0, porIa: false) : await ComprovanteService.escolherConta(dados, pendentes));
 }
 
 /// "Comprovante de R$ X para Fulano → Conta Y". Devolve a conta confirmada.

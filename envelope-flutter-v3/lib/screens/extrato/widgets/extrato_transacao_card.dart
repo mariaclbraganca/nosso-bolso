@@ -5,6 +5,7 @@ import '../../../core/constants.dart';
 import '../../../ui/components/nb_components.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../edit_transacao_sheet.dart';
+import '../../../ui/components/acima_do_teclado.dart';
 
 /// Card individual para exibir uma transação no estilo papel e tinta
 class ExtratoTransacaoCard extends ConsumerWidget {
@@ -126,7 +127,7 @@ class ExtratoTransacaoCard extends ConsumerWidget {
           context: context,
           isScrollControlled: true,
           useSafeArea: true,
-          builder: (_) => EditTransacaoSheet(transacao: transacao),
+          builder: (_) => AcimaDoTeclado(child: EditTransacaoSheet(transacao: transacao)),
         ),
         child: Row(
           children: [

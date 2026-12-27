@@ -15,6 +15,7 @@ import '../sheets/comum.dart';
 import 'widgets/form_conta_sheet.dart';
 import 'widgets/form_fixo_sheet.dart';
 import 'sheet_pagamento_conta.dart';
+import '../../ui/components/acima_do_teclado.dart';
 
 /// Ações da aba Contas: pagar (tudo ou parte), fatura do cartão, excluir, nova conta.
 class ContasAcoes {
@@ -137,7 +138,7 @@ class ContasAcoes {
       isScrollControlled: true,
       backgroundColor: NBColors.cartao,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (_) => sheet,
+      builder: (_) => AcimaDoTeclado(child: sheet),
     );
     recarregarBoletos(ref);
   }

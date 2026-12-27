@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/cuidar/alimentos.dart';
 import '../../../core/plano/falas.dart' show AcaoFala;
 import '../../../core/providers/casa_provider.dart';
 import '../../../core/providers/comida_provider.dart' show contasDaSemanaProvider;
@@ -88,7 +87,7 @@ class _EncontroFamiliaState extends ConsumerState<EncontroFamilia> {
         return ('O corpo e a comida', UnicornType.raposa, UnicornMood.celebrate, 'Vocês somaram ${f.somados} ${f.somados == 1 ? 'cuidado' : 'cuidados'} na semana, de ${f.meta}.', [
           BarraProgresso(f.meta == 0 ? 0 : f.somados / f.meta, NBColors.verde),
           const SizedBox(height: 12),
-          _conversa('Qual comida todos querem ter nesta semana?', casa == null ? null : faltaNaDespensa([for (final k in casa.faltando) itensDespensa[k] ?? k])),
+          _conversa('Qual comida todos querem ter nesta semana?', casa == null ? null : faltaNaDespensa([for (final k in casa.faltando) casa.nome(k)])),
         ]);
       case 3:
         return ('Um ponto de atenção', UnicornType.geronimo, UnicornMood.focus,

@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import '../constants.dart';
 import '../plano/plano_mes.dart' show CaixaDoMes;
 import 'gemini_decision_service.dart';
@@ -16,10 +18,7 @@ typedef ContaDoComprovante = ({Map<String, dynamic> conta, double confianca, boo
 class ComprovanteService {
   ComprovanteService._();
 
-  /// Lê o comprovante. Null se a IA não respondeu (o usuário escolhe a conta à mão).
-  static Future<DadosComprovante?> ler(Uint8List bytes, String mime) async {
-    try {
-      final resp = await GeminiKeyService.post({
+  static Map<String, dynamic> _pedido(Uint8List bytes, String mime, {required bool direto}) => {
         'contents': [
           {
             'parts': [
@@ -32,18 +31,45 @@ class ComprovanteService {
             ]
           }
         ],
-        'generationConfig': {'responseMimeType': 'application/json', 'temperature': 0},
-      }, timeout: const Duration(seconds: 40));
-      if (resp.statusCode != 200) return null;
-      final texto = (jsonDecode(resp.body) as Map)['candidates'][0]['content']['parts'][0]['text'] as String;
-      final j = jsonDecode(texto.trim()) as Map<String, dynamic>;
-      final valor = (j['valor'] as num?)?.toDouble();
-      if (valor == null || valor <= 0) return null;
-      return (valor: valor, data: j['data'] as String?, favorecido: (j['favorecido'] ?? '').toString());
-    } catch (e) {
-      debugPrint('Comprovante: leitura falhou: $e');
-      return null;
+        'generationConfig': {
+          'responseMimeType': 'application/json',
+          'temperature': 0,
+          // Ler três campos não pede raciocínio longo: sem ele, responde antes.
+          if (direto) 'thinkingConfig': {'thinkingBudget': 0},
+        },
+      };
+
+  /// Lê o comprovante. Insiste quando o serviço está ocupado. Null se não
+  /// respondeu (a pessoa informa à mão).
+  static Future<DadosComprovante?> ler(Uint8List bytes, String mime,
+      {Future<http.Response> Function(Map<String, dynamic> corpo)? enviar, Duration pausa = const Duration(seconds: 1)}) async {
+    final post = enviar ?? (c) => GeminiKeyService.post(c, timeout: const Duration(seconds: 25));
+    var direto = true;
+    for (var vez = 0; vez < 3; vez++) {
+      try {
+        final resp = await post(_pedido(bytes, mime, direto: direto));
+        if (resp.statusCode == 200) return _dados(resp.body);
+        if (resp.statusCode == 400 && direto) {
+          direto = false; // o serviço não aceitou a opção: pede do jeito antigo
+          continue;
+        }
+        if (resp.statusCode < 500) return null;
+      } catch (e) {
+        debugPrint('Comprovante: leitura falhou: $e');
+        if (e is! TimeoutException) return null;
+        if (vez > 0) return null; // duas esperas longas já bastam
+      }
+      if (vez < 2) await Future<void>.delayed(pausa * (vez + 1));
     }
+    return null;
+  }
+
+  static DadosComprovante? _dados(String corpo) {
+    final texto = (jsonDecode(corpo) as Map)['candidates'][0]['content']['parts'][0]['text'] as String;
+    final j = jsonDecode(texto.trim()) as Map<String, dynamic>;
+    final valor = (j['valor'] as num?)?.toDouble();
+    if (valor == null || valor <= 0) return null;
+    return (valor: valor, data: j['data'] as String?, favorecido: (j['favorecido'] ?? '').toString());
   }
 
   /// Conta paga pelo comprovante, entre as [pendentes]. O Decision 2 decide

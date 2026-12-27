@@ -48,7 +48,7 @@ Future<void> guardarPrato(BuildContext context, WidgetRef ref, Prato p) async {
   ref.irComida(TelaComida.hoje);
   ref.read(avisoComidaProvider.notifier).state = (
     texto: nova ? reagir(p.itens, fezForca: m.fezForca) : 'Pronto, ajustei.',
-    acabou: [if (nova) for (final d in {for (final k in p.itens.keys) alimentos[k]!.despensa}) if (d != null && m.casa.tem(d) == true) d],
+    acabou: [if (nova) for (final k in p.itens.keys) ...m.casa.doPrato(k)].take(8).toList(),
   );
   final cuidar = ref.read(cuidarProvider.notifier), api = ref.read(cuidarApiProvider), receitas = ref.read(receitasProvider.notifier);
   await cuidar.guardarDia(agora, {'refeicoes': l});

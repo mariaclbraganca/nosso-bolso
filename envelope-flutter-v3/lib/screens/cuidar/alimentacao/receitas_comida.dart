@@ -61,7 +61,7 @@ class ReceitasComida extends ConsumerWidget {
             borderRadius: BorderRadius.circular(20),
             child: InkWell(
               borderRadius: BorderRadius.circular(20),
-              onTap: () => verReceita(context, ref, m, r),
+              onTap: () => verReceita(ref, r),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

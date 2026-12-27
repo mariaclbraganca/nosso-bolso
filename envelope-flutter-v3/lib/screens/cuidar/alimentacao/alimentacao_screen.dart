@@ -1,9 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/comida_provider.dart';
+import '../../../core/providers/cozinha_provider.dart';
 import '../../../core/providers/cuidar_provider.dart';
+import '../../../core/providers/cupom_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../pecas/pecas.dart';
+import 'despensa/ajudas.dart';
+import 'despensa/casa_tem.dart';
+import 'despensa/comer.dart';
+import 'despensa/compras.dart';
+import 'despensa/conferir_cupom.dart';
+import 'despensa/cozinhar.dart';
+import 'despensa/escrever_compras.dart';
+import 'despensa/ingredientes.dart';
+import 'despensa/mercado.dart';
+import 'despensa/vigias.dart';
 import 'despensa_comida.dart';
 import 'entradas_comida.dart';
 import 'exame_conferir.dart';
@@ -33,7 +45,7 @@ class AlimentacaoScreen extends ConsumerWidget {
         TelaComida.retrato || TelaComida.exames => TelaComida.meu,
         TelaComida.exameLendo || TelaComida.exameConferir || TelaComida.exameDetalhe => TelaComida.exames,
         TelaComida.receita || TelaComida.receitaEditar => TelaComida.receitas,
-        _ => TelaComida.hoje,
+        _ => voltaDaDespensa[t] ?? TelaComida.hoje,
       };
 
   @override
@@ -47,8 +59,18 @@ class AlimentacaoScreen extends ConsumerWidget {
     if (t == TelaComida.exameConferir && lido == null) t = TelaComida.exames;
     final aberta = m?.caderno.where((r) => r.casa!.chave == ref.watch(receitaAbertaProvider)).firstOrNull;
     if (t == TelaComida.receita && aberta == null) t = TelaComida.receitas;
+    final receita = ref.watch(cozinhaProvider.select((c) => c.aberta));
+    if (receita == null && const {TelaComida.ingredientes, TelaComida.semIngrediente, TelaComida.cozinhar, TelaComida.comidaPronta}.contains(t)) t = TelaComida.comer;
+    if (const {TelaComida.cupomLendo, TelaComida.cupomConferir, TelaComida.cupomCaiu}.contains(t)) {
+      t = switch (ref.watch(cupomProvider.select((c) => c.estado))) {
+        EstadoCupom.nada => t == TelaComida.cupomLendo ? t : TelaComida.compras,
+        EstadoCupom.lendo => TelaComida.cupomLendo,
+        EstadoCupom.pronto => TelaComida.cupomConferir,
+        _ => TelaComida.cupomCaiu,
+      };
+    }
     final antes = primeira ? null : _antes(t, corrigindo: p?.indice != null);
-    const semBarra = {TelaComida.perguntas, TelaComida.lendo, TelaComida.prato, TelaComida.exameLendo, TelaComida.exameConferir, TelaComida.receitaEditar};
+    const semBarra = {TelaComida.perguntas, TelaComida.lendo, TelaComida.prato, TelaComida.exameLendo, TelaComida.exameConferir, TelaComida.receitaEditar, TelaComida.escreverCompras};
 
     return PopScope(
       canPop: antes == null,
@@ -59,10 +81,16 @@ class AlimentacaoScreen extends ConsumerWidget {
         backgroundColor: CorCuidar.neutro,
         body: SafeArea(
           bottom: false,
-          child: m == null
+          child: VigiasDaCozinha(
+            child: m == null
               ? _Abrindo(falhou: ref.watch(cuidarProvider).hasError)
               : SingleChildScrollView(
-                  key: ValueKey((t, t == TelaComida.perguntas ? ref.watch(perguntaProvider).n : 0)),
+                  key: ValueKey((t, switch (t) {
+                    TelaComida.perguntas => ref.watch(perguntaProvider).n,
+                    TelaComida.cozinhar => ref.watch(cozinhaProvider).passo,
+                    TelaComida.comer => ref.watch(trocaIdeiaProvider),
+                    _ => 0,
+                  })),
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                   child: Center(
                     child: ConstrainedBox(
@@ -85,10 +113,26 @@ class AlimentacaoScreen extends ConsumerWidget {
                         TelaComida.receitas => ReceitasComida(m),
                         TelaComida.receita => ReceitaAberta(m, aberta!),
                         TelaComida.receitaEditar => EditarReceita(m, ref.watch(rascunhoReceitaProvider)),
+                        TelaComida.comer => Comer(m),
+                        TelaComida.tipoComida => EscolherTipo(m),
+                        TelaComida.ingredientes => Ingredientes(m, receita!),
+                        TelaComida.semIngrediente => SemIngrediente(m),
+                        TelaComida.cozinhar => Cozinhar(m, receita!),
+                        TelaComida.comidaPronta => ComidaPronta(m, receita!),
+                        TelaComida.compras => const GuardarCompras(),
+                        TelaComida.fotoCupom => const FotoCupom(),
+                        TelaComida.cupomLendo => const LendoCupom(),
+                        TelaComida.cupomConferir => ConferirCupom(m),
+                        TelaComida.cupomCaiu => const CupomCaiu(),
+                        TelaComida.escreverCompras => EscreverCompras(m),
+                        TelaComida.casaTem => CasaTem(m),
+                        TelaComida.mercado => ListaDoMercado(m),
+                        TelaComida.comoAjudo => ComoAjudo(m),
                       },
                     ),
                   ),
                 ),
+          ),
         ),
         bottomNavigationBar: m == null || semBarra.contains(t) ? null : BarraComida(onRegistrar: () => anotar(ref, m)),
       ),

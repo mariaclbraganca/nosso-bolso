@@ -3,12 +3,17 @@
 library;
 
 import 'alimentos.dart';
+import 'despensa/comidas.dart' as c show comidas;
+import 'despensa/preparo.dart';
+import 'despensa/receitas_guiadas.dart';
 import 'exames.dart';
+
+export 'despensa/receitas_guiadas.dart';
 
 const momentos = {'cafe': 'Café da manhã', 'almoco': 'Almoço', 'lanche': 'Lanche', 'jantar': 'Jantar'};
 
 class Receita {
-  const Receita(this.nome, this.itens, this.minutos, this.passos, {this.leve = false, this.casa});
+  const Receita(this.nome, this.itens, this.minutos, this.passos, {this.leve = false, this.casa, this.guia});
   final String nome;
   final Itens itens;
   final int minutos;
@@ -17,6 +22,9 @@ class Receita {
 
   /// Preenchido quando é do caderno da família.
   final ReceitaCasa? casa;
+
+  /// Preenchido quando o app ensina passo a passo.
+  final Guia? guia;
 
   Set<Grupo> get grupos => gruposDe(itens);
   bool get proteina => grupos.contains(Grupo.proteina);
@@ -30,17 +38,6 @@ class ReceitaCasa {
   final List<String> momentos, naoReconhecidos;
   final int serve, feita;
 }
-
-const receitasBase = [
-  Receita('Frango grelhado, arroz e legumes', {'frango': 1, 'arroz': 4, 'legumes': 3}, 20,
-      ['Tempere o frango com sal, alho e limão.', 'Grelhe por uns 5 minutos de cada lado, até não ter parte rosada.', 'Refogue os legumes na mesma frigideira e sirva com o arroz.']),
-  Receita('Ovos mexidos com legumes', {'ovos': 2, 'legumes': 3}, 10, ['Refogue os legumes picados até ficarem macios.', 'Junte os ovos batidos e mexa em fogo baixo até firmarem.'], leve: true),
-  Receita('Arroz, feijão e ovo', {'arroz': 4, 'feijao': 1, 'ovos': 1}, 10, ['Aqueça o arroz e o feijão.', 'Frite ou cozinhe o ovo até a gema firmar.']),
-  Receita('Iogurte com fruta e aveia', {'iogurte': 1, 'fruta': 1, 'aveia': 2}, 3, ['Pique a fruta.', 'Misture com o iogurte e cubra com a aveia.'], leve: true),
-  Receita('Arroz e feijão com legumes', {'arroz': 4, 'feijao': 1, 'legumes': 3}, 15, ['Cozinhe os legumes no vapor ou refogue com alho.', 'Sirva com o arroz e o feijão bem quentes.']),
-  Receita('Sopa de legumes', {'sopa': 2}, 30, ['Refogue alho e cebola.', 'Junte os legumes picados e água até cobrir.', 'Cozinhe até ficarem macios e acerte o sal.']),
-  Receita('Fruta com aveia', {'fruta': 1, 'aveia': 2}, 2, ['Pique a fruta e cubra com a aveia.'], leve: true),
-];
 
 final _tempero = RegExp(r'\bsal\b|alho|cebola|pimenta|oregano|cheiro|salsinha|limao|\bagua\b|tempero|acafrao|curcuma|canela|coentro|vinagre');
 
@@ -63,7 +60,7 @@ Receita receitaDaCasa(Map<String, dynamic> m) {
 /// Tudo que a escolha leva em conta. Ligação desligada chega aqui como "não".
 class Momento {
   const Momento({required this.hora, this.tem = const {}, this.evita = const [], this.naoGosta = const [], this.gruposHoje = const {}, this.feitas = const [],
-      this.emJejum = false, this.fezForca = false, this.diaDeForca = false, this.semanaCheia = false, this.alvos = const [], this.mesExame, this.freio = '', this.anticoagulante = false});
+      this.emJejum = false, this.fezForca = false, this.diaDeForca = false, this.semanaCheia = false, this.alvos = const [], this.mesExame, this.freio = '', this.anticoagulante = false, this.comidas, this.perto = const {}, this.recentes = const {}});
   final int hora;
   final Set<String> tem;
   final List<String> evita, naoGosta, feitas, alvos;
@@ -71,6 +68,34 @@ class Momento {
   final bool emJejum, fezForca, diaDeForca, semanaCheia, anticoagulante;
   final String? mesExame;
   final String freio;
+
+  /// Despensa detalhada: true tem, false acabou, null ninguém sabe mais.
+  final Map<String, bool?>? comidas;
+
+  /// Alimentos perto de estragar, e comidas dos últimos dias.
+  final Set<String> perto, recentes;
+
+  /// Falta mesmo? Na dúvida, a raposa só pede para conferir.
+  bool _nao(String k) {
+    final x = c.comidas[k], dispensa = dispensaveis.contains(k) || x?.grupo == 'tempero';
+    if (comidas == null) return !dispensa && !tem.contains(alimentos[x?.prato]?.despensa);
+    return comidas!.containsKey(k) ? comidas![k] == false && !dispensa : !dispensa;
+  }
+
+  /// O que não tem (ou nunca apareceu) mas não impede a comida.
+  List<String> daSem(Receita r) => [
+        for (final k in r.guia?.ing.keys ?? const <String>[])
+          if (comidas != null && !_nao(k) && (comidas!.containsKey(k) ? comidas![k] == false : c.comidas[k]?.grupo != 'tempero')) k,
+      ];
+
+  /// Pode dizer "tem tudo em casa" sem medo de errar.
+  bool temTudo(Receita r) => falta(r).isEmpty && conferir(r).isEmpty && daSem(r).isEmpty;
+
+  /// O principal da receita que talvez não tenha mais.
+  List<String> conferir(Receita r) => [
+        for (final k in r.guia?.ing.keys ?? const <String>[])
+          if (comidas?.containsKey(k) == true && comidas![k] == null && !dispensaveis.contains(k) && c.comidas[k]?.grupo != 'tempero') k,
+      ];
 
   /// A próxima refeição do dia que ainda não foi registrada.
   String? get proxima {
@@ -82,25 +107,50 @@ class Momento {
   static const _parecidos = {'frango': ['frango', 'carne'], 'legumes': ['legumes', 'salada', 'sopa'], 'iogurte': ['iogurte', 'leite', 'queijo'], 'fruta': ['fruta', 'banana']};
   List<String> desgosta(Receita r) => [for (final n in naoGosta) if ((_parecidos[n] ?? [n]).any(r.itens.containsKey)) n];
   bool pode(Receita r) => contem(r.itens, evita).isEmpty && desgosta(r).isEmpty;
-  List<String> falta(Receita r) => [for (final d in r.despensa) if (!tem.contains(d)) d];
+  List<String> falta(Receita r) => r.guia != null ? [for (final k in r.guia!.ing.keys) if (_nao(k)) k] : [for (final d in r.despensa) if (!tem.contains(d)) d];
   List<String> alvosDe(Receita r) => [for (final k in alvos) if (marcadores[k]!.alimentos.any(r.itens.containsKey)) k];
   Set<Grupo> novos(Receita r) => r.grupos.difference(gruposHoje);
 }
 
-/// As receitas possíveis agora, da melhor para a menos indicada.
-List<Receita> planejar(Momento m, List<Receita> todas) {
+/// O quanto uma receita combina com este momento da pessoa.
+double notaDe(Momento m, Receita r) {
   final q = m.proxima, cedo = q == refeicoes[0] || q == refeicoes[2];
-  double nota(Receita r) =>
-      m.novos(r).length +
+  return m.novos(r).length +
       (m.fezForca && r.proteina ? 2 : 0) +
       ((m.emJejum || cedo) == r.leve ? 1.5 : 0) +
       (r.casa == null ? 0 : q == null || r.casa!.momentos.any((x) => momentos[x] == q) ? 1 : -4) +
-      m.alvosDe(r).length * 1.5;
-  final l = [for (final r in todas) if (r.itens.isNotEmpty && m.pode(r) && m.falta(r).isEmpty) (r, nota(r))];
-  final ordem = {for (var i = 0; i < l.length; i++) l[i].$1: i};
-  l.sort((a, b) => a.$2 == b.$2 ? ordem[a.$1]!.compareTo(ordem[b.$1]!) : b.$2.compareTo(a.$2));
-  return [for (final x in l) x.$1];
+      m.alvosDe(r).length * 1.5 +
+      (r.guia?.ing.keys.any(m.perto.contains) == true ? 1.5 : 0) + // o que estraga primeiro sai primeiro
+      (r.minutos <= 20 ? .5 : 0) -
+      m.conferir(r).length -
+      m.daSem(r).length * .5 -
+      (m.recentes.contains(r.nome) ? 3 : 0);
 }
+
+List<Receita> _emOrdem(Momento m, Iterable<Receita> l, double Function(Receita) nota) {
+  final n = [for (final (i, r) in l.indexed) (r, nota(r), i)]..sort((a, b) => a.$2 == b.$2 ? a.$3.compareTo(b.$3) : b.$2.compareTo(a.$2));
+  return [for (final x in n) x.$1];
+}
+
+/// As receitas possíveis agora, da melhor para a menos indicada.
+List<Receita> planejar(Momento m, List<Receita> todas) =>
+    _emOrdem(m, todas.where((r) => r.itens.isNotEmpty && m.pode(r) && m.falta(r).isEmpty), (r) => notaDe(m, r));
+
+const tiposComida = {
+  'semfogo': ('Hoje não consigo cozinhar', 'Sem fogão e quase sem louça'),
+  'sempre': ('Comer o de sempre', 'As comidas que você já guardou'),
+  'rapido': ('Pronto em até 20 minutos', 'Comida rápida, com fogão'),
+  'refeicao': ('Almoço ou jantar', 'Prato completo'),
+  'leve': ('Comida leve', 'Para quem quer comer pouco'),
+  'lanche': ('Lanche', 'Para comer entre as refeições'),
+};
+String tipoDaHora(int h) => const ['Almoço', 'Jantar'].contains(refeicaoDaHora(h)) ? 'refeicao' : 'lanche';
+
+/// As comidas que o app ensina, do tipo pedido. Aceita faltar um ingrediente.
+List<Receita> escolher(Momento m, String tipo, {List<String> sempre = const []}) => m.comidas?.isEmpty == true ? const [] : _emOrdem(
+    m,
+    receitasBase.where((r) => (tipo == 'sempre' ? sempre.contains(r.nome) : r.guia!.tipos.contains(tipo)) && m.pode(r) && m.falta(r).length < 2),
+    (r) => notaDe(m, r) - m.falta(r).length * 10 + (tipo == 'sempre' && m.recentes.contains(r.nome) ? 3 : 0));
 
 /// Ingredientes que o app não controla na despensa.
 List<String> conferirEmCasa(Receita r) => [

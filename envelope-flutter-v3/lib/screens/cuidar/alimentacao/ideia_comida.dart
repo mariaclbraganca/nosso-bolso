@@ -5,9 +5,9 @@ import '../../../core/cuidar/cardapio.dart';
 import '../../../core/cuidar/cardapio_textos.dart';
 import '../../../core/providers/comida_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
-import '../pecas/folha.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
+import 'despensa/comer.dart' show aprenderReceita;
 import 'navegacao.dart';
 
 /// Abre o prato já preenchido com a receita, para a pessoa conferir.
@@ -17,27 +17,13 @@ void comiReceita(WidgetRef ref, MinhaComida m, Receita r) {
   ref.irComida(TelaComida.prato);
 }
 
-void verReceita(BuildContext context, WidgetRef ref, MinhaComida m, Receita r) {
+/// Receita da família abre no caderno; as do app são ensinadas passo a passo.
+void verReceita(WidgetRef ref, Receita r) {
   if (r.casa != null) {
     ref.read(receitaAbertaProvider.notifier).state = r.casa!.chave;
     return ref.irComida(TelaComida.receita);
   }
-  var pessoas = (m.casa.moradores.length + 1).clamp(1, 8);
-  abrirFolha(context, r.nome, (c, mudar) => [
-        Text('Cerca de ${r.minutos} minutos', style: apoio),
-        const SizedBox(height: 8),
-        Passador('$pessoas ${pessoas == 1 ? 'pessoa' : 'pessoas'}',
-            menos: pessoas > 1 ? () => mudar(() => pessoas--) : null, mais: pessoas < 8 ? () => mudar(() => pessoas++) : null),
-        for (final e in r.itens.entries) Linha(alimentos[e.key]!.nome, fim: Text(medida(e.key, e.value * pessoas), style: NBText.corpo)),
-        const SizedBox(height: 8),
-        Pontos(r.passos, numerados: true),
-        if (!m.emJejum)
-          BotaoLargo('Já comi', tipo: TipoBotao.principal, onTap: () {
-            Navigator.pop(c);
-            comiReceita(ref, m, r);
-          }),
-        BotaoLargo('Fechar', onTap: () => Navigator.pop(c)),
-      ]);
+  aprenderReceita(ref, r);
 }
 
 class Passador extends StatelessWidget {
@@ -71,7 +57,7 @@ class IdeiaComida extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final q = m.momento.proxima, l = m.ideias, r = l.isEmpty ? null : l[ref.watch(trocaIdeiaProvider) % l.length];
     final titulo = m.emJejum ? 'Para quando o jejum terminar' : q == null ? 'Se bater fome' : 'Ideia para o ${q.toLowerCase()}';
-    final vazia = m.casa.itens.isEmpty && m.casa.faltando.isEmpty;
+    final vazia = m.casa.lista.isEmpty;
     return CartaoCuidar(titulo: titulo, filhos: [
       if (r == null) ...[
         Text(
@@ -84,9 +70,9 @@ class IdeiaComida extends ConsumerWidget {
       ] else ...[
         Text(r.nome, style: grande),
         Text('Cerca de ${r.minutos} minutos', style: apoio),
-        Destaque('Por que isso?', filho: Pontos(porque(m.momento, r))),
+        Destaque('Por que isso?', filho: Pontos(r.guia == null ? porque(m.momento, r) : motivos(m.momento, r))),
         MeuPrato(m, r),
-        BotaoLargo('Ver como faz', tipo: TipoBotao.principal, onTap: () => verReceita(context, ref, m, r)),
+        BotaoLargo('Ver como faz', tipo: TipoBotao.principal, onTap: () => verReceita(ref, r)),
         BotaoLargo('Uma panela, o prato de cada um', onTap: () => ref.irComida(TelaComida.familia)),
         Wrap(alignment: WrapAlignment.center, children: [
           if (l.length > 1) TextButton(onPressed: () => ref.read(trocaIdeiaProvider.notifier).state++, child: const Text('Outra ideia')),
@@ -119,7 +105,7 @@ class PratoDaFamilia extends ConsumerWidget {
       const SizedBox(height: 12),
       CartaoCuidar(titulo: r.nome, filhos: [
         Text('Cerca de ${r.minutos} minutos, para todos', style: apoio),
-        BotaoLargo('Ver como faz', onTap: () => verReceita(context, ref, m, r)),
+        BotaoLargo('Ver como faz', onTap: () => verReceita(ref, r)),
       ]),
       CartaoCuidar(titulo: 'O seu prato', filhos: [Pontos(meuPrato(m.momento, r))]),
       if (atencao.isNotEmpty) CartaoCuidar(titulo: 'Atenção na mesa', cor: NBColors.ambarClaro, filhos: [Pontos(atencao)]),

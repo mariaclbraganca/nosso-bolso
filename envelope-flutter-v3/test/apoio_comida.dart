@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nosso_bolso_v3/core/cuidar/alimentos.dart';
+import 'package:nosso_bolso_v3/core/cuidar/despensa/comidas.dart';
 import 'package:nosso_bolso_v3/core/cuidar/horarios.dart';
 import 'package:nosso_bolso_v3/core/providers/comida_provider.dart';
 import 'package:nosso_bolso_v3/core/services/aparelho_cuidar.dart';
@@ -43,7 +44,12 @@ class AparelhoFalso extends AparelhoCuidar {
 
 String diaTexto([int atras = 0]) => chaveDia(somaDias(soDia(DateTime.now()), -atras));
 
-Map<String, dynamic> casaCheia({Iterable<String>? tem}) => {
+Map<String, dynamic> casaCheia({Iterable<String>? tem, Map<String, dynamic> mais = const {}}) => {
+      'alimentos': {
+        for (final k in const ['ovos', 'frango', 'carne-bovina', 'feijao', 'arroz', 'cenoura', 'tomate', 'alface', 'batata', 'iogurte', 'banana', 'maca', 'aveia', 'leite', 'queijo-mussarela', 'pao-de-forma'])
+          k: {'tem': (tem ?? itensDespensa.keys).contains(alimentos[comidas[k]!.prato]!.despensa) || (tem == null && alimentos[comidas[k]!.prato]!.despensa == null), 'em': diaTexto()},
+        ...mais,
+      },
       'despensa': {for (final k in itensDespensa.keys) k: {'tem': (tem ?? itensDespensa.keys).contains(k), 'em': diaTexto(), 'origem': 'cupom', 'duvida': false}},
       'mesa': <dynamic>[],
       'moradores': [

@@ -39,7 +39,8 @@ class CuidarApi {
   static List<Map<String, dynamic>> _lista(Object? r) => [for (final x in r as List) (x as Map).cast<String, dynamic>()];
 
   Future<Map<String, dynamic>> casa() async => _mapa(await _pedir('GET', '/cuidar/casa'));
-  Future<void> marcarDespensa(Map<String, bool> itens) => _pedir('PATCH', '/cuidar/casa/despensa', itens);
+  /// {batata: {tem: true, quanto: 2000}, cafe: {tem: false}}
+  Future<void> marcarAlimentos(Map<String, Map<String, dynamic>> pedido) => _pedir('PATCH', '/cuidar/casa/alimentos', pedido);
   Future<void> avisarRestricao(List<String> evita) => _pedir('PUT', '/cuidar/casa/restricao', {'evita': evita});
   Future<void> convidarMesa(Map<String, dynamic> convite) => _pedir('POST', '/cuidar/casa/mesa', convite);
   Future<void> responderMesa(String id) => _pedir('DELETE', '/cuidar/casa/mesa/$id');
@@ -60,7 +61,7 @@ class CuidarApi {
       _lista(_mapa(await _pedir('GET', '/saude/exercicio/historico?membro_id=$membroId&dias=60'))['historico']);
   Future<void> apagarMeusDados() => _pedir('DELETE', '/cuidar/meus-dados');
 
-  /// [oque]: prato, compra ou receita. {'leu': false} quando a IA não conseguiu.
+  /// [oque]: prato, cupom ou receita. {'leu': false} quando a IA não conseguiu.
   Future<Map<String, dynamic>> lerFoto(String oque, List<int> foto, String tipo) async =>
       _mapa(await _pedir('POST', '/cuidar/ler/$oque', {'imagem': base64Encode(foto), 'tipo': tipo}));
   Future<String> nomeDoProduto(String codigo, String familiaId) async =>

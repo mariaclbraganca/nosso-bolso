@@ -54,7 +54,7 @@ class ApiFalsa implements CuidarApi {
   @override
   Future<Map<String, dynamic>> casa() async => {...casaTem};
   @override
-  Future<void> marcarDespensa(Map<String, bool> i) async => _ir('despensa', i);
+  Future<void> marcarAlimentos(Map<String, Map<String, dynamic>> p) async => _ir('alimentos', p);
   @override
   Future<void> avisarRestricao(List<String> e) async => _ir('restricao', e);
   @override

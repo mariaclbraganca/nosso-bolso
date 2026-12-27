@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/utils/moeda.dart';
 import '../theme/nb_theme.dart';
+import 'acima_do_teclado.dart';
 
 double _num(dynamic v) => (v as num?)?.toDouble() ?? 0;
 
@@ -576,9 +577,6 @@ Future<T?> abrirSheet<T>(BuildContext context, Widget sheet) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: sheet,
-    ),
+    builder: (_) => AcimaDoTeclado(child: sheet),
   );
 }

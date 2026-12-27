@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart' show Size, SizedBox;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nosso_bolso_v3/core/cuidar/exames.dart';
+import 'package:nosso_bolso_v3/core/providers/cozinha_provider.dart';
 import 'package:nosso_bolso_v3/screens/cuidar/alimentacao/navegacao.dart';
 import 'apoio_comida.dart';
 import 'apoio_fotos.dart';
@@ -9,6 +10,9 @@ import 'apoio_fotos.dart';
 void _encher(ProviderContainer c) {
   c.read(pratoProvider.notifier).state = const Prato(qual: 'Almoço', itens: {'arroz': 4, 'feijao': 1.5, 'iogurte': 1}, quem: 'dois', com: ['u2']);
   c.read(receitaAbertaProvider.notifier).state = 'rec-omelete';
+  c.read(semQualProvider.notifier).state = 'tomate';
+  final z = c.read(cozinhaProvider.notifier)..abrir('Carne de panela com batata e cenoura');
+  z.mudar(c.read(cozinhaProvider).copia(pessoas: 3, passo: 1, separados: ['cebola'], sem: ['alho'], escritos: ['tomate', 'Pinhão']));
   c.read(exameLidoProvider.notifier).state =
       ExameLido(DateTime(2026, 6, 10), {'ferr': const Resultado(18, de: 30, ate: 300), 'crea': const Resultado(.8, de: .6, ate: 1.1)}, duvidas: {'crea'});
 }

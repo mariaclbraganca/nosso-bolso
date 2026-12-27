@@ -10,7 +10,7 @@ final pastaFotos = Platform.environment['FOTOS'] ?? '';
 
 Future<void> carregarLetras() async {
   final raiz = '${File(Platform.resolvedExecutable).parent.parent.parent.path}/artifacts/material_fonts';
-  final base = Directory(raiz).existsSync() ? raiz : 'C:/Users/fredericorosa/flutter/bin/cache/artifacts/material_fonts';
+  final base = Directory(raiz).existsSync() ? raiz : '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
   Future<ByteData> ler(String f) async => ByteData.sublistView(File('$base/$f').readAsBytesSync());
   for (final fam in ['BricolageGrotesque', 'Figtree']) {
     for (final p in ['regular', '400', '500', '600', '700', '800']) {
