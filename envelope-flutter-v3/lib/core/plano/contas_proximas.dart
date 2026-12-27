@@ -14,7 +14,8 @@ String mesDoDia(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}'
 /// Dia do vencimento no mês da conta. Dia 31 em mês curto vale o último dia.
 DateTime? venceEm(Map<String, dynamic> conta, DateTime hoje) {
   final dia = conta['dia_vencimento'];
-  if (dia is! int) return null;
+  // Boleto avulso guarda a data inteira, não o dia.
+  if (dia is! int) return DateTime.tryParse('${conta['vencimento'] ?? ''}');
   final mes = (conta['mes'] as String?) ?? mesDoDia(hoje);
   final ano = int.parse(mes.substring(0, 4)), m = int.parse(mes.substring(5, 7));
   final ultimo = DateTime(ano, m + 1, 0).day;

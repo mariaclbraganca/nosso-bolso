@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../ui/theme/nb_theme.dart';
+import '../../ui/unicorn/boneco_visivel.dart';
 import '../../ui/unicorn/unicorn.dart';
 
 /// Já viu o time nesta sessão? Volta a false ao sair da conta.
@@ -48,7 +49,7 @@ class _SplashUnicorniosState extends ConsumerState<SplashUnicornios> with Single
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BonecoVisivel(true, child: Scaffold(
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _entrar,
@@ -97,7 +98,7 @@ class _SplashUnicorniosState extends ConsumerState<SplashUnicornios> with Single
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

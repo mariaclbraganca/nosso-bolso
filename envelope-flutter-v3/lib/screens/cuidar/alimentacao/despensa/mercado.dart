@@ -44,7 +44,7 @@ class _ListaDoMercadoState extends ConsumerState<ListaDoMercado> {
   @override
   Widget build(BuildContext context) {
     final casa = widget.m.casa, dias = widget.m.diasDaCompra, mudou = ref.watch(cozinhaProvider).quantidades;
-    final lista = [for (final l in casa.porGrupo.values) for (final k in l) if (casa.tem(k) == false) casa.compra(k, dias, mudou: mudou[k])];
+    final lista = [for (final l in casa.porGrupo.values) for (final k in l) if (casa.tem(k) == false || casa.levar(k)) casa.compra(k, dias, mudou: mudou[k])];
     if (lista.isEmpty) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const TopoDespensa('Lista do mercado'),

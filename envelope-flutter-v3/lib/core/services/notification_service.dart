@@ -63,6 +63,10 @@ class NotificationService {
         abrirDestino(Destino.comer);
       case 'cozinhar':
         abrirDestino(Destino.cozinhar);
+      case 'contas':
+        abrirDestino(Destino.contas);
+      case 'mente':
+        abrirDestino(Destino.mente);
       case 'exercicios':
         abrirDestino(Destino.exercicios);
     }

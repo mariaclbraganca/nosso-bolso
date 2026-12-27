@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/providers/extra_provider.dart';
+import '../../core/services/paginas_celular.dart';
 import '../../core/providers/casa_provider.dart';
 import '../../core/providers/cuidar_provider.dart';
 import '../../core/providers/jejum_provider.dart';
@@ -54,7 +56,9 @@ class PrivacidadeSaude extends ConsumerWidget {
       await p.remove(k);
     }
     await ref.read(aparelhoProvider).apagarFotos();
-    for (final x in <ProviderOrFamily>[cuidarProvider, examesProvider, casaProvider, jejumLinhasProvider, historicoPesoProvider]) {
+    await ref.read(paginasCelularProvider).apagar(eu);
+    lembrarPausas(const []);
+    for (final x in <ProviderOrFamily>[cuidarProvider, examesProvider, casaProvider, jejumLinhasProvider, historicoPesoProvider, extraProvider]) {
       ref.invalidate(x);
     }
     avisar('Pronto. Seus dados de saúde foram apagados.');

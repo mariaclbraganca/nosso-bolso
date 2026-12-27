@@ -6,6 +6,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/constants.dart';
+import 'core/providers/ajudas_provider.dart';
 import 'core/providers/auth_provider.dart';
 import 'core/providers/usuarios_provider.dart';
 import 'core/services/active_notifications_service.dart';
@@ -18,6 +19,7 @@ import 'screens/auth/onboarding_pendente_screen.dart';
 import 'screens/auth/splash_unicornios.dart';
 import 'screens/shell/shell_screen.dart';
 import 'ui/theme/nb_theme.dart';
+import 'ui/unicorn/boneco_visivel.dart';
 import 'ui/unicorn/unicorn.dart';
 
 final sentryObserver = SentryNavigatorObserver();
@@ -108,8 +110,24 @@ class _NossoBolsoAppState extends State<NossoBolsoApp> with WidgetsBindingObserv
       navigatorKey: navigatorKey,
       scaffoldMessengerKey: scaffoldMessengerKey,
       navigatorObservers: [sentryObserver],
-      builder: (context, child) => UnicornStage(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => ComAjudas(child: UnicornStage(child: child ?? const SizedBox.shrink())),
       home: const _Portao(),
+    );
+  }
+}
+
+/// Letra e personagens do jeito que cada pessoa escolheu, no app inteiro. A
+/// letra soma com a do celular, até um limite que ainda cabe nas telas.
+class ComAjudas extends ConsumerWidget {
+  const ComAjudas({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final a = ref.watch(ajudasProvider), mq = MediaQuery.of(context), escala = mq.textScaler.scale(1);
+    return MediaQuery(
+      data: a.letra == 0 ? mq : mq.copyWith(textScaler: TextScaler.linear((escala * a.escala).clamp(escala, escala > 1.5 ? escala : 1.5))),
+      child: BonecoVisivel(a.boneco, child: child),
     );
   }
 }

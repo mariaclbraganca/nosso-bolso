@@ -13,6 +13,7 @@ import '../../ui/unicorn/unicorn.dart';
 import 'comum.dart';
 import '../lancar/lancar.dart';
 import '../planejar/sheets/sheet_orcado_categoria.dart';
+import '../meta_gasto/meta_escolher.dart';
 import 'sheet_envelope.dart';
 import 'sheet_remanejar.dart';
 
@@ -144,7 +145,7 @@ class SheetEnvelopeDetalhe extends ConsumerWidget {
                     ),
                     const SizedBox(width: NBSpacing.s),
                     Expanded(
-                      child: _Acao(Icons.remove_rounded, 'Compra', () => trocar(SheetCompra(envelopeInicial: envelopeId))),
+                      child: _Acao(Icons.remove_rounded, 'Compra', () => trocarPorCompra(context, ref, envelopeInicial: envelopeId)),
                     ),
                     const SizedBox(width: NBSpacing.s),
                     Expanded(
@@ -158,7 +159,19 @@ class SheetEnvelopeDetalhe extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: NBSpacing.l),
+                if (e.natureza == NaturezaEnvelope.consumo)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () {
+                        final nav = Navigator.of(context)..pop();
+                        nav.push(MaterialPageRoute(builder: (_) => const EscolherGastoTela()));
+                      },
+                      icon: const Icon(Icons.trending_down_rounded, size: 18),
+                      label: const Text('Criar uma meta para gastar menos'),
+                    ),
+                  ),
+                const SizedBox(height: NBSpacing.s),
                 Text('Lançamentos', style: NBText.secao),
                 const SizedBox(height: NBSpacing.s),
               ],

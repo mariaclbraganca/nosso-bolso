@@ -8,6 +8,7 @@ import '../../../ui/theme/nb_theme.dart';
 const videoDoMovimento = {
   'cadeira': 'cadeira', 'agacha': 'agacha', 'parede': 'parede', 'inclina': 'inclina', 'completa': 'completa', 'prancha': 'prancha',
   'ponte': 'ponte', 'inseto': 'inseto', 'perdig': 'perdig', 'superh': 'superh', 'gato': 'gato', 'cachorro': 'cachorroar',
+  'crianca': 'criancaar', 'borbol': 'borbolar', 'frente': 'frentear', 'paredep': 'paredepar', 'relaxa': 'relaxa', 'joelho': 'joelho', 'agulha': 'agulha', 'cobra': 'cobra', 'arvore': 'arvore',
 };
 
 /// Um clipe. Até abrir, ou se falhar, mostra [reserva].

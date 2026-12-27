@@ -7,6 +7,7 @@ import '../cuidar/alimentacao/navegacao.dart';
 import '../cuidar/exercicios/aviso_treino.dart';
 import '../cuidar/exercicios/exercicios_screen.dart';
 import '../lancar/lancar.dart';
+import '../mente/mente_screen.dart';
 import 'escolha_modulo_screen.dart';
 import '../../core/providers/aviso_pode_gastar_provider.dart';
 import '../../core/providers/sincronia_provider.dart';
@@ -15,7 +16,7 @@ import 'financas_shell.dart';
 import 'modulos_saude.dart';
 
 export 'escolha_modulo_screen.dart';
-enum Modulo { financas, alimentacao, exercicios }
+enum Modulo { financas, alimentacao, exercicios, mente }
 
 /// Módulo aberto (null = escolha do módulo, a tela inicial).
 final moduloProvider = StateProvider<Modulo?>((ref) => null);
@@ -81,6 +82,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         ref.read(abaAlimentacaoProvider.notifier).state = 2;
       case Destino.exercicios:
         modulo(Modulo.exercicios);
+      case Destino.mente:
+        modulo(Modulo.mente);
     }
   }
 
@@ -104,6 +107,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
           Modulo.financas => const FinancasShell(),
           Modulo.alimentacao => const AlimentacaoShell(),
           Modulo.exercicios => const ExerciciosScreen(),
+          Modulo.mente => const MenteScreen(),
         },
       ),
     );

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/compras_provider.dart';
-import '../../core/providers/mes_provider.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../compras/foto_cupom.dart';
@@ -11,9 +10,10 @@ import '../compras/widgets/compras_pendente_card.dart';
 import '../compras/widgets/inserir_url_dialog.dart';
 import '../compras/widgets/qr_scanner_sheet.dart';
 import '../sheets/comum.dart';
-import 'sheet_compra.dart';
+import 'abrir_compra.dart';
 import 'sheet_receita.dart';
 
+export 'abrir_compra.dart';
 export 'lancar_previa.dart';
 export 'sheet_compra.dart';
 export 'sheet_receita.dart';
@@ -33,9 +33,6 @@ class _SheetNovoLancamentoState extends ConsumerState<SheetNovoLancamento> {
   String _etapa = '';
 
   void _ir(Widget folha) {
-    // A compra é gravada com a data de hoje: a prévia mostra o mês de hoje,
-    // mesmo que outra tela estivesse olhando outro mês.
-    if (folha is SheetCompra) ref.read(mesAtualProvider.notifier).state = DateTime.now().toIso8601String().substring(0, 7);
     final nav = Navigator.of(context);
     nav.pop();
     abrirSheet(nav.context, folha);
@@ -78,7 +75,7 @@ class _SheetNovoLancamentoState extends ConsumerState<SheetNovoLancamento> {
                 fundo: NBColors.estouroClaro,
                 titulo: 'Compra',
                 texto: 'Cartão, Pix ou vale-alimentação',
-                onTap: () => _ir(const SheetCompra()),
+                onTap: () => trocarPorCompra(context, ref),
               ),
             ),
             const SizedBox(width: NBSpacing.m),

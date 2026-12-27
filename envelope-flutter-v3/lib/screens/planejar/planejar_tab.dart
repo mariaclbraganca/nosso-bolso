@@ -11,6 +11,7 @@ import '../../core/providers/transacoes_provider.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../../ui/unicorn/unicorn.dart';
 import '../home/widgets/home_cartao_saldo.dart' show nomeMes;
+import '../meta_gasto/meta_escolher.dart';
 import '../sheets/comum.dart';
 import 'plano_acoes.dart';
 import 'widgets/avisos_boleto.dart';
@@ -83,6 +84,12 @@ class ListaDoPlano extends StatelessWidget {
             filhos: const [],
           ),
         CategoriasPlanoCard(plano: p),
+        if (!p.rascunho)
+          BlocoPlano(
+            titulo: 'Meta de gasto',
+            legenda: 'Escolha um gasto do mês para diminuir. O limite não muda.',
+            filhos: [BotaoSecundario(rotulo: 'Escolher um gasto para diminuir', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EscolherGastoTela())))],
+          ),
         ReceitasPlanoCard(plano: p),
         FaturasPlanoCard(plano: p),
         ContasPlanoCard(plano: p),

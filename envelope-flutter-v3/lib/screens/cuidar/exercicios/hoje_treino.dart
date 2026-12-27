@@ -5,16 +5,21 @@ import '../../../core/cuidar/exercicio/escolha_treino.dart';
 import '../../../core/cuidar/exercicio/montar_treino.dart';
 import '../../../core/cuidar/exercicio/movimentos.dart';
 import '../../../core/cuidar/exercicio/perguntas.dart';
+import '../../../core/cuidar/exercicio/semana_treino.dart' show TreinoFeito;
 import '../../../core/providers/treino_provider.dart';
 import '../../../ui/unicorn/unicorn.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
+import '../pecas/tela_simples.dart' show BotaoGrande, abrirTela;
 import 'acoes_treino.dart';
+import 'aulas_ultrax.dart';
+import 'caminhada_tela.dart';
 import 'dificil_treino.dart';
 import 'fim_treino.dart';
 import 'folhas_treino.dart';
 import 'midia_tela.dart';
 import 'navegacao.dart';
+import 'pagina_extra.dart';
 import 'pecas_treino.dart';
 
 /// A aba Hoje: pergunta como a pessoa chega, propõe e, depois, acolhe.
@@ -24,8 +29,17 @@ class HojeTreino extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final feito = m.deHoje.lastOrNull;
-    return switch (ref.watch(momentoHojeProvider)) {
+    final feito = m.deHoje.lastOrNull, tela = _tela(ref, feito);
+    final andando = m.andando != null, extra = !m.perfil.alerta && (tela is _Proposta || tela is FimDeHoje || tela is HojeNao);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (andando) BotaoGrande(m.andando!.bike ? 'Voltar para a bicicleta' : 'Voltar para a caminhada', 'Ela continua contando', icone: 'sol', principal: true, onTap: () => abrirTela(context, const CaminhadaTela())),
+      tela,
+      if (extra && !andando) const AulasECaminhada(),
+      const BotaoExtra(),
+    ]);
+  }
+
+  Widget _tela(WidgetRef ref, TreinoFeito? feito) => switch (ref.watch(momentoHojeProvider)) {
       MomentoHoje.perguntar => _Chegada(m),
       MomentoHoje.propor => _Proposta(m),
       _ when feito != null && feito.json['como'] == null => EAgora(m, feito),
@@ -35,7 +49,6 @@ class HojeTreino extends ConsumerWidget {
       _ when m.chegou.isNotEmpty => _Proposta(m),
       _ => _Chegada(m),
     };
-  }
 }
 
 class _Chegada extends ConsumerWidget {

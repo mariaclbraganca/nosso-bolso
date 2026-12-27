@@ -33,6 +33,7 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CuidarNativo.CANAL).setMethodCallHandler(cuidar)
         midia = MidiaNativa(this, flutterEngine)
         flutterEngine.platformViewsController.registry.registerViewFactory("com.nossabolso/aula", AulaNativa())
+        flutterEngine.platformViewsController.registry.registerViewFactory("com.nossabolso/pagina", PaginaNativa(flutterEngine.dartExecutor.binaryMessenger))
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,

@@ -9,6 +9,17 @@ class CuidarApi {
   const CuidarApi();
   static const _espera = Duration(seconds: 70); // o servidor gratuito demora a acordar
 
+  /// Sonhos da família e a parte que só existe para quem foi liberado.
+  Future<List<Map<String, dynamic>>> sonhos() async => _lista(await _pedir('GET', '/cuidar/sonhos'));
+  Future<void> guardarSonho(String chave, Map<String, dynamic> s) => _pedir('PUT', '/cuidar/sonhos/$chave', s);
+  Future<void> apagarSonho(String chave) => _pedir('DELETE', '/cuidar/sonhos/$chave');
+  Future<Map<String, dynamic>> extra() async => _mapa(await _pedir('GET', '/cuidar/extra'));
+  Future<List<int>> arquivoExtra(String nome) async {
+    final r = await http.get(Uri.parse('${ApiService.baseUrl}/api/v1/cuidar/extra/arquivo/$nome'), headers: ApiService.authHeaders()).timeout(_espera);
+    if (r.statusCode != 200) throw ApiException('Não consegui abrir agora (${r.statusCode}).', r.statusCode);
+    return r.bodyBytes;
+  }
+
   Future<dynamic> _pedir(String metodo, String caminho, [Object? corpo]) async {
     final p = http.Request(metodo, Uri.parse('${ApiService.baseUrl}/api/v1$caminho'))
       ..headers.addAll(ApiService.authHeaders(json: corpo != null));

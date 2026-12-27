@@ -5,31 +5,53 @@ import '../../../core/providers/casa_provider.dart';
 import '../../../ui/components/nb_components.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../../compras/despensa_screen.dart';
+import '../../economia/economia_tela.dart';
 
-/// Só aparece quando falta algo na despensa.
+/// O mercado no Início: a lista, quando falta algo, e a economia, sempre.
 class HomeListaMercado extends ConsumerWidget {
   const HomeListaMercado({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final casa = ref.watch(casaProvider).valueOrNull ?? const Casa({}), falta = [for (final k in casa.faltando) casa.nome(k)];
-    if (falta.isEmpty) return const SizedBox.shrink();
+    final casa = ref.watch(casaProvider).valueOrNull ?? const Casa({}), falta = [for (final k in casa.paraComprar) casa.nome(k)];
+    void abrir(Widget tela) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => tela));
     return Padding(
       padding: const EdgeInsets.only(bottom: NBSpacing.m),
       child: CartaoNB(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DespensaScreen())),
-        child: Row(children: [
-          const Icon(Icons.shopping_basket_outlined, color: NBColors.verde),
-          const SizedBox(width: NBSpacing.m),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Lista do mercado', style: NBText.rotulo),
-              Text(junta(falta.length > 4 ? [...falta.take(3), 'mais ${falta.length - 3}'] : falta), style: NBText.legenda),
-            ]),
-          ),
-          const Icon(Icons.chevron_right_rounded, color: NBColors.verde),
+        child: Column(children: [
+          if (falta.isNotEmpty) ...[
+            _Linha(Icons.shopping_basket_outlined, 'Lista do mercado', junta(falta.length > 4 ? [...falta.take(3), 'mais ${falta.length - 3}'] : falta), () => abrir(const DespensaScreen())),
+            const Divider(),
+          ],
+          _Linha(Icons.sell_outlined, 'Economia no mercado', 'O que vai acabar e se o preço está bom', () => abrir(const EconomiaTela())),
         ]),
       ),
     );
   }
+}
+
+class _Linha extends StatelessWidget {
+  const _Linha(this.icone, this.titulo, this.texto, this.onTap);
+  final IconData icone;
+  final String titulo, texto;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(children: [
+          Icon(icone, color: NBColors.verde),
+          const SizedBox(width: NBSpacing.m),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(titulo, style: NBText.rotulo),
+              Text(texto, style: NBText.legenda),
+            ]),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: NBColors.verde),
+        ]),
+        ),
+      );
 }

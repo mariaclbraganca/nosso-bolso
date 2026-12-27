@@ -7,6 +7,7 @@ import '../../core/providers/usuarios_provider.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../sheets/comum.dart';
+import 'ajudas_tela.dart';
 import 'notificacoes_screen.dart';
 import 'ia_config_screen.dart';
 import 'perfil_familia_screen.dart';
@@ -143,6 +144,12 @@ List<SecaoConfig> secoesConfig(BuildContext context, WidgetRef ref) {
         titulo: 'Perfil e família',
         subtitulo: 'Seu nome, membros e código de convite',
         abrir: () => abrir(const PerfilFamiliaScreen()),
+      ),
+      ItemConfig(
+        icone: Icons.accessibility_new_rounded,
+        titulo: 'Minhas ajudas',
+        subtitulo: 'Letra, voz, personagens e perguntas por vez',
+        abrir: () => abrir(const AjudasTela()),
       ),
     ]),
     SecaoConfig('Notificações', [

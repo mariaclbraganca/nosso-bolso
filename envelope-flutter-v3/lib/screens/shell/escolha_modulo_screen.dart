@@ -14,7 +14,10 @@ import '../../ui/theme/nb_theme.dart';
 import '../config/config_screen.dart';
 import '../config/relatorio_completo_screen.dart';
 import '../cuidar/familia/cartao_familia.dart';
+import '../config/ajudas_tela.dart';
 import '../sheets/comum.dart';
+import '../viver/curtir_telas.dart';
+import '../viver/seu_dia_cartao.dart';
 import 'shell_screen.dart' show Modulo;
 
 // ── Escolha do módulo ──────────────────────────────────────────────────
@@ -48,8 +51,10 @@ class EscolhaModuloScreen extends ConsumerWidget {
           children: [
             Text(nome.isEmpty ? 'Olá' : 'Olá, $nome', style: NBText.tituloTela.copyWith(fontSize: 26)),
             const SizedBox(height: 2),
-            Text('${data[0].toUpperCase()}${data.substring(1)} · o que vamos cuidar agora?', style: NBText.legenda),
-            const SizedBox(height: NBSpacing.xl),
+            Text('${data[0].toUpperCase()}${data.substring(1)}', style: NBText.legenda),
+            const SizedBox(height: NBSpacing.l),
+            const SeuDia(),
+            const SizedBox(height: NBSpacing.l),
             _CartaoModulo(
               titulo: 'Finanças',
               icone: Icons.account_balance_wallet_outlined,
@@ -84,11 +89,34 @@ class EscolhaModuloScreen extends ConsumerWidget {
               onTap: () => onEscolher(Modulo.exercicios),
             ),
             const SizedBox(height: NBSpacing.m),
+            _CartaoModulo(
+              titulo: 'Cuidando da mente',
+              icone: Icons.favorite_outline_rounded,
+              cor: NBColors.reserva,
+              fundo: NBColors.reservaClaro,
+              linhas: const [('Com o Rabbit', 'só você vê')],
+              onTap: () => onEscolher(Modulo.mente),
+            ),
+            const SizedBox(height: NBSpacing.m),
+            _CartaoModulo(
+              titulo: 'Lazer e sonhos',
+              icone: Icons.wb_sunny_outlined,
+              cor: NBColors.ambarTexto,
+              fundo: NBColors.ambarClaro,
+              linhas: const [('Ideias de graça e os sonhos da casa', '')],
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CurtirTela())),
+            ),
+            const SizedBox(height: NBSpacing.m),
             const CartaoFamilia(),
             const SizedBox(height: NBSpacing.s),
             BotaoSecundario(
               rotulo: 'Pedir relatório completo ao Astrix',
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RelatorioCompletoScreen())),
+            ),
+            const SizedBox(height: NBSpacing.s),
+            BotaoSecundario(
+              rotulo: 'Escolher minhas ajudas',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AjudasTela())),
             ),
             const SizedBox(height: NBSpacing.s),
             BotaoSecundario(

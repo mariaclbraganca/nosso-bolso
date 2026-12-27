@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../cuidar/exercicio/adaptacao.dart';
 import '../cuidar/exercicio/aulas_video.dart';
+import '../cuidar/exercicio/caminhada.dart';
 import '../cuidar/exercicio/escolha_treino.dart';
 import '../cuidar/exercicio/evolucao.dart';
 import '../cuidar/exercicio/perfil_treino.dart';
@@ -52,6 +53,11 @@ class MeuTreino {
   int get numeroSemana => numeroDaSemana(comecou, agora);
   bool get voz => _s['voz'] != false;
   bool get musica => _s['musica'] != false;
+
+  /// A caminhada ou a pedalada que está acontecendo agora, se houver.
+  Caminhada? get andando => Caminhada.ler(_s['andando']);
+  int get minutosDeBicicleta => ((_s['bike_min'] as num?)?.toInt() ?? 10).clamp(5, 60);
+  int get minutosDeCaminhada => ((_s['cam_min'] as num?)?.toInt() ?? 10).clamp(5, 40);
 
   /// Comeu na última hora, se a conversa com a Alimentação estiver ligada.
   bool get _comeu => ligado(cuidar, 'comida') && [for (final r in (_hoje['refeicoes'] as List?) ?? const []) '${(r as Map)['h']}'].any((h) {

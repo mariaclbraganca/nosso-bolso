@@ -41,8 +41,11 @@ class Cena {
   double get ritmo => parVideo != null
       ? .6
       : de != null
-          ? (video == 'cachorroar' || video == 'prancha' ? 1 : .5)
-          : (ar.isNotEmpty ? .5 : .7);
+          ? (_calmos.contains(video) ? 1 : .5)
+          : _calmos.contains(video) && video != 'cachorroar' && video != 'prancha' ? 1 : (ar.isNotEmpty ? .5 : .7);
+
+  /// Já gravados no ritmo da respiração.
+  static const _calmos = {'cachorroar', 'prancha', 'criancaar', 'borbolar', 'frentear', 'paredepar', 'relaxa'};
 }
 
 class ParteAula {
@@ -70,7 +73,10 @@ class Aula {
   late final comandos = _l('comandos'), contagem = _l('contagem'), segue = _l('segue');
 
   /// O clipe tem os dois lados, um depois do outro.
-  bool get doisLados => video == 'inseto' || video == 'perdig';
+  bool get doisLados => const {'inseto', 'perdig', 'joelho', 'agulha', 'arvore'}.contains(video);
+
+  /// Aula de ficar parado: três respirações juntos antes de sair.
+  bool get respira => _tenta['respiros'] != null;
   late final List<String> ar = [for (final p in partes) for (final f in p.falas) if (f.cena.ar.length == 2) f.cena.ar].firstOrNull ??
       (calma || mov == 'ponte' || mov == 'superh' || doisLados ? const ['Solte o ar', 'Puxe o ar'] : const ['Puxe o ar', 'Solte o ar']);
 }

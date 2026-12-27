@@ -7,6 +7,7 @@ import '../pecas/folha.dart';
 import '../pecas/icone.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
+import 'aulas_ultrax.dart';
 import 'folhas_treino.dart';
 import 'midia_tela.dart';
 import 'navegacao.dart';
@@ -28,7 +29,8 @@ class TrilhasTreino extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const TituloTreino('Suas trilhas'),
         const FalaCuidar.happy('Seis caminhos para o corpo todo. Você sobe quando o corpo pedir.'),
-        CartaoCuidar(titulo: 'Aulas em vídeo', filhos: [
+        if (!m.perfil.alerta) const AulasECaminhada(),
+        CartaoCuidar(titulo: 'Yoga em vídeo', filhos: [
           Text('Yoga com professora, em português.', style: NBText.corpo),
           BotaoLargo('Ver as aulas', onTap: () => ref.irTreino(TelaTreino.aulas)),
         ]),

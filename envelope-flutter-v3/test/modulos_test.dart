@@ -8,6 +8,7 @@ import 'package:nosso_bolso_v3/core/providers/fixos_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/plano_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/jejum_provider.dart';
 import 'package:nosso_bolso_v3/core/services/cuidar_api_service.dart';
+import 'package:nosso_bolso_v3/core/providers/seu_dia_provider.dart' show contasDoMesTodasProvider;
 import 'package:nosso_bolso_v3/core/providers/usuarios_provider.dart';
 import 'package:nosso_bolso_v3/screens/shell/barra_modulo.dart';
 import 'package:nosso_bolso_v3/screens/shell/shell_screen.dart';
@@ -33,6 +34,9 @@ void main() {
       envelopes: const [{'id': 'm', 'valor_planejado': 2722}],
       compras: const [(valor: 56, envelopeId: 'm', forma: 'credito')],
     );
+    t.view.physicalSize = const Size(800, 3000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     Modulo? escolhido;
     await t.pumpWidget(ProviderScope(
       overrides: [
@@ -44,6 +48,7 @@ void main() {
           {'data': diaTexto(), 'refeicoes': [refeicao('Almoço', 'Arroz e feijão', {'arroz': 4, 'feijao': 1})]},
         ])),
         jejumLinhasProvider.overrideWith((ref) => Stream.value(const [])),
+        contasDoMesTodasProvider.overrideWithValue(const []),
       ],
       child: MaterialApp(theme: nossoBolsoTheme(), home: EscolhaModuloScreen(onEscolher: (m) => escolhido = m)),
     ));
@@ -52,6 +57,9 @@ void main() {
     }
     expect(t.takeException(), isNull);
     expect(find.text('Olá, Ana'), findsOneWidget);
+    expect(find.text('Como está o seu dia?'), findsOneWidget);
+    expect(find.text('Cuidando da mente'), findsOneWidget);
+    expect(find.text('Lazer e sonhos'), findsOneWidget);
     expect(find.text(brl(2666)), findsOneWidget);
     expect(find.text('Compras a confirmar'), findsOneWidget);
     expect(find.text('2 de 5 grupos'), findsOneWidget);

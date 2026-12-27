@@ -4,7 +4,6 @@ import '../../../core/cuidar/horarios.dart';
 import '../../../core/cuidar/jejum_regras.dart';
 import '../../../core/providers/jejum_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
-import '../../../ui/unicorn/unicorn.dart';
 import '../../shell/abas_modulos.dart';
 import '../pecas/icone.dart';
 import '../pecas/pecas.dart';
@@ -12,6 +11,7 @@ import 'arco_jejum.dart';
 import 'cartoes_leitura.dart';
 import 'folhas_dia.dart';
 import 'folhas_jejum.dart';
+import 'guia_jejum.dart';
 import 'navegacao.dart';
 import 'semana_familia.dart';
 
@@ -27,6 +27,7 @@ class TelaPrincipalJejum extends ConsumerWidget {
       final m = j.em(agora), a = j.ativo;
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _Topo(j, m, agora),
+        GuiaJejum(j, m, fala),
         _Quadro(j, m, agora),
         const SizedBox(height: 18),
         ArcoJejum(
@@ -50,11 +51,7 @@ class TelaPrincipalJejum extends ConsumerWidget {
           BotaoLargo('Começar jejum de ${j.plano} horas', tipo: TipoBotao.principal, onTap: () => comecarJejum(context, ref)),
           BotaoLargo('Registrar refeição', tipo: TipoBotao.cinza, onTap: () => registrarRefeicao(context, ref)),
         ],
-        FalaCuidar(
-          UnicornType.raposa,
-          m.chegou ? UnicornMood.celebrate : m.emJejum ? UnicornMood.love : UnicornMood.focus,
-          m.emJejum ? falaEmJejum(j, m.chegou) : fala ?? 'Coma com calma e até ficar bem.',
-        ),
+        if (!m.emJejum && !j.dias(agora).last.descanso) LinkCuidar('Hoje quero descansar do jejum', onTap: () => descansarHoje(ref, agora)),
         if (m.emJejum) LinkCuidar('Não me sinto bem', onTap: () => naoMeSintoBem(context, ref)),
         const SizedBox(height: 12),
         SemanaEmFamilia(j),

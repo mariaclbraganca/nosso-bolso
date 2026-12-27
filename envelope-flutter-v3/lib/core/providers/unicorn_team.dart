@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Quem fala no app. A raposa cuida da alimentação, do jejum e da saúde.
-enum UnicornType { astrix, sweet, happy, geronimo, raposa }
+/// Quem fala no app. A raposa cuida da alimentação, do jejum e da saúde do corpo; o rabbit, da mente.
+enum UnicornType { astrix, sweet, happy, geronimo, raposa, rabbit }
 
 enum UnicornMood { idle, wave, celebrate, love, focus, chaos, thinking, sad }
 

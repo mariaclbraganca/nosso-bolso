@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/plano/cartoes.dart';
 import '../../core/plano/contas_lista.dart';
+import '../../core/plano/contas_proximas.dart' show mesDoDia;
 import '../../core/plano/fatura_cartao.dart' show somarMeses;
 import '../../core/plano/plano_mes.dart';
 import '../../core/providers/cartoes_provider.dart';
@@ -13,6 +14,8 @@ import '../../ui/theme/nb_theme.dart';
 import '../../ui/unicorn/unicorn.dart';
 import '../cartoes/cartoes_screen.dart';
 import '../sheets/comum.dart';
+import '../cuidar/pecas/tela_simples.dart' show BotaoGrande, abrirTela;
+import 'conta_por_vez.dart';
 import 'contas_acoes.dart';
 import 'planos_screen.dart';
 import 'sheet_pagamento_conta.dart';
@@ -60,6 +63,8 @@ class ContasTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(NBSpacing.margemTela, 12, NBSpacing.margemTela, 120),
       children: [
+        if (pendentes.isNotEmpty && mes == mesDoDia(DateTime.now()))
+          BotaoGrande('Pagar uma conta por vez', 'O Geronimo mostra a mais urgente primeiro', icone: 'etiqueta', onTap: () => abrirTela(context, const ContaPorVez())),
         ResumoAPagar(mes: mes, total: total, pago: pagoContas, saldo: ref.watch(saldoGeralProvider).valueOrNull ?? 0),
         for (final f in faturas)
           if (f.valor > 0) ...[

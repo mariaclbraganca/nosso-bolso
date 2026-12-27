@@ -32,6 +32,9 @@ class Casa {
 
   /// Todos os nomes que a pessoa pode escrever: os da casa primeiro.
   Map<String, String> get nomes => {for (final k in lista.keys) k: nome(k), for (final e in comidas.entries) e.key: e.value.nome};
+  /// A família pediu para comprar, mesmo sem ter acabado.
+  bool levar(String k) => lista[k]?['levar'] == true;
+  List<String> get paraComprar => [for (final e in situacao.entries) if (e.value == false || levar(e.key)) e.key];
   List<String> get faltando => [for (final e in situacao.entries) if (e.value == false) e.key];
 
   /// Do que está em casa, os itens que a escolha de receitas da família usa.
@@ -84,6 +87,8 @@ class CasaNotifier extends GuardadoNotifier<Casa> {
       }
       final m = {...?novo[k], for (final x in const ['nome', 'grupo', 'por_dia']) if (p[x] != null) x: p[x], if (p.containsKey('tem')) ...{'tem': p['tem'], 'em': em}};
       if (p['por_dia'] == 0) m.remove('por_dia');
+      if (p.containsKey('levar') || p.containsKey('tem')) m.remove('levar');
+      if (p['levar'] == true) m['levar'] = true;
       novo[k] = m;
     }
     return mudar(Casa({...c.json, 'alimentos': novo}), () => _fila = _fila.catchError((_) {}).then((_) => api.marcarAlimentos(pedido)));

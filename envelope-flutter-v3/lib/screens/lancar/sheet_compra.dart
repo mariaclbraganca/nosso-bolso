@@ -15,6 +15,7 @@ import '../sheets/comum.dart';
 import '../../core/plano/pendentes_fatura.dart';
 import 'categoria_temporaria.dart';
 import 'escolha_forma.dart';
+import 'gravar_compra.dart';
 import 'lancar_campos.dart';
 import 'lancar_previa.dart';
 import '../../core/plano/cartoes.dart';
@@ -97,8 +98,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
       valor: _valorMes,
       forma: forma,
     );
-    // Só grava cartao_id de cartão cadastrado (o "Nubank" padrão não existe na tabela).
-    final cartaoEscolhido = _forma == 'credito' && _cartaoId != null && _cartaoId != Cartao.padrao.id ? _cartaoId : null;
+    final cartaoEscolhido = cartaoParaGravar(forma, _cartaoId);
     setState(() => _salvando = true);
     try {
       if (temp) envId = await categoriaTemporaria(ref, desc);
@@ -108,20 +108,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
                 cartaoId: cartaoEscolhido, mesParcela2: mesSegundaParcela(ref, _cartaoId, data: _dia)));
         ref.invalidate(comprasPendentesProvider);
       } else {
-        final criada = await ApiService.post('/transacoes/', {
-          'valor': _valorMes,
-          'tipo': 'despesa',
-          'envelope_id': envId,
-          'usuario_id': p['id'],
-          'familia_id': p['familia_id'],
-          'descricao': _n > 1 ? '${desc.isEmpty ? 'Compra parcelada' : desc} · 1/$_n' : (desc.isEmpty ? null : desc),
-          'forma_pagamento': forma,
-          if (cartaoEscolhido != null) 'cartao_id': cartaoEscolhido,
-          // Parcelada: o servidor grava as parcelas 2..n junto (tudo ou nada).
-          if (_n > 1) ...{'parcelas': _n, 'valor_parcela': valorParcela(_total, _n), 'mes_fatura_parcela2': mesSegundaParcela(ref, _cartaoId)},
-          if (_n > 1) 'descricao_parcelada': desc.isEmpty ? 'Compra parcelada' : desc,
-        });
-        await gravarCartaoSeFaltou(criada, cartaoEscolhido, p['familia_id']);
+        await gravarCompraNova(ref, total: _total, parcelas: _n, forma: forma, envelopeId: envId!, descricao: desc, cartaoId: _cartaoId);
       }
       if (_n > 1) ref.invalidate(compromissosCartaoProvider);
       ref.invalidate(transacoesStreamProvider);

@@ -14,7 +14,7 @@ import 'folhas_treino.dart';
 import 'navegacao.dart';
 import 'pecas_treino.dart';
 import 'treino_tela.dart' show TopoGuiado;
-import 'ultrax.dart';
+import 'ultrax_fala.dart';
 
 /// A aula de um movimento, com o Ultrax falando e mostrando.
 class AulaDoUltrax extends ConsumerStatefulWidget {
@@ -94,7 +94,7 @@ class _AulaDoUltraxState extends ConsumerState<AulaDoUltrax> with WidgetsBinding
             TituloTreino(g.titulo, meio: true),
             if (!g.fim) CenaDaAula(g, abertura: n < 0),
             const SizedBox(height: 10),
-            _Fala(g),
+            BalaoUltrax(g.legenda, falando: g.falando && !g.pausado, calmo: g.aula.calma && g.parte >= 0 && !g.fim),
             if (n < 0)
               BotaoLargo('Começar a aula', tipo: TipoBotao.principal, onTap: () => _ir(0))
             else if (g.fim) ...[
@@ -112,25 +112,4 @@ class _AulaDoUltraxState extends ConsumerState<AulaDoUltrax> with WidgetsBinding
           ]);
         },
       );
-}
-
-class _Fala extends StatelessWidget {
-  const _Fala(this.g);
-  final GuiaAula g;
-
-  @override
-  Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-        Ultrax(falando: g.falando && !g.pausado, calmo: g.aula.calma && g.parte >= 0 && !g.fim),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: NBColors.cartao, borderRadius: BorderRadius.circular(16)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Ultrax', style: forte.copyWith(color: NBColors.reserva)),
-              Semantics(liveRegion: true, child: Text(g.legenda, style: NBText.corpo)),
-            ]),
-          ),
-        ),
-      ]);
 }

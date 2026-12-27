@@ -21,6 +21,7 @@ import 'widgets/home_cartao_saldo.dart';
 import 'widgets/home_fala_time.dart';
 import 'widgets/home_jejum_chip.dart';
 import 'widgets/home_grade_envelopes.dart';
+import '../meta_gasto/meta_ver.dart';
 import 'widgets/home_lista_mercado.dart';
 import 'widgets/home_ritual_alarme.dart';
 
@@ -122,6 +123,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const HomeJejumChip(),
               const HomeAvisoCaptura(),
               const HomeListaMercado(),
+              const CartaoMetaGasto(),
               const ConviteRespirar(),
               const HomeFalaDoTime(),
               const SizedBox(height: NBSpacing.l),

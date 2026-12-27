@@ -8,7 +8,9 @@ import 'astrix_animado.dart';
 import 'astrix_painter.dart';
 import 'geronimo_painter.dart';
 import 'happy_painter.dart';
+import 'boneco_visivel.dart';
 import 'particle_system.dart';
+import 'rabbit_painter.dart';
 import 'raposa_painter.dart';
 import 'sweet_painter.dart';
 
@@ -21,6 +23,7 @@ extension UnicornPersona on UnicornType {
         UnicornType.happy => 'Happy',
         UnicornType.geronimo => 'Geronimo',
         UnicornType.raposa => 'Raposa',
+        UnicornType.rabbit => 'Rabbit',
       };
 
   Color get acento => switch (this) {
@@ -29,6 +32,7 @@ extension UnicornPersona on UnicornType {
         UnicornType.happy => NBColors.ambarTexto,
         UnicornType.geronimo => const Color(0xFFC25400),
         UnicornType.raposa => const Color(0xFFB24A0C),
+        UnicornType.rabbit => const Color(0xFF8A5525),
       };
 }
 
@@ -109,15 +113,17 @@ class _UnicornWidgetState extends State<UnicornWidget> with TickerProviderStateM
       UnicornType.geronimo =>
         GeronimoUnicornPainter(mood: widget.mood, t: t, blink: blink, tailWag: wag, sparkle: sparkle),
       UnicornType.raposa => RaposaPainter(mood: widget.mood, t: t, blink: blink, tailWag: wag),
+      UnicornType.rabbit => RabbitPainter(mood: widget.mood, t: t, blink: blink),
     };
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!BonecoVisivel.de(context)) return const SizedBox.shrink();
     final h = widget.size * 1.16;
     final enter = CurvedAnimation(parent: _enter, curve: Curves.easeOut);
     return Semantics(
-      label: widget.type == UnicornType.raposa ? 'Raposa' : 'Unicórnio ${widget.type.nome}',
+      label: widget.type == UnicornType.raposa || widget.type == UnicornType.rabbit ? widget.type.nome : 'Unicórnio ${widget.type.nome}',
       child: FadeTransition(
         opacity: enter,
         child: SlideTransition(
@@ -321,7 +327,7 @@ class _PainelTime extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            for (final t in UnicornType.values)
+            for (final t in _humor.keys)
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

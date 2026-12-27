@@ -6,6 +6,7 @@ import '../../core/services/api_service.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../cuidar/pecas/linhas.dart' show Linha;
+import '../economia/economia_tela.dart';
 import '../sheets/comum.dart';
 import 'nfce_fluxo.dart';
 import 'widgets/compras_falhas_card.dart';
@@ -38,7 +39,9 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
     final falhas = ref.watch(comprasFalhasProvider).valueOrNull ?? const [];
     final feedback = ref.watch(feedbackPendenteProvider).valueOrNull ?? const [];
     return Scaffold(
-      appBar: AppBar(title: Text('Lista do mercado', style: NBText.secao)),
+      appBar: AppBar(title: Text('Lista do mercado', style: NBText.secao), actions: [
+        TextButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EconomiaTela())), child: const Text('Preços')),
+      ]),
       body: SafeArea(
         bottom: false,
         child: Column(children: [
@@ -77,13 +80,13 @@ class FaltaEmCasa extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final casa = ref.watch(casaProvider).valueOrNull ?? const Casa({}), falta = casa.faltando;
+    final casa = ref.watch(casaProvider).valueOrNull ?? const Casa({}), falta = casa.paraComprar;
     if (falta.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: NBSpacing.l),
       child: CartaoNB(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Acabou em casa', style: NBText.secao),
+          Text('Para comprar', style: NBText.secao),
           for (final (i, k) in falta.indexed)
             Linha(casa.nome(k), traco: i > 0, fim: TextButton(onPressed: () => _comprei(ref, [k]), child: const Text('Comprei'))),
           if (falta.length > 1) BotaoSecundario(rotulo: 'Comprei tudo', onPressed: () => _comprei(ref, falta)),

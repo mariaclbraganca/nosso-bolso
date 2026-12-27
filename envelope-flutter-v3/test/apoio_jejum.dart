@@ -86,6 +86,19 @@ class ApiFalsa implements CuidarApi {
   @override
   Future<String> nomeDoProduto(String c, String familia) async => produto;
 
+  List<Map<String, dynamic>> sonhosTem = [];
+  Map<String, dynamic> extraTem = {};
+  @override
+  Future<List<Map<String, dynamic>>> sonhos() async => [...sonhosTem];
+  @override
+  Future<void> guardarSonho(String k, Map<String, dynamic> s) async => _ir('sonho', (k, s));
+  @override
+  Future<void> apagarSonho(String k) async => _ir('apagarSonho', k);
+  @override
+  Future<Map<String, dynamic>> extra() async => {...extraTem};
+  @override
+  Future<List<int>> arquivoExtra(String nome) async => const [1, 2, 3];
+
   Map<String, dynamic> familia = {'somados': 0, 'meta': 0, 'hoje': [], 'participo': false, 'encontro': null};
   List<Map<String, dynamic>> antigos = [];
   @override

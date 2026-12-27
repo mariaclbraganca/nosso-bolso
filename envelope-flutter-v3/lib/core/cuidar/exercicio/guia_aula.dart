@@ -113,7 +113,7 @@ class GuiaAula extends ChangeNotifier {
       if (k != _vez) return;
       _mostrar(Cena(video: aula.video, ar: const ['Puxe o ar', 'Solte o ar']));
       for (final f in aula.segue) {
-        await _esperar(2000, k);
+        await _esperar(!aula.respira ? 2000 : f == aula.segue.last ? 14000 : 6000, k);
         if (k != _vez) return;
         if (f == aula.segue.last) _mostrar(Cena(video: aula.video, de: 0, ate: 0));
         await _falar(f, k);

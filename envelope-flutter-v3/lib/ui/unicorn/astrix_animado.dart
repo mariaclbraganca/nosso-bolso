@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'astrix_painter.dart';
+import 'boneco_visivel.dart';
 
 /// Astrix animado sem parar: respira, pisca, corre, pula de alegria ou solta
 /// fumaça pelo nariz, conforme o humor. Trocar o humor troca a animação.
@@ -68,7 +69,7 @@ class _AstrixAnimadoState extends State<AstrixAnimado> with TickerProviderStateM
   }
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
+  Widget build(BuildContext context) => !BonecoVisivel.de(context) ? const SizedBox.shrink() : RepaintBoundary(
         child: AnimatedBuilder(
           animation: Listenable.merge([_ciclo, _piscar]),
           builder: (_, __) => CustomPaint(
