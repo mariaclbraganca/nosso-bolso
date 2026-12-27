@@ -5,7 +5,7 @@ import json
 import re
 from datetime import date, datetime
 
-SECOES_PERFIL = {"entrevista", "anamnese", "jejum", "alimentacao", "exercicios", "ligacoes", "avisos"}
+SECOES_PERFIL = {"entrevista", "anamnese", "jejum", "alimentacao", "exercicios", "ligacoes", "avisos", "plano"}
 CAMPOS_DIA = {
     "agua_ml", "descanso", "refeicoes", "chegada", "depois", "treinos", "respiracao", "acabou", "convite",
 }

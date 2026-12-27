@@ -5,6 +5,8 @@ from typing import Optional
 from datetime import datetime
 from uuid import UUID
 
+from ia_compras.forma_pagamento import validar_forma
+
 
 def validar_url_nfce(v: str) -> str:
     """O backend baixa essa URL; só portais fiscais (*.gov.br) são aceitos."""
@@ -75,6 +77,13 @@ class ConfirmarCompraRequest(BaseModel):
     # Compra no cartão parcelada: a 1ª parcela entra no mês; as demais viram
     # lançamentos futuros (cartao_compromissos).
     parcelas: int = Field(default=1, ge=1, le=24)
+    # Escolha feita na tela. App antigo não manda: vale a origem da captura.
+    forma_pagamento: Optional[str] = None
+
+    @field_validator("forma_pagamento")
+    @classmethod
+    def forma_valida(cls, v):
+        return validar_forma(v)
 
 
 class PlanejamentoRequest(BaseModel):
@@ -111,6 +120,8 @@ class IngestaoExtraidaRequest(BaseModel):
     # Se presente, enriquece a compra pendente existente (vinda de notificação
     # Nubank/iFood, sem itens) em vez de criar uma nova — evita duplicata.
     compra_id: Optional[str] = None
+    # Forma lida no cupom; None quando ele não diz ou traz mais de uma.
+    forma_pagamento: Optional[str] = None
 
 
 class MergeProdutoRequest(BaseModel):
@@ -163,6 +174,7 @@ class CompraExtraida(BaseModel):
     itens: list[ItemExtraido]
     status_integracao: StatusIntegracao = StatusIntegracao.PENDENTE
     fonte: Optional[str] = None  # "nfce" | "ifood" | None
+    forma_pagamento: Optional[str] = None  # None: o app pergunta
 
 
 class ItemLista(BaseModel):

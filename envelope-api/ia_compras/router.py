@@ -5,6 +5,7 @@ from ia_compras.models_compras import (
     AtualizarPerfilRequest, NotificacaoIfoodRequest,
 )
 from ia_compras.agente_extrator import processar_nota
+from ia_compras.forma_pagamento import forma_do_cupom, forma_pagamento_da_compra
 from ia_compras.mongo_client import get_compras_collection, get_dicionario_collection, get_perfis_collection
 from auth import AuthUser, get_current_user, assert_mesma_familia, assert_mesmo_usuario
 from datetime import datetime
@@ -175,6 +176,7 @@ def salvar_extraido(
                     "supermercado": payload.supermercado or alvo.get("supermercado") or "Desconhecido",
                     "llm_provider": "gemini_mobile",
                     "enriquecido_com_cupom": True,
+                    "forma_pagamento": forma_do_cupom(payload.forma_pagamento),
                 }},
             )
             logger.info(
@@ -197,6 +199,7 @@ def salvar_extraido(
         "itens": itens_validados,
         "created_at": datetime.now().isoformat(),
         "llm_provider": "gemini_mobile",
+        "forma_pagamento": forma_do_cupom(payload.forma_pagamento),
     }
     col.insert_one(doc)
     logger.info("salvar_extraido: compra_id=%s familia=%s itens=%d", compra_id, fam, len(itens_validados))
@@ -269,20 +272,16 @@ def confirmar_compra(
     if compra["status_integracao"] != "pendente":
         raise HTTPException(400, f"Compra ja esta com status {compra['status_integracao']}")
 
-    return integrar_compra(compra, str(payload.envelope_id), usr, fam, parcelas=payload.parcelas)
+    return integrar_compra(compra, str(payload.envelope_id), usr, fam, parcelas=payload.parcelas,
+                           forma=payload.forma_pagamento)
 
 
-def forma_pagamento_da_compra(compra: dict) -> str | None:
-    """Como a compra foi paga, pela origem da captura. O Plano do mês usa isso
-    para separar o que vai para a fatura do cartão do que já saiu da conta."""
-    if compra.get("fonte") == "ifood":
-        return "va"
-    return {"compra": "credito", "pix_enviado": "pix"}.get(compra.get("tipo_notificacao"))
-
-
-def integrar_compra(compra: dict, envelope_id: str, usr: str, fam: str, parcelas: int = 1) -> dict:
+def integrar_compra(compra: dict, envelope_id: str, usr: str, fam: str, parcelas: int = 1,
+                    forma: str | None = None) -> dict:
     """Lança a compra pendente como despesa no Supabase e marca como confirmada.
-    Usado por /confirmar e pelo fechamento do dia (/dia/fechar)."""
+    Usado por /confirmar e pelo fechamento do dia (/dia/fechar). [forma] é a
+    escolha da pessoa na tela e vale mais que a origem da captura."""
+    forma = forma or forma_pagamento_da_compra(compra)
     col = get_compras_collection()
     db = get_supabase()
     compra_id = compra["compra_id"]
@@ -320,7 +319,7 @@ def integrar_compra(compra: dict, envelope_id: str, usr: str, fam: str, parcelas
     else:
         descricao = compra["supermercado"]  # captura Nubank: sem itens
 
-    parcelado = parcelas > 1 and forma_pagamento_da_compra(compra) == "credito"
+    parcelado = parcelas > 1 and forma == "credito"
     valor_mes = round(float(compra["valor_total"]) / parcelas, 2) if parcelado else compra["valor_total"]
     if parcelado:
         descricao = f"{descricao} · 1/{parcelas}"
@@ -334,7 +333,7 @@ def integrar_compra(compra: dict, envelope_id: str, usr: str, fam: str, parcelas
         "data": compra["data_compra"][:10],
         "familia_id": fam,
         "origem_ref": compra_id,  # chave de idempotência
-        "forma_pagamento": forma_pagamento_da_compra(compra),
+        "forma_pagamento": forma,
     }
     try:
         result = db.table("transacoes").insert(transacao).execute()
@@ -709,6 +708,7 @@ def _doc_to_compra(doc: dict) -> CompraExtraida:
         itens=itens,
         status_integracao=doc.get("status_integracao", "pendente"),
         fonte=doc.get("fonte"),
+        forma_pagamento=forma_pagamento_da_compra(doc),
     )
 
 

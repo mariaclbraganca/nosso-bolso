@@ -29,6 +29,8 @@ def test_campos_estranhos_e_comandos_do_banco_nao_entram():
             regras.so_permitidos(ruim, regras.SECOES_PERFIL)
     with pytest.raises(ValueError):
         regras.so_permitidos({"anamnese": {"x": "a" * 70_000}}, regras.SECOES_PERFIL)
+    plano = {"plano": {"fim": True, "r": {"cond": ["nada"], "quais": [{"n": "Remédio inventado", "c": "", "f": "dia"}]}, "trocas": {"almoco-arroz": "macarrao"}}}
+    assert regras.so_permitidos(plano, regras.SECOES_PERFIL)
 
 
 def test_agua_do_dia():
