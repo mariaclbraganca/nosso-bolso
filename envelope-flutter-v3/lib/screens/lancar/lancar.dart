@@ -5,6 +5,7 @@ import '../../core/providers/compras_provider.dart';
 import '../../core/providers/mes_provider.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
+import '../compras/foto_cupom.dart';
 import '../compras/nfce_fluxo.dart';
 import '../compras/widgets/compras_pendente_card.dart';
 import '../compras/widgets/inserir_url_dialog.dart';
@@ -99,6 +100,11 @@ class _SheetNovoLancamentoState extends ConsumerState<SheetNovoLancamento> {
             onPressed: _escanear,
             icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
             label: const Text('Escanear nota fiscal'),
+          ),
+          TextButton.icon(
+            onPressed: _etapa.isEmpty ? () => abrirSheet(context, const FotoCupomSheet()) : null,
+            icon: const Icon(Icons.photo_camera_outlined, size: 20),
+            label: const Text('Foto do cupom'),
           ),
           TextButton.icon(
             onPressed: _colarLink,

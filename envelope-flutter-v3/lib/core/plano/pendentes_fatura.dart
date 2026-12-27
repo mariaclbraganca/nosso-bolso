@@ -63,14 +63,16 @@ String? formaConhecida(Map<String, dynamic> p) {
 /// Para somar o que está pendente: sem forma conhecida, conta como crédito.
 String formaDaCaptura(Map<String, dynamic> p) => formaConhecida(p) ?? 'credito';
 
-/// O que vai ao servidor ao confirmar: a forma escolhida na tela vai junto,
-/// senão uma compra no crédito descontaria do saldo.
+/// O que vai ao servidor ao confirmar: a forma e o cartão escolhidos na tela vão
+/// junto, senão a compra descontaria do saldo ou cairia na fatura errada.
 Map<String, dynamic> corpoDaConfirmacao({
   required Map<String, dynamic> captura,
   required String envelopeId,
   required Map<String, dynamic> perfil,
   required int parcelas,
   required String forma,
+  String? cartaoId,
+  String? mesParcela2,
 }) =>
     {
       'compra_id': captura['compra_id'],
@@ -79,4 +81,6 @@ Map<String, dynamic> corpoDaConfirmacao({
       'usuario_id': perfil['id'],
       'parcelas': parcelas,
       'forma_pagamento': forma,
+      if (cartaoId != null) 'cartao_id': cartaoId,
+      if (parcelas > 1 && mesParcela2 != null) 'mes_fatura_parcela2': mesParcela2,
     };

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nosso_bolso_v3/core/plano/cartoes.dart';
 import 'package:nosso_bolso_v3/core/plano/forma_do_cupom.dart';
 import 'package:nosso_bolso_v3/core/plano/pendentes_fatura.dart';
+import 'package:nosso_bolso_v3/core/providers/cartoes_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/envelopes_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/plano_provider.dart';
 import 'package:nosso_bolso_v3/core/providers/usuarios_provider.dart';
@@ -21,13 +23,14 @@ class _Perfil extends PerfilUsuarioNotifier {
   Future<Map<String, dynamic>?> build() async => {'id': 'u1', 'nome': 'Ana', 'familia_id': 'f1'};
 }
 
-Widget _app(Map<String, dynamic> captura) => ProviderScope(
+Widget _app(Map<String, dynamic> captura, {List<Cartao> cartoes = const [Cartao.padrao]}) => ProviderScope(
       overrides: [
         envelopesViseisProvider.overrideWithValue([
           {'id': 'm', 'nome_envelope': 'Mercado', 'valor_planejado': 500},
         ]),
         limiteMesProvider.overrideWith((ref) => const AsyncValue.loading()),
         perfilUsuarioLogadoProvider.overrideWith(() => _Perfil()),
+        cartoesProvider.overrideWith((ref) async => cartoes),
       ],
       child: MaterialApp(
         theme: nossoBolsoTheme(),
@@ -58,6 +61,10 @@ void main() {
     final c = corpoDaConfirmacao(
         captura: {'compra_id': 'c'}, envelopeId: 'e', perfil: {'id': 'u', 'familia_id': 'f'}, parcelas: 1, forma: 'pix');
     expect(c['forma_pagamento'], 'pix');
+    expect(c.containsKey('cartao_id'), isFalse);
+    final n = corpoDaConfirmacao(captura: {'compra_id': 'c'}, envelopeId: 'e', perfil: {'id': 'u', 'familia_id': 'f'},
+        parcelas: 3, forma: 'credito', cartaoId: 'bia', mesParcela2: '2026-04');
+    expect((n['cartao_id'], n['mes_fatura_parcela2']), ('bia', '2026-04'));
   });
 
   test('Origem conhecida continua valendo', () {
@@ -91,5 +98,17 @@ void main() {
         {'compra_id': 'c', 'supermercado': 'Loja', 'valor_total': 50.0, 'envelope_id': 'm', 'forma_pagamento': 'credito'}));
     await t.pump();
     expect(find.text('COMO ESTA COMPRA FOI PAGA?'), findsNothing);
+  });
+
+  testWidgets('Compra capturada no crédito deixa escolher o cartão', (t) async {
+    const bia = Cartao(id: 'bia', nome: 'Bia', diaFechamento: 7, diaVencimento: 14);
+    await t.pumpWidget(_app({'compra_id': 'c', 'supermercado': 'Loja', 'valor_total': 50.0, 'data_compra': '2026-01-10', 'forma_pagamento': 'credito'},
+        cartoes: const [Cartao.padrao, bia]));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('CARTÃO'), findsOneWidget);
+    await t.ensureVisible(find.text('Bia'));
+    await t.tap(find.text('Bia'));
+    await t.pump();
+    expect(t.takeException(), isNull);
   });
 }

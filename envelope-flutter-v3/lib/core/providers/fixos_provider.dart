@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'usuarios_provider.dart';
 import '../constants.dart';
+import '../plano/contas_proximas.dart';
 import '../services/api_service.dart';
 import '../services/notification_service.dart';
 import 'mes_provider.dart';
@@ -53,6 +54,19 @@ final fixosDoMesProvider = Provider.family<List<Map<String, dynamic>>, String>((
     for (final f in ref.watch(fixosStreamProvider).valueOrNull ?? const <Map<String, dynamic>>[])
       if (f['mes'] == mes && f['deleted_at'] == null) f,
   ];
+});
+
+/// Contas em aberto que vencem nos próximos 7 dias a partir de hoje. No fim do
+/// mês olha também o mês seguinte, e agenda os avisos dele.
+final contasProximasProvider = Provider<List<ContaProxima>>((ref) {
+  final hoje = DateTime.now(), fim = DateTime(hoje.year, hoje.month, hoje.day + diasDeAviso);
+  final contas = [...ref.watch(fixosDoMesProvider(mesDoDia(hoje)))];
+  if (fim.month != hoje.month) {
+    final seguinte = ref.watch(fixosDoMesProvider(mesDoDia(fim)));
+    NotificationService.agendarAlertasFixos(seguinte, mesDoDia(fim));
+    contas.addAll(seguinte);
+  }
+  return contasProximas(contas, hoje);
 });
 
 /// Total reservado = soma dos fixos PENDENTES do mês atual (pago=false)

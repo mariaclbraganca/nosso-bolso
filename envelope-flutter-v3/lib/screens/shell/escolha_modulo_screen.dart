@@ -33,12 +33,8 @@ class EscolhaModuloScreen extends ConsumerWidget {
 
     // Finanças
     final l = ref.watch(limiteMesProvider).valueOrNull;
-    final vencendo = ref
-        .watch(fixosMesAtualProvider)
-        .where((f) => f['pago'] != true && f['dia_vencimento'] is int)
-        .where((f) => (f['dia_vencimento'] as int) >= agora.day && (f['dia_vencimento'] as int) <= agora.day + 7)
-        .toList();
-    final valorVencendo = vencendo.fold(0.0, (s, f) => s + ((f['valor'] as num?)?.toDouble() ?? 0) - ((f['valor_pago'] as num?)?.toDouble() ?? 0));
+    final vencendo = ref.watch(contasProximasProvider);
+    final valorVencendo = vencendo.fold(0.0, (s, c) => s + c.falta);
     final pendentes = ref.watch(comprasPendentesProvider).valueOrNull?.length ?? 0;
 
     // Alimentação e exercícios (sempre o seu)

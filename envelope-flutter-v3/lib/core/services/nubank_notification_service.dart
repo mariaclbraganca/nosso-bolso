@@ -7,6 +7,7 @@ import 'decisao_captura.dart';
 import 'envio_captura.dart';
 import 'gemini_key_service.dart';
 import 'notificacao_vista_service.dart';
+import 'pix_nubank.dart';
 import '../utils/moeda.dart';
 
 /// Processa notificações do Nubank capturadas pelo listener central (IfoodNotificationService).
@@ -17,18 +18,6 @@ class NubankNotificationService {
   // Compra no cartão: "Compra de R$ 120,50 aprovada em Posto Exemplo para o cartão..."
   static final _regexCompra = RegExp(
     r'[Cc]ompra de R\$\s*([\d.,]+)\s+aprovada?\s+em\s+(.+?)(?:\s+para\b|\.{2,}|par\.{0,3}\s*$|\.\s*$|\s*$)',
-    caseSensitive: false,
-  );
-  // Pix enviado: "Você enviou R$ 50,00 para João Silva."
-  static final _regexPixEnviado = RegExp(
-    r'[Vv]oc[êe]\s+(?:pagou|enviou)\s+R\$\s*([\d.,]+)\s+para\s+(.+?)(?:\.+\s*$|\s*$)',
-    caseSensitive: false,
-  );
-  // Pix recebido — dois formatos do Nubank:
-  //  a) "Você recebeu uma transferência de R$ 0,10 de João Silva."
-  //  b) "Recebemos sua transferência de R$ 0,01." (sem remetente no texto)
-  static final _regexPixRecebido = RegExp(
-    r'(?:[Vv]oc[êe]\s+recebeu\s+(?:uma\s+)?transfer[êe]ncia\s+de|[Rr]ecebemos\s+sua\s+transfer[êe]ncia\s+de)\s+R\$\s*([\d.,]*\d)(?:\s+de\s+(.+?))?(?:\.+\s*$|\s*$)',
     caseSensitive: false,
   );
 
@@ -115,40 +104,12 @@ class NubankNotificationService {
       ));
     }
 
-    // 2. Pix enviado
-    if (valor == null) {
-      final matchPix = _regexPixEnviado.firstMatch(texto);
-      if (matchPix != null) {
-        valor = _parseValor(matchPix.group(1)!);
-        estabelecimento = _limparNome(matchPix.group(2)!);
-        origem = 'nubank_pix_enviado';
-        Sentry.addBreadcrumb(Breadcrumb(
-          message: '[Nubank] Regex Pix enviado OK',
-          category: 'nubank',
-          level: SentryLevel.info,
-          data: {'estabelecimento': estabelecimento, 'valor': valor},
-        ));
-      }
-    }
-
-    // 3. Pix recebido — registra como receita (valor negativo sinaliza entrada)
-    if (valor == null) {
-      final matchRecebido = _regexPixRecebido.firstMatch(texto);
-      if (matchRecebido != null) {
-        valor = _parseValor(matchRecebido.group(1)!);
-        // O formato "Recebemos sua transferência..." não traz o remetente.
-        final remetente = matchRecebido.group(2);
-        estabelecimento = (remetente != null && remetente.trim().isNotEmpty)
-            ? _limparNome(remetente)
-            : 'Pix recebido';
-        origem = 'nubank_pix_recebido';
-        Sentry.addBreadcrumb(Breadcrumb(
-          message: '[Nubank] Regex Pix recebido OK',
-          category: 'nubank',
-          level: SentryLevel.info,
-          data: {'de': estabelecimento, 'valor': valor},
-        ));
-      }
+    // 2. Pix: enviado vira compra a confirmar; recebido vira receita.
+    final pix = valor == null ? lerPixNubank(texto) : null;
+    if (pix != null) {
+      valor = pix.valor;
+      estabelecimento = _limparNome(pix.nome);
+      origem = pix.recebido ? 'nubank_pix_recebido' : 'nubank_pix_enviado';
     }
 
     // Aviso de boleto com texto que o app ainda não conhece: nunca vira compra.
@@ -161,6 +122,7 @@ class NubankNotificationService {
     // 4. Regex não reconheceu: o Decision 2 diz o tipo (propaganda é ignorada).
     if (valor == null || estabelecimento == null) {
       final tipoIa = await DecisaoCaptura.origemDaNotificacao(texto);
+      if (tipoIa != 'nubank_cartao' && falaDePix(texto)) await _avisarFormatoNovo(texto);
       if (tipoIa == DecisaoCaptura.ignorar) return;
       if (tipoIa != null) origem = tipoIa;
     }
@@ -202,6 +164,10 @@ class NubankNotificationService {
     };
     await _criarCompraPendente(estabelecimento, valor, hoje, tipo, quando);
   }
+
+  /// Aviso de Pix escrito de um jeito novo: guarda só o formato, para ensinar o app.
+  static Future<void> _avisarFormatoNovo(String texto) => Sentry.captureMessage('[Nubank] Aviso de Pix em formato novo',
+      level: SentryLevel.warning, withScope: (s) => s.setContexts('info', {'formato': formatoDoAviso(texto)}));
 
   /// Usa Gemini para extrair valor e estabelecimento de textos que o regex não capturou.
   static Future<Map<String, dynamic>?> _parsearComGemini(String texto) async {

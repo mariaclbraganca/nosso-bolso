@@ -60,6 +60,8 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
     super.dispose();
   }
 
+  /// Dia da compra: o da captura; digitada, hoje.
+  DateTime get _dia => DateTime.tryParse('${widget.captura?['data_compra'] ?? ''}') ?? DateTime.now();
   double get _total => parseMoeda(_valor.text);
   int get _n => _forma == 'credito' ? _parcelas : 1;
   double get _valorMes => primeiraParcela(_total, _n);
@@ -102,7 +104,8 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
       if (temp) envId = await categoriaTemporaria(ref, desc);
       if (widget.captura != null) {
         await ApiService.post('/api/v1/compras/confirmar',
-            corpoDaConfirmacao(captura: widget.captura!, envelopeId: envId!, perfil: p, parcelas: _n, forma: forma));
+            corpoDaConfirmacao(captura: widget.captura!, envelopeId: envId!, perfil: p, parcelas: _n, forma: forma,
+                cartaoId: cartaoEscolhido, mesParcela2: mesSegundaParcela(ref, _cartaoId, data: _dia)));
         ref.invalidate(comprasPendentesProvider);
       } else {
         final criada = await ApiService.post('/transacoes/', {
@@ -136,9 +139,10 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
   @override
   Widget build(BuildContext context) {
     final envs = ref.watch(envelopesViseisProvider).where((e) => !ehReserva(e) && !ehEnvelopeVa(e)).toList();
+    final captura = widget.captura != null;
     final cartoes = ref.watch(cartoesProvider).valueOrNull ?? const [Cartao.padrao];
     final cartao = cartoes.firstWhere((c) => c.id == _cartaoId, orElse: () => cartoes.first);
-    final mesFatura = mesDaFaturaAberta(cartao, DateTime.now());
+    final mesFatura = mesDaFaturaAberta(cartao, _dia);
     final previa = _forma == null ? null : previaDaCompra(
       l: ref.watch(limiteMesProvider).valueOrNull,
       captura: widget.captura,
@@ -147,14 +151,14 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
       forma: _forma!,
       envelopeId: _envelopeId,
       fatura: (nome: '${cartao.nome} ${cartao.vencimento(mesFatura).substring(8)}/${mesFatura.substring(5)}', mes: mesFatura,
-          valor: ref.watch(faturaDoCartaoProvider((cartaoId: cartao.id, mesVenc: mesFatura)))),
+          valor: ref.watch(faturaDoCartaoProvider((cartaoId: cartao.id, mesVenc: mesFatura))) -
+              (captura && cartao.principal && formaDaCaptura(widget.captura!) == 'credito' ? (widget.captura!['valor_total'] as num) : 0)),
     );
-    final captura = widget.captura != null;
     return CascaSheet(
       filhos: [
         TopoSheet(
           titulo: captura ? 'Confirmar compra' : 'Registrar compra',
-          subtitulo: captura ? 'Confira como foi paga e escolha a categoria.' : null,
+          subtitulo: captura ? 'Confira como foi paga, em qual cartão, e escolha a categoria.' : null,
         ),
         const SizedBox(height: NBSpacing.l),
         CampoValor(controller: _valor, rotulo: 'VALOR TOTAL DA COMPRA', autofocus: !captura, onChanged: (_) => setState(() {})),
@@ -170,7 +174,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
         EscolhaForma(forma: _forma, onChanged: (f) => setState(() => _forma = f)),
         if (_forma == 'credito')
           OpcoesCredito(
-            cartoes: captura ? const [] : cartoes,
+            cartoes: cartoes,
             cartaoId: cartao.id,
             parcelas: _parcelas,
             onCartao: (c) => setState(() => _cartaoId = c),

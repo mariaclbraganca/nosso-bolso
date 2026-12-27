@@ -66,11 +66,17 @@ String limpar(String t) {
 const _numeros = {'meia': .5, 'meio': .5, 'um': 1.0, 'uma': 1.0, 'dois': 2.0, 'duas': 2.0, 'tres': 3.0, 'quatro': 4.0, 'cinco': 5.0, 'seis': 6.0};
 final _separa = RegExp(r',(?!\d)|;|\n|\.(?=\s|$)|\s(?:e|com|mais)\s(?!mei[ao](?:\s+(?:de|com|e)\b|\s*$|\s*[,;\n.]))', caseSensitive: false);
 
+/// Medida e fermento não são comida: "colher de sopa" não é sopa, "fermento
+/// para bolo" não é bolo. "1 xícara de café" sozinho continua sendo café.
+final _naoEComida = RegExp(
+    r'\((?:de )?(?:sopa|cha|cafe|sobremesa)\)|\b(?:colher(?:es)?|colherinhas?|c\.?) (?:de |das? de )?(?:sopa|cha|sobremesa)\b'
+    r'|\b(?:colher(?:es)?|xicaras?) (?:de )?(?:cha|cafe)(?= (?:de|do|da|cheias?|rasas?)\b)|\bfermento\b.*');
+
 /// Entende "2 ovos, arroz e meia banana". O que não reconhece volta em [nao].
 ({Itens itens, List<String> nao}) entender(String texto) {
   final itens = <String, double>{}, nao = <String>[];
   for (final p in texto.split(_separa).map((x) => x.trim()).where((x) => x.isNotEmpty)) {
-    final s = limpar(p);
+    final s = limpar(p).replaceAll(_naoEComida, ' ');
     String? achado;
     var tamanho = 0;
     alimentos.forEach((k, a) {

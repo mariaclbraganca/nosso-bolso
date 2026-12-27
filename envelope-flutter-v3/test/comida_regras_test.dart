@@ -21,6 +21,17 @@ void main() {
       expect(r.itens.keys, ['arroz']);
       expect(r.nao, ['xilofone']);
       expect(entender('').itens, isEmpty);
+      // Medida e fermento não são comida.
+      expect(entender('2 colheres de sopa de azeite').itens, {'azeite': 2.0});
+      expect(entender('1 colher (sopa) de óleo').itens, {'azeite': 1.0});
+      expect(entender('3 colheres (de sopa) de aveia').itens.keys, ['aveia']);
+      expect(entender('1 colher de café de sal').itens, isEmpty);
+      final f = entender('1 colher de sopa de fermento para bolo');
+      expect(f.itens, isEmpty);
+      expect(f.nao, hasLength(1), reason: 'volta para a pessoa ver');
+      expect(entender('sopa').itens.keys, ['sopa']);
+      expect(entender('1 xícara de café').itens.keys, ['cafe']);
+      expect(entender('1 pedaço de bolo').itens.keys, ['doce']);
       expect(entender('100 ovos').itens['ovos'], 12, reason: 'número absurdo não passa');
     });
     test('"e meia" pode ser da medida ou do próximo alimento', () {

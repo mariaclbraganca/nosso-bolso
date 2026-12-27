@@ -25,7 +25,7 @@ class HomeFalaDoTime extends ConsumerWidget {
     if (l == null) return const SizedBox.shrink();
     final fala = falaDoInicio(
       l: l,
-      contas: ref.watch(fixosMesAtualProvider),
+      contas: [for (final c in ref.watch(contasProximasProvider)) c.conta],
       pendentes: ref.watch(comprasPendentesProvider).valueOrNull?.length ?? 0,
       hoje: DateTime.now(),
     );

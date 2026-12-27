@@ -96,8 +96,9 @@ Future<void> gravarCartaoSeFaltou(dynamic criada, String? cartaoId, Object? fami
 
 /// Fatura da 2ª parcela: a seguinte à fatura em que a compra de hoje cai
 /// (compra no dia do fechamento já vai para a fatura de dois meses depois).
-String mesSegundaParcela(WidgetRef ref, String? cartaoId) {
+/// [data] = dia da compra; sem ela, hoje.
+String mesSegundaParcela(WidgetRef ref, String? cartaoId, {DateTime? data}) {
   final cartoes = ref.read(cartoesProvider).valueOrNull ?? const [Cartao.padrao];
   final c = cartoes.firstWhere((c) => c.id == cartaoId, orElse: () => cartoes.first);
-  return somarMeses(c.mesVencDaCompra(DateTime.now().toIso8601String().substring(0, 10)), 1);
+  return somarMeses(c.mesVencDaCompra((data ?? DateTime.now()).toIso8601String().substring(0, 10)), 1);
 }

@@ -6,6 +6,7 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/unicorn_team.dart';
 import '../../ui/theme/nb_theme.dart' show brl;
+import 'contas_proximas.dart';
 import 'plano_mes.dart';
 
 /// O que tocar na fala leva a fazer.
@@ -25,14 +26,14 @@ const _semana = ['na segunda', 'na terça', 'na quarta', 'na quinta', 'na sexta'
 String _pct(double f) => '${(f * 100).round()}%';
 
 /// "hoje", "amanhã" ou "na terça (07/10)".
-String quandoVence(DateTime hoje, int dia) {
-  final d = DateTime(hoje.year, hoje.month, dia);
-  final dd = '${dia.toString().padLeft(2, '0')}/${hoje.month.toString().padLeft(2, '0')}';
-  final diff = d.difference(DateTime(hoje.year, hoje.month, hoje.day)).inDays;
+String quandoVence(DateTime hoje, DateTime d) {
+  final dd = '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
+  final diff = DateTime.utc(d.year, d.month, d.day).difference(DateTime.utc(hoje.year, hoje.month, hoje.day)).inDays;
   return switch (diff) { 0 => 'hoje', 1 => 'amanhã ($dd)', _ => '${_semana[d.weekday - 1]} ($dd)' };
 }
 
-/// Fala do Início de Finanças, em ordem de prioridade.
+/// Fala do Início de Finanças, em ordem de prioridade. [contas] = as do mês e,
+/// no fim dele, também as do mês seguinte.
 Fala? falaDoInicio({
   required LimiteMes l,
   required List<Map<String, dynamic>> contas,
@@ -60,20 +61,15 @@ Fala? falaDoInicio({
 
   // 2. Geronimo: conta que vence em até 2 dias
   if (ehMesAtual) {
-    double falta(Map<String, dynamic> c) => ((c['valor'] as num?)?.toDouble() ?? 0) - CaixaDoMes.pagoDe(c);
-    final vencendo = [
-      for (final c in contas)
-        if (c['pago'] != true && c['dia_vencimento'] is int && falta(c) > 0.005)
-          if ((c['dia_vencimento'] as int) >= hoje.day && (c['dia_vencimento'] as int) <= hoje.day + 2) c,
-    ]..sort((a, b) => (a['dia_vencimento'] as int).compareTo(b['dia_vencimento'] as int));
+    final vencendo = contasProximas(contas, hoje, dias: 2);
     if (vencendo.isNotEmpty) {
-      final dia = vencendo.first['dia_vencimento'] as int;
-      final doDia = vencendo.where((c) => c['dia_vencimento'] == dia).toList();
-      final nomes = doDia.map((c) => c['nome'] as String? ?? 'Conta').toList();
+      final dia = vencendo.first.vence;
+      final doDia = vencendo.where((c) => c.vence == dia).toList();
+      final nomes = doDia.map((c) => c.conta['nome'] as String? ?? 'Conta').toList();
       final quem = nomes.length == 1
           ? '${nomes.first} vence'
           : '${nomes.take(nomes.length - 1).join(', ')} e ${nomes.last} vencem';
-      final total = doDia.fold(0.0, (s, c) => s + falta(c));
+      final total = doDia.fold(0.0, (s, c) => s + c.falta);
       return _f(UnicornType.geronimo, UnicornMood.thinking, '$quem ${quandoVence(hoje, dia)}: ${brl(total)}.', AcaoFala.contas);
     }
   }

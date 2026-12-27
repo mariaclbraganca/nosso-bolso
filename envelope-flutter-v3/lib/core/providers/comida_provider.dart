@@ -13,13 +13,7 @@ import 'treino_provider.dart';
 /// Quantas contas a vencer em sete dias fazem uma semana cheia.
 const contasSemanaCheia = 5;
 
-final contasDaSemanaProvider = Provider<int>((ref) {
-  final hoje = DateTime.now().day;
-  return ref
-      .watch(fixosMesAtualProvider)
-      .where((f) => f['pago'] != true && f['dia_vencimento'] is int && f['dia_vencimento'] >= hoje && f['dia_vencimento'] <= hoje + 7)
-      .length;
-});
+final contasDaSemanaProvider = Provider<int>((ref) => ref.watch(contasProximasProvider).length);
 
 /// Os módulos conversam, e cada conversa tem chave. Começam ligadas.
 bool ligado(EstadoCuidar e, String qual) => e.secao('ligacoes')[qual] != false;

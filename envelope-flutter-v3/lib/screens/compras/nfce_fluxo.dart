@@ -6,7 +6,10 @@ import '../../core/services/api_service.dart';
 import '../../core/services/decisao_captura.dart';
 import '../../core/services/gemini_nfce_service.dart';
 import '../../core/services/nfce_scraper.dart';
+import '../../core/services/app_navigator.dart';
+import '../../ui/components/nb_components.dart';
 import '../sheets/comum.dart';
+import 'foto_cupom.dart';
 
 const _categorias = {
   'ALIMENTACAO': 'Outros', 'LIMPEZA': 'Limpeza', 'HIGIENE': 'Higiene Pessoal', 'BEBIDAS': 'Bebidas',
@@ -57,13 +60,17 @@ Future<bool> processarNota(
   String url, {
   String? compraIdVinculo,
   ValueChanged<String>? onEtapa,
+  bool oferecerFoto = true,
 }) async {
+  var motivo = 'Não consegui buscar esta nota no site da Receita.';
   try {
     final p = perfilOuErro(ref);
     onEtapa?.call('Buscando a nota na SEFAZ…');
     final texto = await NfceScraper.raspar(url);
+    motivo = 'Não consegui separar os itens desta nota.';
     onEtapa?.call('A IA está separando os itens…');
     final extraido = await GeminiNfceService.extrairDaNota(texto);
+    if ((extraido['itens'] as List? ?? const []).isEmpty) throw Exception('A nota veio sem itens.');
     await DecisaoCaptura.corrigirCategorias(extraido);
     onEtapa?.call('Salvando a compra…');
     await ApiService.post(
@@ -83,7 +90,14 @@ Future<bool> processarNota(
         : 'Cupom vinculado: os itens entraram na compra.');
     return true;
   } catch (e) {
-    avisar(mensagemErro(e), erro: true);
+    // O endereço da nota segue com a foto: nada se perde.
+    final tela = navigatorKey.currentContext;
+    if (oferecerFoto && tela != null && tela.mounted) {
+      abrirSheet(tela, FotoCupomSheet(motivo: motivo, qrUrl: url, compraIdVinculo: compraIdVinculo));
+    } else {
+      avisar(motivo, erro: true);
+    }
+    debugPrint('[NFC-e] $motivo $e');
     return false;
   } finally {
     onEtapa?.call('');

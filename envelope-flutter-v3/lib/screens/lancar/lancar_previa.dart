@@ -119,7 +119,7 @@ Widget? previaDaCompra({
     return CartaoNB(
       child: Text(
         'Esta compra é de ${nomeMes(mesCaptura)}: entra em ${nomeMes(mesCaptura)} '
-        '(fatura de 7/${abvMes(somarMeses(mesCaptura, 1))}) e não conta no mês atual.',
+        '${forma == 'credito' ? '(fatura ${fatura.nome}) ' : ''}e não conta no mês atual.',
         style: NBText.corpo.copyWith(fontSize: 13.5),
       ),
     );
