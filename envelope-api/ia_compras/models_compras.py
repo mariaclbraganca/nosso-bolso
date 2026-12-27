@@ -79,6 +79,10 @@ class ConfirmarCompraRequest(BaseModel):
     parcelas: int = Field(default=1, ge=1, le=24)
     # Escolha feita na tela. App antigo não manda: vale a origem da captura.
     forma_pagamento: Optional[str] = None
+    # Cartão da compra no crédito; sem ele, conta no cartão principal.
+    cartao_id: Optional[UUID] = None
+    # Fatura da 2ª parcela, pelo ciclo do cartão escolhido.
+    mes_fatura_parcela2: Optional[str] = Field(default=None, pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
 
     @field_validator("forma_pagamento")
     @classmethod
@@ -112,7 +116,7 @@ class IngestaoExtraidaRequest(BaseModel):
     """Payload quando o cliente (mobile) já rodou o Gemini localmente e envia
     o JSON extraído pronto — o backend só salva no MongoDB sem chamar LLM."""
     familia_id: UUID
-    qr_code_url: str
+    qr_code_url: str = ""  # vazio: cupom lido por foto, sem o endereço da nota
     supermercado: str = "Desconhecido"
     data_compra: str  # YYYY-MM-DD
     valor_total: float

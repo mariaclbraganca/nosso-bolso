@@ -5,6 +5,7 @@ from auth import AuthUser, get_current_user, assert_mesma_familia, assert_mesmo_
 from datetime import datetime
 
 import parcelas_acompanham as parcelas
+from cartao_familia import cartao_da_familia
 from parcelas_cartao import compromisso_da_parcelada, gravar_parcelas_ou_desfazer
 from transacao_sincronia import com_vinculo, sync_mongo_cancelar, voltar_atras
 router = APIRouter()
@@ -28,10 +29,7 @@ def registrar_transacao(
         "forma_pagamento": payload.forma_pagamento,
     }
     if payload.cartao_id:  # só envia a coluna quando há cartão (banco antigo sem a coluna segue funcionando)
-        dono = db.table("cartoes").select("id").eq("id", str(payload.cartao_id)).eq("familia_id", fam).execute()
-        if not dono.data:
-            raise HTTPException(status_code=404, detail="Cartão não encontrado nesta família")
-        data["cartao_id"] = str(payload.cartao_id)
+        data["cartao_id"] = cartao_da_familia(db, payload.cartao_id, fam)
     result = db.table("transacoes").insert(data).execute()
     criada = result.data[0]
     if payload.parcelas and payload.parcelas > 1 and payload.tipo == "despesa":

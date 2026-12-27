@@ -16,6 +16,7 @@ from ia_compras.dedup_notificacao import (
 )
 import logging
 
+from cartao_familia import cartao_da_familia
 from parcelas_cartao import compromisso_da_parcelada, gravar_parcelas_ou_desfazer
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -273,14 +274,16 @@ def confirmar_compra(
         raise HTTPException(400, f"Compra ja esta com status {compra['status_integracao']}")
 
     return integrar_compra(compra, str(payload.envelope_id), usr, fam, parcelas=payload.parcelas,
-                           forma=payload.forma_pagamento)
+                           forma=payload.forma_pagamento, cartao_id=payload.cartao_id,
+                           mes_parcela2=payload.mes_fatura_parcela2)
 
 
 def integrar_compra(compra: dict, envelope_id: str, usr: str, fam: str, parcelas: int = 1,
-                    forma: str | None = None) -> dict:
+                    forma: str | None = None, cartao_id=None, mes_parcela2: str | None = None) -> dict:
     """Lança a compra pendente como despesa no Supabase e marca como confirmada.
     Usado por /confirmar e pelo fechamento do dia (/dia/fechar). [forma] é a
-    escolha da pessoa na tela e vale mais que a origem da captura."""
+    escolha da pessoa na tela e vale mais que a origem da captura. [cartao_id]
+    só entra em compra no crédito."""
     forma = forma or forma_pagamento_da_compra(compra)
     col = get_compras_collection()
     db = get_supabase()
@@ -335,6 +338,8 @@ def integrar_compra(compra: dict, envelope_id: str, usr: str, fam: str, parcelas
         "origem_ref": compra_id,  # chave de idempotência
         "forma_pagamento": forma,
     }
+    if cartao_id and forma == "credito":
+        transacao["cartao_id"] = cartao_da_familia(db, cartao_id, fam)
     try:
         result = db.table("transacoes").insert(transacao).execute()
     except Exception as exc:
@@ -361,7 +366,7 @@ def integrar_compra(compra: dict, envelope_id: str, usr: str, fam: str, parcelas
     transacao_id = result.data[0]["id"]
     if parcelado:
         gravar_parcelas_ou_desfazer(db, transacao_id, compromisso_da_parcelada(
-            fam, compra["supermercado"], valor_mes, parcelas, compra["data_compra"][:7]))
+            fam, compra["supermercado"], valor_mes, parcelas, compra["data_compra"][:7], mes_parcela2))
     col.update_one(
         {"compra_id": compra_id},
         {"$set": {"status_integracao": "confirmado", "transacao_supabase_id": transacao_id,
