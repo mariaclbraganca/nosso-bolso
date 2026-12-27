@@ -29,6 +29,7 @@ def test_comida_da_semana_e_da_anterior():
 def test_movimento_so_conta_corpo_em_movimento():
     r = reuniao.movimento([{"treinos": [{"p": "forca"}, {"p": "respirar"}, {"p": "bicicleta"}]}, {"treinos": None}, {"treinos": [{"p": "outra coisa"}, "x"]}])
     assert r == {"treinos": 1, "caminhadas": 0, "bicicleta": 1}
+    assert reuniao.movimento([{"treinos": [{"p": "corda"}]}])["treinos"] == 1
 
 
 def test_combinado():

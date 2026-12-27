@@ -19,7 +19,7 @@ _SIMPLES = {"queijo-mussarela", "manteiga", "iogurte", "creme-de-leite", "pao-fr
 _FORA_DA_LISTA = re.compile(r"\bsalgadinho|\bbala\b|\bbombom|\bchocolate|\bgelatina|\btempero pronto|\bnugget|\bpresunto|\bmortadela|\bsorvete|\benergetico")
 _FOLHAS = {"alface", "couve", "repolho", "brocolis"}
 COMO = {"fez", "parte", "nao"}
-MOVIMENTOS = {"forca": "treinos", "yoga": "treinos", "caminhada": "caminhadas", "bicicleta": "bicicleta"}
+MOVIMENTOS = {"forca": "treinos", "yoga": "treinos", "corda": "treinos", "caminhada": "caminhadas", "bicicleta": "bicicleta"}
 SEMANAS = 26
 
 

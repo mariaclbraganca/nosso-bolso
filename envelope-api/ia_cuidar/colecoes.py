@@ -36,6 +36,15 @@ def extras_col():
     return get_sync_db()["cuidar_extras"]
 
 
+def recados_col():
+    return get_sync_db()["cuidar_recados"]
+
+
+def mural_col():
+    """Só o que a pessoa quis mostrar para a família."""
+    return get_sync_db()["cuidar_mural"]
+
+
 def metas_gasto_col():
     return get_sync_db()["metas_gasto"]
 
@@ -49,4 +58,8 @@ def ensure_cuidar_indexes():
     receitas_col().create_index([("familia_id", ASCENDING), ("chave", ASCENDING)], unique=True)
     forcas_col().create_index([("para", ASCENDING), ("data", DESCENDING), ("de", ASCENDING)], unique=True)
     casa_col().create_index([("familia_id", ASCENDING)], unique=True)
+    recados_col().create_index([("em", ASCENDING)], expireAfterSeconds=7 * 86400)
+    recados_col().create_index([("para", ASCENDING), ("em", DESCENDING)])
+    mural_col().create_index([("chave", ASCENDING)], unique=True)
+    mural_col().create_index([("familia_id", ASCENDING), ("em", DESCENDING)])
     mesa_col().create_index([("para", ASCENDING), ("chave", ASCENDING), ("de", ASCENDING)], unique=True)

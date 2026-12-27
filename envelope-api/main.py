@@ -14,6 +14,7 @@ from routes import envelopes, transacoes, dashboard, abastecer, fixos, fixos_pag
 from routes.configuracoes import carregar_config_do_supabase
 from ia_compras.router import router as compras_router
 from ia_compras.router_precos import router as precos_router
+from ia_compras.router_reposicao import router as reposicao_router
 from ia_compras.mongo_client import ensure_indexes
 from ia_saude.router_saude import router as saude_router
 from ia_saude.router_exercicio import router_exercicio
@@ -30,6 +31,8 @@ from ia_cuidar.router_leitura import router as leitura_router
 from ia_cuidar.router_sonhos import router as sonhos_router
 from ia_cuidar.router_reuniao import router as reuniao_router
 from ia_cuidar.router_extra import router as extra_router
+from ia_cuidar.router_recados import router as recados_router
+from ia_cuidar.router_mural import router as mural_router
 from ia_cuidar.colecoes import ensure_cuidar_indexes
 from ia_financeiro.router_contas import router_contas
 from ia_financeiro.router_boletos import router_boletos
@@ -89,6 +92,7 @@ app.include_router(insights.router,   prefix="/insights",    tags=["insights"])
 app.include_router(notificacoes.router, prefix="/notificacoes", tags=["notificacoes"])
 app.include_router(meta_gasto.router, prefix="/meta-gasto", tags=["orcamento"])
 app.include_router(precos_router, prefix="/api/v1/compras", tags=["ia-compras"])
+app.include_router(reposicao_router, prefix="/api/v1/compras", tags=["ia-compras"])
 app.include_router(compras_router, prefix="/api/v1/compras", tags=["ia-compras"])
 app.include_router(saude_router,     prefix="/api/v1/saude",   tags=["ia-saude"])
 app.include_router(router_exercicio,  prefix="/api/v1/saude",       tags=["ia-exercicio"])
@@ -100,6 +104,8 @@ app.include_router(casa_router,      prefix="/api/v1/cuidar",      tags=["cuidar
 app.include_router(alimentos_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(sonhos_router, prefix="/api/v1/cuidar", tags=["cuidar"])
 app.include_router(reuniao_router, prefix="/api/v1/cuidar", tags=["cuidar"])
+app.include_router(recados_router, prefix="/api/v1/cuidar", tags=["cuidar"])
+app.include_router(mural_router, prefix="/api/v1/cuidar", tags=["cuidar"])
 app.include_router(extra_router, prefix="/api/v1/cuidar", tags=["cuidar"])
 app.include_router(familia_router,   prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(leitura_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
