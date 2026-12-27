@@ -22,6 +22,7 @@ Future<void> carregarLetras() async {
 }
 
 Future<void> foto(WidgetTester t, String nome) => t.runAsync(() async {
+      if (pastaFotos.isEmpty) return;
       final camada = t.binding.renderViews.first.debugLayer! as OffsetLayer;
       final img = await camada.toImage(Offset.zero & t.view.physicalSize);
       final b = await img.toByteData(format: ui.ImageByteFormat.png);
