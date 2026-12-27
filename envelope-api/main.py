@@ -10,9 +10,10 @@ if hasattr(time, "tzset"):
 from fastapi import Depends, FastAPI
 from auth import AuthUser, get_current_user
 from fastapi.middleware.cors import CORSMiddleware
-from routes import envelopes, transacoes, dashboard, abastecer, fixos, fixos_pagamento, remanejar, insights, notificacoes, configuracoes, parcelas, fechamento, reconciliacao, dia, plano, plano_cartao, extrato, lixeira, orcamento, orcamento_categoria
+from routes import envelopes, transacoes, dashboard, abastecer, fixos, fixos_pagamento, remanejar, insights, notificacoes, configuracoes, parcelas, fechamento, reconciliacao, dia, plano, plano_cartao, extrato, lixeira, orcamento, orcamento_categoria, meta_gasto
 from routes.configuracoes import carregar_config_do_supabase
 from ia_compras.router import router as compras_router
+from ia_compras.router_precos import router as precos_router
 from ia_compras.mongo_client import ensure_indexes
 from ia_saude.router_saude import router as saude_router
 from ia_saude.router_exercicio import router_exercicio
@@ -26,6 +27,8 @@ from ia_cuidar.router_familia import router as familia_router
 from ia_cuidar.router_forca import router as forca_router
 from ia_cuidar.router_jejum_registro import router as jejum_registro_router
 from ia_cuidar.router_leitura import router as leitura_router
+from ia_cuidar.router_sonhos import router as sonhos_router
+from ia_cuidar.router_extra import router as extra_router
 from ia_cuidar.colecoes import ensure_cuidar_indexes
 from ia_financeiro.router_contas import router_contas
 from ia_financeiro.router_boletos import router_boletos
@@ -83,6 +86,8 @@ app.include_router(reconciliacao.router, prefix="/reconciliacao", tags=["reconci
 app.include_router(remanejar.router,  prefix="/remanejar",  tags=["remanejar"])
 app.include_router(insights.router,   prefix="/insights",    tags=["insights"])
 app.include_router(notificacoes.router, prefix="/notificacoes", tags=["notificacoes"])
+app.include_router(meta_gasto.router, prefix="/meta-gasto", tags=["orcamento"])
+app.include_router(precos_router, prefix="/api/v1/compras", tags=["ia-compras"])
 app.include_router(compras_router, prefix="/api/v1/compras", tags=["ia-compras"])
 app.include_router(saude_router,     prefix="/api/v1/saude",   tags=["ia-saude"])
 app.include_router(router_exercicio,  prefix="/api/v1/saude",       tags=["ia-exercicio"])
@@ -92,6 +97,8 @@ app.include_router(forca_router,      prefix="/api/v1/cuidar",      tags=["cuida
 app.include_router(apagar_router,    prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(casa_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(alimentos_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
+app.include_router(sonhos_router, prefix="/api/v1/cuidar", tags=["cuidar"])
+app.include_router(extra_router, prefix="/api/v1/cuidar", tags=["cuidar"])
 app.include_router(familia_router,   prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(leitura_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(cuidar_router,     prefix="/api/v1/cuidar",      tags=["cuidar"])

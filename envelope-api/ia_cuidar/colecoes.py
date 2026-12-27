@@ -31,7 +31,18 @@ def mesa_col():
     return get_sync_db()["cuidar_mesa"]
 
 
+def extras_col():
+    """Conteúdo liberado para uma pessoa só; o que é fica apenas no banco."""
+    return get_sync_db()["cuidar_extras"]
+
+
+def metas_gasto_col():
+    return get_sync_db()["metas_gasto"]
+
+
 def ensure_cuidar_indexes():
+    extras_col().create_index([("membro_id", ASCENDING)], unique=True)
+    metas_gasto_col().create_index([("familia_id", ASCENDING), ("mes", ASCENDING)], unique=True)
     perfil_col().create_index([("membro_id", ASCENDING)], unique=True)
     dia_col().create_index([("membro_id", ASCENDING), ("data", DESCENDING)], unique=True)
     exames_col().create_index([("membro_id", ASCENDING), ("data", DESCENDING)], unique=True)
