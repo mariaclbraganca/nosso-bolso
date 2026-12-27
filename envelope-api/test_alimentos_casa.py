@@ -94,6 +94,16 @@ def test_marcar_e_desfazer_no_mesmo_dia():
     assert aplicar({"por_dia": 100}, {"por_dia": 0}, h) == {}
 
 
+def test_levar_para_a_lista_nao_diz_que_acabou():
+    h = "2026-03-30"
+    quer = aplicar({"tem": True, "em": "2026-03-01"}, {"levar": True}, h)
+    assert quer == {"tem": True, "em": "2026-03-01", "levar": h}
+    assert "levar" not in aplicar(quer, {"levar": False}, h) and "levar" not in aplicar(quer, {"tem": True}, h)
+    assert consumo.montar([], {"cafe": quer}, HOJE)["cafe"].get("levar") is True
+    with pytest.raises(ValueError):
+        conferir({"cafe": {"levar": "sim"}})
+
+
 def test_pedido_estranho_e_recusado():
     conferir({"batata": {"tem": True, "quanto": 2000}, "sushi": {"tem": True, "nome": "Sushi", "grupo": "novo"}})
     for ruim in ({}, {"batata": {}}, {"a.b": {"tem": True}}, {"$x": {"tem": True}}, {"batata": {"tem": "sim"}}, {"batata": {"x": 1}},

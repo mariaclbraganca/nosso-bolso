@@ -89,6 +89,8 @@ def montar(compras: list[dict], marcados: dict, hoje: date) -> dict:
         # passou do tempo de guardar: ninguém sabe se ainda tem
         if tem and dia and hoje - dia > timedelta(days=a["dias"]):
             tem = None
+        levar = _dia(marca.get("levar"))
         saida[chave] = {"nome": a["nome"], "grupo": a["grupo"], "tem": tem, "em": dia.isoformat() if dia else None,
-                        **({"ritmo": r} if r else {}), **({"por_dia": marca["por_dia"]} if marca.get("por_dia") else {})}
+                        **({"ritmo": r} if r else {}), **({"por_dia": marca["por_dia"]} if marca.get("por_dia") else {}),
+                        **({"levar": True} if levar and (not cupom or levar >= cupom) else {})}
     return saida

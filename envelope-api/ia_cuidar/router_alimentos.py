@@ -10,7 +10,7 @@ from ia_cuidar.despensa import ITENS
 from ia_cuidar.router_casa import _hoje
 
 router = APIRouter(prefix="/casa", tags=["cuidar"])
-CAMPOS = {"tem", "quanto", "por_dia", "nome", "grupo", "fora"}
+CAMPOS = {"tem", "quanto", "por_dia", "nome", "grupo", "fora", "levar"}
 GUARDA = 12
 
 
@@ -19,6 +19,10 @@ def aplicar(antes: dict, pedido: dict, hoje: str) -> dict:
     novo = {**antes, **{k: v for k, v in pedido.items() if k in ("nome", "grupo", "por_dia", "fora") and v is not None}}
     if pedido.get("por_dia") == 0:
         novo.pop("por_dia", None)
+    # "levar" põe na lista do mercado sem dizer que acabou; qualquer resposta sobre ter em casa tira.
+    novo.pop("levar", None) if "levar" in pedido or "tem" in pedido else None
+    if pedido.get("levar"):
+        novo["levar"] = hoje
     if "tem" not in pedido:
         return novo
     tem, fins, entradas = pedido["tem"], list(antes.get("fins") or []), list(antes.get("entradas") or [])
@@ -43,6 +47,8 @@ def conferir(pedido: dict) -> dict:
             raise ValueError("Alimento inválido")
         if "tem" in p and p["tem"] not in (True, False, None):
             raise ValueError("Diga se tem ou se acabou")
+        if not isinstance(p.get("levar", False), bool):
+            raise ValueError("Diga se vai para a lista")
         if any(k in p and (isinstance(p[k], bool) or not isinstance(p[k], (int, float)) or not 0 <= p[k] <= 1_000_000) for k in ("quanto", "por_dia")):
             raise ValueError("Quantidade inválida")
         if chave not in LISTA:
