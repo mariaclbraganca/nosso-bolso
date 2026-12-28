@@ -8,6 +8,7 @@ if hasattr(time, "tzset"):
     time.tzset()
 
 from fastapi import Depends, FastAPI
+from acordado import manter_acordado
 from auth import AuthUser, get_current_user
 from fastapi.middleware.cors import CORSMiddleware
 from routes import envelopes, transacoes, dashboard, abastecer, fixos, fixos_pagamento, remanejar, insights, notificacoes, configuracoes, parcelas, fechamento, reconciliacao, dia, plano, plano_cartao, extrato, lixeira, orcamento, orcamento_categoria, meta_gasto
@@ -43,6 +44,7 @@ app = FastAPI(title="Envelope App API v2")
 
 @app.on_event("startup")
 def startup_event():
+    manter_acordado()
     # Carrega chaves dinâmicas (Gemini, Mongo) do Supabase antes de tudo
     carregar_config_do_supabase()
     try:
