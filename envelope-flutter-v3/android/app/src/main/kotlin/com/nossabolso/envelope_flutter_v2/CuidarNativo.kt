@@ -32,7 +32,9 @@ class CuidarNativo(private val tela: Activity) : MethodChannel.MethodCallHandler
             })
             "abrirPdf" -> abrir(PDF, result, "Não achei um aplicativo para escolher arquivos.", Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
-                type = "application/pdf"
+                // Muitos baixados chegam sem o tipo certo e ficariam apagados na lista.
+                type = "*/*"
+                putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/pdf", "application/x-pdf", "application/octet-stream"))
             })
             "desbloquear" -> desbloquear(result)
             "limparFoto" -> {
