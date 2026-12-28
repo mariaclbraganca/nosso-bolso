@@ -33,21 +33,17 @@ EXTRACTION_SCHEMA = {
 
 def _validar_grounding(extraido: dict, texto_fonte: str) -> dict:
     """Source grounding: remove itens cujo nome não aparece na fonte (anti-alucinação)."""
-    try:
-        import langextract as lx
-        return lx.validate_grounding(extraido, texto_fonte)
-    except Exception:
-        texto_lower = texto_fonte.lower()
-        itens_validos = []
-        for item in extraido.get("itens", []):
-            nome = item.get("nome_original", "").lower()
-            palavras = [p for p in nome.split() if len(p) > 3]
-            if not palavras or any(p in texto_lower for p in palavras):
-                itens_validos.append(item)
-            else:
-                logger.warning(f"Source grounding falhou: {item.get('nome_original')}")
-        extraido["itens"] = itens_validos
-        return extraido
+    texto_lower = texto_fonte.lower()
+    itens_validos = []
+    for item in extraido.get("itens", []):
+        nome = item.get("nome_original", "").lower()
+        palavras = [p for p in nome.split() if len(p) > 3]
+        if not palavras or any(p in texto_lower for p in palavras):
+            itens_validos.append(item)
+        else:
+            logger.warning(f"Source grounding falhou: {item.get('nome_original')}")
+    extraido["itens"] = itens_validos
+    return extraido
 
 
 def _parse_data(valor) -> Optional[datetime]:
