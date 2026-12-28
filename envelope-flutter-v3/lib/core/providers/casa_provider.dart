@@ -107,8 +107,17 @@ class ExamesNotifier extends GuardadoNotifier<List<Exame>> {
   Future<Object> buscar() => api.exames();
   static Mapa _json(Exame e) => {'data': chaveDia(e.data), 'itens': {for (final i in e.itens.entries) i.key: i.value.json}};
 
-  Future<void> guardar(Exame e) =>
-      mudar([for (final x in state.valueOrNull ?? vazio) if (chaveDia(x.data) != chaveDia(e.data)) x, e], () => api.guardarExame(_json(e)));
+  /// Outro laudo da mesma coleta soma com o que já está lá. [tirar]: o que a
+  /// pessoa apagou ao conferir.
+  Future<void> guardar(Exame e, {Set<String> tirar = const {}}) {
+    final antes = state.valueOrNull ?? vazio;
+    final junto = Exame(e.data, {
+      for (final x in antes)
+        if (chaveDia(x.data) == chaveDia(e.data)) ...x.itens,
+      ...e.itens,
+    }..removeWhere((k, _) => tirar.contains(k)));
+    return mudar([for (final x in antes) if (chaveDia(x.data) != chaveDia(e.data)) x, junto], () => api.guardarExame(_json(junto)));
+  }
 
   Future<void> apagar(Exame e) =>
       mudar([for (final x in state.valueOrNull ?? vazio) if (chaveDia(x.data) != chaveDia(e.data)) x], () => api.apagarExame(chaveDia(e.data)));

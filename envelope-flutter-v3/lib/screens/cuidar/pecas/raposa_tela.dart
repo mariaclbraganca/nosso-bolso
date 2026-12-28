@@ -18,6 +18,8 @@ const falasDaRaposa = <String, (String, String)>{
   'exames': ('Traga o exame que você já tem. A leitura acontece no seu aparelho.', 'Eu só pego os números. Seu nome e o arquivo não saem dele. Ninguém da família vê.'),
   'conferir': ('Olhe um número por vez e compare com o papel.', 'O número no quadro é o que eu li. Embaixo fica a referência do laudo. Está diferente do papel? Toque e corrija.'),
   'resultado': ('Veja o que é e o que pôr no prato. Quem explica o resultado é o médico.', 'Eu comparo com a referência do próprio laudo. Isto não diz se você está doente.'),
+  'repetir': ('Veja o que já está na hora e o que pode esperar.', 'Os prazos vêm de sociedades médicas e valem para quem está bem. O seu médico pode pedir antes ou depois: vale o que ele disser.'),
+  'comparar': ('Veja o que mudou desde o registro anterior.', 'Os laudos trazem exames diferentes. Por isso eu comparo cada um com a última vez que ele apareceu. O que não veio agora continua guardado.'),
   'planos': ('Está começando? Escolha o primeiro. Pode mudar depois.', 'O número é quantas horas ficar sem comer. Paramos em 18 horas de propósito.'),
   'corpo': ('Veja em que parte do jejum você está. É só para conhecer.', 'As horas são aproximadas e mudam de pessoa para pessoa. O que vale é como você se sente.'),
   'comer': ('Veja como voltar a comer com calma. Toque nas setas para ler.', 'Isto é um guia, não um exame. O que vale é como você se sente.'),

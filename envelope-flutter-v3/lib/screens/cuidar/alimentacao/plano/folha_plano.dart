@@ -77,9 +77,9 @@ class _FolhaDaConsultaState extends ConsumerState<FolhaDaConsulta> {
             if (q.tipo != TipoPergunta.texto || p.respondeu(q.chave)) Linha(p.dita(q), texto: q.titulo, traco: i > 0),
         ]),
       if (exame != null)
-        CartaoCuidar(titulo: 'Último exame, ${mesLongo(exame.data)}', filhos: [
+        CartaoCuidar(titulo: 'Últimos resultados', filhos: [
           for (final (i, e) in exame.itens.entries.indexed)
-            Linha('${marcadores[e.key]!.nome}: ${numero(e.value.valor)} ${e.value.unidade}', texto: e.value.estado == Estado.ok ? 'Dentro da referência' : 'Fora da referência', traco: i > 0),
+            Linha('${marcadores[e.key]!.nome}: ${numero(e.value.valor)} ${e.value.unidade}', texto: '${e.value.estado == Estado.ok ? 'Dentro da referência' : 'Fora da referência'} · ${mesLongo(m.m.exames.quando(e.key)!)}', traco: i > 0),
         ]),
       if (m.cuidados.isNotEmpty)
         CartaoCuidar(titulo: 'Perguntas para fazer na consulta', filhos: [

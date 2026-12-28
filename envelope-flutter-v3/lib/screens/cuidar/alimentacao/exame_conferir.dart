@@ -93,10 +93,13 @@ class _ConferirExameState extends ConsumerState<ConferirExame> {
   }
 
   Future<void> _guardar() async {
-    final itens = <String, Resultado>{};
+    final itens = <String, Resultado>{}, tirar = <String>{};
     for (final k in _chaves) {
       final t = _campos[k]!.text.trim(), v = _ler(t);
-      if (t.isEmpty) continue; // apagado de propósito: não entra
+      if (t.isEmpty) {
+        if (!_digitado) tirar.add(k); // apagado de propósito
+        continue;
+      }
       if (v == null || v <= 0) return setState(() => _erro = 'Confira ${marcadores[k]!.nome}: use só números.');
       itens[k] = Resultado(v, de: _refs[k]!.$1, ate: _refs[k]!.$2, unidade: marcadores[k]!.unidade);
     }
@@ -106,12 +109,14 @@ class _ConferirExameState extends ConsumerState<ConferirExame> {
       _erro = null;
       _guardando = true;
     });
-    final ok = await tentar(() => ref.read(examesProvider.notifier).guardar(Exame(_data!, itens)));
+    final antes = ref.read(examesProvider).valueOrNull?.length ?? 0;
+    final ok = await tentar(() => ref.read(examesProvider.notifier).guardar(Exame(_data!, itens), tirar: tirar));
     if (!mounted) return;
     setState(() => _guardando = false);
     if (!ok) return;
     ref.read(trocaIdeiaProvider.notifier).state = 0;
-    ref.irComida(TelaComida.exames);
+    ref.read(coletaProvider.notifier).state = DateTime(_data!.year, _data!.month, _data!.day);
+    ref.irComida(antes == 0 ? TelaComida.exames : TelaComida.exameComparar);
   }
 
   Widget _linha(String k) {

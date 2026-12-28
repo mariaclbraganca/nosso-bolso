@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/cuidar/alimentos.dart';
 import '../../../core/cuidar/exames.dart';
+import '../../../core/cuidar/repetir_exames.dart';
 import '../../../core/cuidar/horarios.dart';
 import '../../../core/providers/casa_provider.dart';
 import '../../../core/providers/comida_provider.dart';
@@ -55,6 +56,10 @@ class AtalhoExames extends ConsumerWidget {
     final e = x.ultimo, meses = m.lembreteExame;
     if (e != null && meses != null && !m.agora.isBefore(DateTime(e.data.year, e.data.month + meses))) {
       return Atalho('exame', 'Hora de repetir o exame?', 'O último foi em ${mesLongo(e.data)}. Quem decide é o médico; eu só lembro.', onTap: () => ref.irComida(TelaComida.exames));
+    }
+    final hora = meses == null ? m.repetir.naHora : const <Repetir>[];
+    if (hora.isNotEmpty) {
+      return Atalho('exame', 'Hora de repetir exame', '${junta([for (final x in hora) x.nome])}. Veja o motivo e fale com o médico.', onTap: () => ref.irComida(TelaComida.exameRepetir));
     }
     return Atalho(
         'exame',

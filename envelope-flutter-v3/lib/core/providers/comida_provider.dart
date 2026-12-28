@@ -4,6 +4,7 @@ import '../cuidar/anamnese.dart';
 import '../cuidar/cardapio.dart';
 import '../cuidar/exames.dart';
 import '../cuidar/horarios.dart';
+import '../cuidar/repetir_exames.dart';
 import 'casa_provider.dart';
 import 'cuidar_provider.dart';
 import 'fixos_provider.dart';
@@ -44,6 +45,7 @@ class MinhaComida {
   final bool emJejum, fezForca, diaDeForca, semanaCheia;
   late final Anamnese eu;
   late final MeusExames exames;
+  late final PlanoDeExames repetir = PlanoDeExames(exames, eu, agora);
   late final Mapa _c = cuidar.secao('alimentacao');
 
   static const _sempreInicial = [
@@ -82,7 +84,7 @@ class MinhaComida {
   late final Momento momento = Momento(
     hora: agora.hour, tem: casa.itens, evita: eu.evita, naoGosta: eu.naoGosta, gruposHoje: gruposHoje, feitas: [for (final r in hoje) r.qual],
     emJejum: emJejum, fezForca: fezForca, diaDeForca: diaDeForca && !fezForca, semanaCheia: semanaCheia, alvos: exames.alvos,
-    mesExame: exames.ultimo == null ? null : mesLongo(exames.ultimo!.data), freio: exames.pausa.isNotEmpty ? exames.pausa : eu.freio, anticoagulante: eu.anticoagulante,
+    mesExame: exames.alvos.isEmpty ? null : exames.mesesDosAlvos, freio: exames.pausa.isNotEmpty ? exames.pausa : eu.freio, anticoagulante: eu.anticoagulante,
     comidas: casa.situacao, perto: casa.pertoDeEstragar(agora), recentes: {for (var i = 0; i < 3; i++) for (final r in refeicoesDe(somaDias(soDia(agora), -i))) r.nome},
   );
   List<Receita> get todas => [...receitasBase, ...caderno];

@@ -9,6 +9,7 @@ import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
 import '../pecas/raposa_tela.dart';
 import 'exames_acoes.dart';
+import 'exames_repetir.dart';
 import 'navegacao.dart';
 
 class SeloExame extends StatelessWidget {
@@ -54,6 +55,7 @@ class ExamesComida extends ConsumerWidget {
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(marcadores[x]!.nome, style: forte),
+                        Text(mesLongo(m.exames.quando(x)!), style: apoio),
                         SeloExame(m.exames.ultimo!.itens[x]!.estado),
                       ]),
                     ),
@@ -88,11 +90,10 @@ class ExamesComida extends ConsumerWidget {
         ]),
       ]);
     }
-    final alvos = x.alvos, n = alvos.length, lembrete = m.lembreteExame;
+    final alvos = x.alvos, n = alvos.length;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      TopoComida('Meus exames',
-          para: TelaComida.meu, fim: BotaoRedondo('mais', dica: 'Novo exame', cor: NBColors.verdeClaro, frente: NBColors.verdeProfundo, onTap: () => novoExame(context, ref))),
-      Text('Exame de ${mesLongo(e.data)}${x.lista.length > 1 ? ' · ${x.lista.length} exames guardados' : ''}', style: apoio),
+      const TopoComida('Meus exames', para: TelaComida.meu),
+      Text(x.lista.length == 1 ? 'Exame de ${mesLongo(e.data)}' : '${x.lista.length} coletas, a última em ${mesLongo(e.data)}', style: apoio),
       raposaNa('exames',
           texto: x.pausa.isNotEmpty
               ? x.pausa
@@ -102,19 +103,14 @@ class ExamesComida extends ConsumerWidget {
                       ? 'Nada fora do lugar que a comida precise ajudar.${x.paraMedico.isEmpty ? ' Que bom!' : ' Mas tem algo para mostrar ao médico.'}'
                       : 'Achei ${n == 1 ? 'um ponto' : '$n pontos'} em que a comida ajuda. Já estou usando nas suas ideias.',
           humor: UnicornMood.love),
+      BotaoLargo('Subir exame', tipo: TipoBotao.principal, onTap: () => novoExame(context, ref)),
+      const SizedBox(height: 14),
+      CartaoRepetir(m),
       _bloco(ref, 'Leve ao médico', 'Aqui a comida não resolve sozinha.', x.paraMedico),
       _bloco(ref, 'A comida pode ajudar', 'Vale mostrar ao médico também.', alvos),
       _bloco(ref, 'Dentro da referência', 'Nada para mudar agora.', x.emOrdem),
-      CartaoCuidar(titulo: 'Próximo passo', filhos: [
-        BotaoLargo('Resumo para a consulta', tipo: TipoBotao.principal, onTap: () => resumoConsulta(context, m)),
-        BotaoLargo('Quando repetir', onTap: () => quandoRepetir(context, ref, m)),
-        if (lembrete != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text('Lembrete em ${mesLongo(DateTime(e.data.year, e.data.month + lembrete))}.', textAlign: TextAlign.center, style: apoio),
-          ),
-        BotaoLargo('Exames guardados', onTap: () => examesGuardados(context, ref)),
-      ]),
+      HistoricoExames(x.lista),
+      BotaoLargo('Resumo para a consulta', onTap: () => resumoConsulta(context, m)),
     ]);
   }
 }

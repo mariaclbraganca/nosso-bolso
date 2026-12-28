@@ -44,7 +44,7 @@ void _digitar(WidgetRef ref) {
   ref.irComida(TelaComida.exameConferir);
 }
 
-Future<void> novoExame(BuildContext context, WidgetRef ref) => abrirFolha(context, 'Novo exame', (c, _) => [
+Future<void> novoExame(BuildContext context, WidgetRef ref) => abrirFolha(context, 'Subir exame', (c, _) => [
       Text('O PDF do laboratório costuma ser lido com precisão. Se só tem o papel, digite os números.', style: NBText.corpo),
       const SizedBox(height: 10),
       ColoredBox(color: CorCuidar.neutro, child: EntradasExame(antes: () => Navigator.pop(c))),
@@ -82,22 +82,14 @@ void _falhou(WidgetRef ref, String motivo) {
   if (ref.read(telaComidaProvider) == TelaComida.exameLendo) ref.irComida(TelaComida.exames);
 }
 
-Future<void> examesGuardados(BuildContext context, WidgetRef ref) async {
+Future<void> apagarExame(BuildContext context, WidgetRef ref, Exame e) async {
   ref = ref.firme;
-  final lista = [...ref.read(examesProvider).valueOrNull ?? const <Exame>[]]..sort((a, b) => b.data.compareTo(a.data));
-  final apagar = await abrirFolha<Exame>(context, 'Exames guardados', (c, _) => [
-        for (final (k, e) in lista.indexed)
-          Linha(mesLongo(e.data),
-              traco: k > 0, texto: '${e.itens.length} ${e.itens.length == 1 ? 'resultado' : 'resultados'}', fim: TextButton(onPressed: () => Navigator.pop(c, e), child: const Text('Apagar'))),
-        BotaoLargo('Fechar', onTap: () => Navigator.pop(c)),
-      ]);
-  if (apagar == null || !context.mounted) return;
-  if (!await confirmar(context, 'Apagar o exame de ${mesLongo(apagar.data)}?', 'Os números somem de vez e a sugestão deixa de usá-los.', 'Apagar')) return;
-  await tentar(() => ref.read(examesProvider.notifier).apagar(apagar));
+  if (!await confirmar(context, 'Apagar o exame de ${diaCompleto(e.data)}?', 'Os números somem de vez e a sugestão deixa de usá-los.', 'Apagar')) return;
+  await tentar(() => ref.read(examesProvider.notifier).apagar(e));
 }
 
-Future<void> quandoRepetir(BuildContext context, WidgetRef ref, MinhaComida m) => abrirFolha(context, 'Quando repetir?', (c, _) => [
-      Text('Quem decide é o médico. Eu só lembro.', style: NBText.corpo),
+Future<void> quandoRepetir(BuildContext context, WidgetRef ref, MinhaComida m) => abrirFolha(context, 'Qual prazo o médico deu?', (c, _) => [
+      Text('Conto a partir da última coleta, de ${mesLongo(m.exames.ultimo!.data)}, e lembro aqui na Alimentação.', style: NBText.corpo),
       const SizedBox(height: 10),
       grade3([
         for (final n in const [3, 6, 12])
@@ -107,7 +99,7 @@ Future<void> quandoRepetir(BuildContext context, WidgetRef ref, MinhaComida m) =
           }),
       ]),
       if (m.lembreteExame != null)
-        LinkCuidar('Tirar o lembrete', onTap: () {
+        LinkCuidar('Voltar ao prazo do app', onTap: () {
           Navigator.pop(c);
           mudarComida(ref, {'lembrete_exame': null});
         }),
@@ -116,12 +108,14 @@ Future<void> quandoRepetir(BuildContext context, WidgetRef ref, MinhaComida m) =
 
 /// O que levar à consulta, em frases curtas.
 List<(String, String)> textoConsulta(MinhaComida m) {
-  final x = m.exames, e = x.ultimo!, antes = x.lista.length > 1 ? x.lista[x.lista.length - 2] : null;
-  String lista(Exame e) => junta([for (final k in e.fora()) '${marcadores[k]!.nome} ${numero(e.itens[k]!.valor)} ${marcadores[k]!.unidade}']);
+  final x = m.exames, e = x.ultimo!, muda = {for (final k in e.itens.keys) if (x.historia(k).length > 1) k: x.historia(k)};
+  final fora = junta([for (final k in e.fora()) '${marcadores[k]!.nome} ${numero(e.itens[k]!.valor)} ${marcadores[k]!.unidade} (${mesLongo(x.quando(k)!)})']);
+  final hora = junta([for (final r in m.repetir.naHora) r.nome]);
   String ou(String t, String vazio) => t.isEmpty ? vazio : t;
   return [
-    ('Fora da referência', ou(lista(e), 'nada')),
-    if (antes != null) ('Em ${mesLongo(antes.data)}', ou(lista(antes), 'nada fora')),
+    ('Fora da referência', ou(fora, 'nada')),
+    if (muda.isNotEmpty) ('Mudança', junta([for (final MapEntry(:key, value: h) in muda.entries) '${marcadores[key]!.nome} de ${numero(h[h.length - 2].$2.valor)} para ${numero(h.last.$2.valor)}'])),
+    if (hora.isNotEmpty) ('Hora de repetir', hora),
     ('Sinto', ou(junta(nomes(sinais, m.eu.sente)).toLowerCase(), 'nada marcado')),
     ('Uso', ou(junta(nomes(remedios, m.eu.remedio)).toLowerCase(), m.eu.remedio.contains('nada') ? 'nenhum remédio ou suplemento' : 'não respondi')),
     ('Perguntar', 'qual a causa, se preciso de suplemento e quando repetir.'),
@@ -129,7 +123,7 @@ List<(String, String)> textoConsulta(MinhaComida m) {
 }
 
 Future<void> resumoConsulta(BuildContext context, MinhaComida m) {
-  final l = textoConsulta(m), quando = 'Exame de ${mesLongo(m.exames.ultimo!.data)}';
+  final l = textoConsulta(m), quando = 'Exames até ${mesLongo(m.exames.ultimo!.data)}';
   return abrirFolha(context, 'Resumo para a consulta', (c, _) => [
         Text('Mostre na tela ou envie. Só sai do celular se você mandar.', style: apoio),
         const SizedBox(height: 8),

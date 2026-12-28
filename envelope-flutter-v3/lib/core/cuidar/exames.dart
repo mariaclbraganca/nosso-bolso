@@ -84,7 +84,19 @@ String numero(num v) => (v == v.roundToDouble() ? '${v.round()}' : '$v').replace
 
 const _meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 String mesLongo(DateTime d) => '${_meses[d.month - 1]} de ${d.year}';
+/// "03/01/2026"
+String diaCompleto(DateTime d) => '${'${d.day}'.padLeft(2, '0')}/${'${d.month}'.padLeft(2, '0')}/${d.year}';
 String mesCurto(DateTime d) => '${_meses[d.month - 1].substring(0, 3)} ${d.year % 100}';
+
+/// A mudança de um resultado para outro do mesmo exame.
+String fraseDaMudanca(String k, Resultado a, Resultado b) {
+  if (a.unidade != b.unidade && a.unidade.isNotEmpty && b.unidade.isNotEmpty) return 'As unidades dos dois exames são diferentes. Não dá para comparar direto.';
+  if (a.valor == b.valor) return 'Ficou igual.';
+  final v = marcadores[k]!.variacao;
+  if (v > 0 && a.valor > 0 && (b.valor - a.valor).abs() / a.valor * 100 < v) return 'Mudou pouco. Essa diferença pode ser só variação normal do corpo.';
+  final fim = a.estado != Estado.ok && b.estado == Estado.ok ? ' e entrou na referência' : a.estado == Estado.ok && b.estado != Estado.ok ? ' e saiu da referência' : '';
+  return '${b.valor > a.valor ? 'Subiu' : 'Desceu'} de ${numero(a.valor)} para ${numero(b.valor)}$fim.';
+}
 
 /// O histórico, do mais antigo ao mais novo, com o freio da anamnese.
 class MeusExames {
@@ -92,7 +104,15 @@ class MeusExames {
   final List<Exame> lista;
   final String freio;
 
-  Exame? get ultimo => lista.lastOrNull;
+  /// O resultado mais novo de cada exame. Uma coleta só de hemoglobina não
+  /// esconde as vitaminas medidas antes. A data é a da última coleta.
+  late final Exame? ultimo = lista.isEmpty ? null : Exame(lista.last.data, {for (final e in lista) ...e.itens});
+
+  /// De quando é o resultado mostrado.
+  DateTime? quando(String k) => historia(k).lastOrNull?.$1;
+
+  /// "dezembro de 2025 e janeiro de 2026": de onde vêm os alvos da comida.
+  String get mesesDosAlvos => junta({for (final d in [for (final k in alvos) quando(k)!]..sort()) mesLongo(d)}.toList());
 
   /// Por que as sugestões pelos exames estão paradas; vazio = não estão.
   String get pausa {
@@ -123,25 +143,21 @@ class MeusExames {
   String? comparar(String k) {
     final h = historia(k);
     if (h.length < 2) return null;
-    final a = h[h.length - 2].$2, b = h.last.$2;
-    if (a.unidade != b.unidade && a.unidade.isNotEmpty && b.unidade.isNotEmpty) return 'As unidades dos dois exames são diferentes. Não dá para comparar direto.';
-    if (a.valor == b.valor) return 'Ficou igual.';
-    final v = marcadores[k]!.variacao;
-    if (v > 0 && a.valor > 0 && (b.valor - a.valor).abs() / a.valor * 100 < v) return 'Mudou pouco. Essa diferença pode ser só variação normal do corpo.';
-    final fim = a.estado != Estado.ok && b.estado == Estado.ok ? ' e entrou na referência' : a.estado == Estado.ok && b.estado != Estado.ok ? ' e saiu da referência' : '';
-    return '${b.valor > a.valor ? 'Subiu' : 'Desceu'} de ${numero(a.valor)} para ${numero(b.valor)}$fim.';
+    return fraseDaMudanca(k, h[h.length - 2].$2, h.last.$2);
   }
 
+  /// O que entrou e o que saiu da referência, cada exame contra o anterior dele.
   String get resumo {
-    final a = lista[lista.length - 2], b = lista.last;
     List<String> mudou(bool entrou) => [
-          for (final k in b.itens.keys)
-            if (a.itens[k] != null && (a.itens[k]!.estado == Estado.ok) != entrou && (b.itens[k]!.estado == Estado.ok) == entrou) marcadores[k]!.nome,
+          for (final k in ultimo?.itens.keys ?? const <String>[])
+            if (historia(k) case final h when h.length > 1)
+              if ((h[h.length - 2].$2.estado == Estado.ok) != entrou && (h.last.$2.estado == Estado.ok) == entrou) marcadores[k]!.nome,
         ];
     final entrou = mudou(true), saiu = mudou(false);
-    final inicio = entrou.isEmpty
-        ? 'Comparei com ${mesLongo(a.data)}. Toque em um resultado para ver a linha.'
-        : 'Desde ${mesLongo(a.data)}, ${entrou.length == 1 ? 'entrou' : 'entraram'} na referência: ${junta(entrou)}.';
-    return '$inicio${saiu.isEmpty ? '' : ' Saiu: ${junta(saiu)}. Vale contar ao médico.'}';
+    return [
+      if (entrou.isEmpty && saiu.isEmpty) 'Juntei seus exames. Cada linha mostra o resultado mais novo. Toque nela para ver a história.',
+      if (entrou.isNotEmpty) '${entrou.length == 1 ? 'Entrou' : 'Entraram'} na referência: ${junta(entrou)}.',
+      if (saiu.isNotEmpty) '${saiu.length == 1 ? 'Saiu' : 'Saíram'} da referência: ${junta(saiu)}. Vale contar ao médico.',
+    ].join(' ');
   }
 }

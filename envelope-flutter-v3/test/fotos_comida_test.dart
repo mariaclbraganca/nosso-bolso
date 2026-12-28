@@ -17,6 +17,7 @@ void _encher(ProviderContainer c) {
   c.read(semQualProvider.notifier).state = 'tomate';
   final z = c.read(cozinhaProvider.notifier)..abrir('Carne de panela com batata e cenoura');
   z.mudar(c.read(cozinhaProvider).copia(pessoas: 3, passo: 1, separados: ['cebola'], sem: ['alho'], escritos: ['tomate', 'Pinhão']));
+  c.read(coletaProvider.notifier).state = DateTime(2026, 12, 10);
   c.read(exameLidoProvider.notifier).state =
       ExameLido(DateTime(2026, 6, 10), {'ferr': const Resultado(18, de: 30, ate: 300), 'crea': const Resultado(.8, de: .6, ate: 1.1)}, duvidas: {'crea'});
 }

@@ -19,9 +19,11 @@ import 'despensa/mercado.dart';
 import 'despensa/vigias.dart';
 import 'despensa_comida.dart';
 import 'entradas_comida.dart';
+import 'exame_comparar.dart';
 import 'exame_conferir.dart';
 import 'exame_detalhe.dart';
 import 'exames_comida.dart';
+import 'exames_repetir.dart';
 import 'hoje_comida.dart';
 import 'ideia_comida.dart';
 import 'meu_comida.dart';
@@ -46,7 +48,7 @@ class AlimentacaoScreen extends ConsumerWidget {
         TelaComida.lendo => TelaComida.registrar,
         TelaComida.prato => corrigindo ? TelaComida.hoje : TelaComida.registrar,
         TelaComida.retrato || TelaComida.exames => TelaComida.meu,
-        TelaComida.exameLendo || TelaComida.exameConferir || TelaComida.exameDetalhe => TelaComida.exames,
+        TelaComida.exameLendo || TelaComida.exameConferir || TelaComida.exameDetalhe || TelaComida.exameRepetir || TelaComida.exameComparar => TelaComida.exames,
         TelaComida.receita || TelaComida.receitaEditar => TelaComida.receitas,
         _ => voltaDaDespensa[t] ?? voltaDoPlano[t] ?? TelaComida.hoje,
       };
@@ -115,6 +117,8 @@ class AlimentacaoScreen extends ConsumerWidget {
                         TelaComida.exameLendo => const LendoExame(),
                         TelaComida.exameConferir => ConferirExame(lido!),
                         TelaComida.exameDetalhe => DetalheExame(m),
+                        TelaComida.exameRepetir => RepetirExames(m),
+                        TelaComida.exameComparar => CompararExame(m),
                         TelaComida.familia => PratoDaFamilia(m),
                         TelaComida.receitas => ReceitasComida(m),
                         TelaComida.receita => ReceitaAberta(m, aberta!),

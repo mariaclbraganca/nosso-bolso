@@ -6,7 +6,7 @@ import '../../../ui/theme/nb_theme.dart';
 import '../pecas/icone.dart';
 import '../pecas/pecas.dart';
 
-enum TelaComida { hoje, despensa, registrar, semana, meu, lendo, prato, perguntas, retrato, exames, exameLendo, exameConferir, exameDetalhe, familia, receitas, receita, receitaEditar,
+enum TelaComida { hoje, despensa, registrar, semana, meu, lendo, prato, perguntas, retrato, exames, exameLendo, exameConferir, exameDetalhe, exameRepetir, exameComparar, familia, receitas, receita, receitaEditar,
   comer, tipoComida, ingredientes, semIngrediente, cozinhar, comidaPronta, compras, fotoCupom, cupomLendo, cupomConferir, cupomCaiu, escreverCompras, casaTem, mercado, comoAjudo,
   planoInicio, planoSei, planoLista, planoPergunta, plano, planoTroca, planoTrocas, planoEntendi, planoFolha }
 
@@ -41,6 +41,9 @@ final trocaIdeiaProvider = StateProvider<int>((_) => 0);
 final perguntaProvider = StateProvider<({int n, bool so, bool fim})>((_) => (n: 0, so: false, fim: false));
 
 final marcadorProvider = StateProvider<String>((_) => 'ferr');
+
+/// A coleta aberta na comparação.
+final coletaProvider = StateProvider<DateTime?>((_) => null);
 final receitaAbertaProvider = StateProvider<String?>((_) => null);
 
 /// O exame lido, antes de a pessoa conferir.
