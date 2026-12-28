@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/cuidar/alimentos.dart';
@@ -8,6 +7,7 @@ import '../../../core/services/cuidar_api_service.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../jejum/folhas_dia.dart' show grade3;
 import '../pecas/icone.dart';
+import '../pecas/foto_arquivo.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
 import '../pecas/raposa_tela.dart';
@@ -120,7 +120,7 @@ class _LendoPratoState extends ConsumerState<LendoPrato> {
         borderRadius: BorderRadius.circular(22),
         child: foto == null
             ? const SizedBox(height: 120)
-            : Image.file(File(foto), height: 240, fit: BoxFit.cover, cacheWidth: 900, errorBuilder: (_, __, ___) => const SizedBox(height: 120)),
+            : FotoArquivo(foto, height: 240, fit: BoxFit.cover, cacheWidth: 900, seFaltar: const SizedBox(height: 120)),
       ),
       const SizedBox(height: 12),
       const LinearProgressIndicator(color: NBColors.verde, backgroundColor: NBColors.afundado),

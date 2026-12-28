@@ -15,7 +15,7 @@ const falasDaRaposa = <String, (String, String)>{
   'meu': ('Aqui está o que eu sei sobre você. Mudou alguma coisa? Toque nela.', '“Seu retrato” são as suas respostas. “Meus exames” guarda os resultados. Só você vê os dois.'),
   'retrato': ('É assim que eu conheço você. Leia e corrija o que não for verdade.', 'Cada linha é uma resposta sua. Toque em “Mudar” para trocar só aquela, sem refazer tudo.'),
   'receitas': ('Toque em uma receita para abrir. Quer guardar a da família? Toque em “Guardar uma receita”.', 'O caderno é da casa toda. Pode tirar foto do papel antigo: eu leio e você confere.'),
-  'exames': ('Traga o exame que você já tem. A leitura acontece no seu celular.', 'Eu só pego os números. Seu nome e o arquivo não saem do celular. Ninguém da família vê.'),
+  'exames': ('Traga o exame que você já tem. A leitura acontece no seu aparelho.', 'Eu só pego os números. Seu nome e o arquivo não saem dele. Ninguém da família vê.'),
   'conferir': ('Olhe um número por vez e compare com o papel.', 'O número no quadro é o que eu li. Embaixo fica a referência do laudo. Está diferente do papel? Toque e corrija.'),
   'resultado': ('Veja o que é e o que pôr no prato. Quem explica o resultado é o médico.', 'Eu comparo com a referência do próprio laudo. Isto não diz se você está doente.'),
   'planos': ('Está começando? Escolha o primeiro. Pode mudar depois.', 'O número é quantas horas ficar sem comer. Paramos em 18 horas de propósito.'),

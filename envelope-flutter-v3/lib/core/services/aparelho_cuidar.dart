@@ -1,9 +1,11 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'caminho_service.dart';
+import 'escolher_pdf.dart';
 
 /// O que o módulo Cuidar pede ao celular: câmera, voz e arquivos.
 class AparelhoCuidar {
@@ -18,12 +20,12 @@ class AparelhoCuidar {
   Future<String?> ouvir(String convite) => _canal.invokeMethod<String>('ouvir', {'convite': convite});
 
   /// Escolhe um PDF e devolve o conteúdo; null se desistiu.
-  Future<Uint8List?> abrirPdf() => _canal.invokeMethod<Uint8List>('abrirPdf');
+  Future<Uint8List?> abrirPdf() => kIsWeb ? escolherPdfNoNavegador() : _canal.invokeMethod<Uint8List>('abrirPdf');
 
   /// Cópia de pé, menor e sem o lugar escondido que o celular grava na foto.
   Future<Uint8List?> limparFoto(String caminho, {int lado = 1280}) => _canal.invokeMethod<Uint8List>('limparFoto', {'caminho': caminho, 'lado': lado});
 
-  Future<Uint8List> ler(String caminho) => File(caminho).readAsBytes();
+  Future<Uint8List> ler(String caminho) => kIsWeb ? XFile(caminho).readAsBytes() : File(caminho).readAsBytes();
 
   /// Tira a foto da pasta temporária; só para quem escolheu guardar.
   Future<String> guardarFoto(String caminho) async {

@@ -41,6 +41,10 @@ final _faixa = RegExp('$_n\\s*(?:a|ate|-|–|e)\\s*$_n');
 final _ate = RegExp('(?:ate|<=?|inferior(?:es)? a|menor(?:es)? (?:que|do que|ou igual a)|abaixo de)\\s*$_n');
 final _desde = RegExp('(?:>=?|superior(?:es)? a|maior(?:es)? (?:que|do que|ou igual a)|acima de)\\s*$_n');
 final _referencia = RegExp(r'referencia|\bv\.? ?r\.?\b|desejavel|normal|otimo|adultos?|mulher|homem|feminino|masculino');
+/// Rodapé do exame: registro de quem assina, telefone e código não são resultado.
+final _rodape = RegExp(r'assinado|responsavel|\bcr(?:bm|m|f|bio)\b|\bhash\b|atendimento|resultados? anterior|historico|laudo evolutivo');
+/// Idade na referência ("abaixo de 60 anos") não é limite do exame.
+final _idade = RegExp(r'(?:(?:abaixo|acima|maiores|menores|ate|a partir|superior|inferior|entre)(?: de| a)? )?\d+(?: (?:a|e) \d+)? anos');
 final _data = RegExp(r'(\d{2})[/.-](\d{2})[/.-](\d{4})');
 
 double? _ler(String t) {
@@ -78,7 +82,7 @@ LaudoLido lerLaudo(String texto, DateTime hoje) {
         for (final m in e.value.allMatches(l)) (k, m.end, e.key),
   ];
   for (final (linha, fim, k) in pontos) {
-    final achado = _doTrecho(k, _trecho(linhas, linha, fim, pontos, k));
+    final achado = _deCima(k, linhas, linha, fim, pontos) ?? _doTrecho(k, _trecho(linhas, linha, fim, pontos, k));
     if (achado == null) continue;
     final (r, certo) = achado;
     final antes = itens[k];
@@ -92,10 +96,19 @@ LaudoLido lerLaudo(String texto, DateTime hoje) {
   return LaudoLido(_coleta(linhas, hoje), itens, duvidas);
 }
 
+/// Em alguns laudos o número sai na linha de cima do nome, logo depois do
+/// cabeçalho da tabela. Só vale com a unidade certa e o nome sozinho na linha.
+(Resultado, bool)? _deCima(String k, List<String> linhas, int linha, int fim, List<(int, int, String)> pontos) {
+  if (linha < 2 || _numero.hasMatch(linhas[linha].substring(fim)) || pontos.any((p) => p.$1 == linha - 1)) return null;
+  final n = _numero.matchAsPrefix(linhas[linha - 1]);
+  if (n == null || !linhas[linha - 2].startsWith('resultado') || !_unidades[k]!.hasMatch(linhas[linha - 1].substring(n.end).trimLeft())) return null;
+  return _doTrecho(k, linhas[linha - 1]);
+}
+
 String _trecho(List<String> linhas, int linha, int fim, List<(int, int, String)> pontos, String k) {
   final s = StringBuffer(linhas[linha].substring(fim));
   for (var i = linha + 1; i < linhas.length && i <= linha + 8; i++) {
-    if (pontos.any((p) => p.$1 == i && p.$3 != k) || RegExp(r'resultados? anterior|historico|laudo evolutivo').hasMatch(linhas[i])) break;
+    if (pontos.any((p) => p.$1 == i && p.$3 != k) || _rodape.hasMatch(linhas[i])) break;
     s.write('\n${linhas[i]}');
   }
   return s.toString();
@@ -123,21 +136,37 @@ String _trecho(List<String> linhas, int linha, int fim, List<(int, int, String)>
     if (comUnidade) break;
   }
   if (valor == null) return null;
-  final resto = t.substring(fimValor), faixas = _faixa.allMatches(resto).toList();
+  final resto = t.substring(fimValor).replaceAll(_idade, ' ');
   double? de, ate;
-  if (faixas.isNotEmpty) {
-    final a = _ler(faixas.first[1]!), b = _ler(faixas.first[2]!);
-    if (a != null && b != null && a < b && a >= min / 10 && b <= max * 2) (de, ate) = (a, b);
+  // Vale a primeira referência escrita: as seguintes são de grupos de risco.
+  final f = _faixa.allMatches(resto).where((m) {
+    final a = _ler(m[1]!), b = _ler(m[2]!);
+    return a != null && b != null && a < b && a >= min / 10 && b <= max * 2;
+  }).firstOrNull;
+  final a = _ate.firstMatch(resto), d = _desde.firstMatch(resto);
+  final primeiro = [f, a, d].nonNulls.fold<RegExpMatch?>(null, (x, m) => x == null || m.start < x.start ? m : x);
+  if (primeiro == null) {
+  } else if (primeiro == f) {
+    (de, ate) = (_ler(f![1]!), _ler(f[2]!));
+  } else if (primeiro == a) {
+    ate = _ler(a![1]!);
+    // "Inferior a 5,7" com resultado 5,7: já passou.
+    if (ate == valor && RegExp(r'^(?:inferior|abaixo|<(?!=)|menor(?:es)? (?:que|do))').hasMatch(a[0]!)) ate = _degrau(a[1]!);
+  } else {
+    de = _ler(d![1]!);
   }
-  if (de == null) {
-    final a = _ate.firstMatch(resto), d = _desde.firstMatch(resto);
-    if (a != null && (d == null || a.start < d.start)) ate = _ler(a[1]!);
-    if (d != null && (a == null || d.start < a.start)) de = _ler(d[1]!);
-  }
+  // Tabela de meta por risco: quem sabe o risco é o médico.
+  if (k == 'ldl' && RegExp(r'\brisco\b').hasMatch(resto)) (de, ate) = (null, null);
   final varias = RegExp(r'mulher|homem|feminin|masculin|crianc|gestante|risco|jejum').hasMatch(resto) && _numero.allMatches(resto).length > 3;
   if (de == null && ate == null) {
     (de, ate) = (marcadores[k]!.de, marcadores[k]!.ate);
     certo = false;
   }
   return (Resultado(valor, de: de, ate: ate, unidade: marcadores[k]!.unidade), certo && !varias);
+}
+
+/// O número logo abaixo, na mesma precisão: 5,7 vira 5,6.
+double _degrau(String t) {
+  final casas = t.contains(',') ? t.split(',').last.length : 0, passo = [1, .1, .01, .001][casas.clamp(0, 3)];
+  return double.parse((_ler(t)! - passo).toStringAsFixed(casas));
 }

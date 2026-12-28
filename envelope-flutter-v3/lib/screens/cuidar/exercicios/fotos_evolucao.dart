@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/treino_provider.dart';
@@ -64,6 +65,7 @@ class _FotosDaEvolucaoState extends ConsumerState<FotosDaEvolucao> with WidgetsB
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) return Text('As fotos da evolução ficam só no celular. Abra o app por lá.', style: NBText.corpo);
     final l = ref.watch(fotosEvolucaoProvider).valueOrNull ?? const <String>[];
     return CartaoCuidar(titulo: 'Suas fotos', filhos: [
       if (l.isEmpty)

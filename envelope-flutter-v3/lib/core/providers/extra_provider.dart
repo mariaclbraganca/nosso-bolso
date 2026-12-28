@@ -18,7 +18,7 @@ class PaginaExtra {
 
 final extraProvider = FutureProvider<PaginaExtra?>((ref) async {
   final dono = ref.watch(perfilUsuarioLogadoProvider.select((p) => p.valueOrNull?['id'] as String?)) ?? '';
-  if (dono.isEmpty) return null;
+  if (dono.isEmpty || kIsWeb) return null; // depende do celular
   final celular = ref.watch(paginasCelularProvider);
   Map<String, dynamic> c;
   try {

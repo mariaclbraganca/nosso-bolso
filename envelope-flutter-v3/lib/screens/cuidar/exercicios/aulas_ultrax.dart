@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/cuidar/exercicio/aula.dart';
@@ -92,6 +93,6 @@ class DesafiosEMural extends StatelessWidget {
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         BotaoGrande('Desafios', 'Um convite por vez, sem prazo', icone: 'estrela', onTap: () => abrirTela(context, const DesafiosTela())),
         BotaoGrande('Mural da família', 'Fotos e conquistas da casa', icone: 'gente', onTap: () => abrirTela(context, const MuralTela())),
-        BotaoGrande('Fotos dos passeios', 'Só suas. Dá para guardar no Google Drive', icone: 'camera', onTap: () => abrirTela(context, const FotosPasseioTela())),
+        if (!kIsWeb) BotaoGrande('Fotos dos passeios', 'Só suas. Dá para guardar no Google Drive', icone: 'camera', onTap: () => abrirTela(context, const FotosPasseioTela())),
       ]);
 }

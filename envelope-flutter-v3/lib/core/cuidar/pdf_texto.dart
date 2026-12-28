@@ -3,8 +3,8 @@
 library;
 
 import 'dart:convert';
-import 'dart:io' show ZLibDecoder;
 import 'dart:typed_data';
+import 'descomprimir.dart';
 import 'pdf_objetos.dart';
 import 'pdf_pagina.dart';
 
@@ -34,21 +34,11 @@ class _Leitor {
     final f = ver(s.dic['Filter']);
     for (final nome in f is List ? f : [if (f != null) f]) {
       if ('$nome' != '/FlateDecode' && '$nome' != '/Fl') return Uint8List(0); // imagem
-      b = Uint8List.fromList(_descomprimir(b));
+      b = Uint8List.fromList(descomprimir(b));
       final p = ver(s.dic['DecodeParms']), parms = dic(p is List ? p.firstOrNull : p), pred = ver(parms['Predictor']);
       if (pred is num && pred >= 10) b = tirarPreditor(b, (ver(parms['Columns']) as num? ?? 1).toInt());
     }
     return b;
-  }
-
-  static List<int> _descomprimir(Uint8List b) {
-    final saida = <int>[];
-    final porta = ZLibDecoder().startChunkedConversion(ByteConversionSink.withCallback(saida.addAll));
-    try {
-      porta.add(b);
-      porta.close();
-    } catch (_) {/* fim cortado: vale o que já saiu */}
-    return saida;
   }
 
   void carregar() {

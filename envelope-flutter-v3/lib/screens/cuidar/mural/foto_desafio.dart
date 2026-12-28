@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/cuidar/exercicio/desafios.dart';
@@ -29,6 +30,10 @@ String tipoDaFoto(MeuTreino? m) => switch (m?.andando) {
 /// Tira a foto do passeio e já guarda. [guardar]: a original limpa;
 /// [mostrar]: a cópia menor, para o mural. null = desistiu ou não deu.
 Future<({Uint8List mostrar})?> tirarFotoDoPasseio(WidgetRef ref) async {
+  if (kIsWeb) {
+    avisar('A foto do passeio é tirada pelo app do celular.');
+    return null;
+  }
   ref = ref.firme;
   final a = ref.read(aparelhoProvider);
   try {

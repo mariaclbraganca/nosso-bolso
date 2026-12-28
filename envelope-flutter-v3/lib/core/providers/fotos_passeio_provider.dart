@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,6 +26,7 @@ class FotosPasseio extends AsyncNotifier<EstadoFotos> {
   @override
   Future<EstadoFotos> build() async {
     ref.watch(perfilUsuarioLogadoProvider.select((p) => p.valueOrNull?['id']));
+    if (kIsWeb) return (fotos: const <FotoPasseio>[], drive: false, pasta: '', ofertar: false);
     // O que foi apagado e não voltou some de vez na próxima abertura.
     await for (final f in (await _pasta()).list()) {
       if (f.path.endsWith('.fora')) await f.delete();

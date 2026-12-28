@@ -20,7 +20,7 @@ class LendoExame extends StatelessWidget {
         SizedBox(height: 40),
         LinearProgressIndicator(color: NBColors.verde, backgroundColor: NBColors.afundado),
         SizedBox(height: 20),
-        FalaCuidar.raposa('Lendo aqui mesmo, no seu celular. Só pego os números.'),
+        FalaCuidar.raposa('Lendo aqui mesmo, no seu aparelho. Só pego os números.'),
       ]);
 }
 

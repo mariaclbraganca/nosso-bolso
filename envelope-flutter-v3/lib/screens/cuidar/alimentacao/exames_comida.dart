@@ -80,7 +80,7 @@ class ExamesComida extends ConsumerWidget {
         const ToqueAqui.cartao('exames', child: EntradasExame()),
         CartaoCuidar(titulo: 'Como eu cuido disso', filhos: [
           for (final (k, (icone, t, s)) in const [
-            ('escudo', 'A leitura acontece no seu celular', 'O arquivo não sai dele. Nome e documento não são guardados, só os números.'),
+            ('escudo', 'A leitura acontece no seu aparelho', 'O arquivo não sai dele. Nome e documento não são guardados, só os números.'),
             ('eu', 'Só você vê', 'Ninguém da família enxerga seus exames, nem o motivo de uma sugestão.'),
             ('livro', 'Não é diagnóstico', 'Comparo com a referência do próprio laudo. Quem interpreta é o médico.'),
           ].indexed)

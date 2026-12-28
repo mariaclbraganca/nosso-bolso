@@ -1,10 +1,10 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/cuidar/alimentos.dart';
 import '../../../core/providers/comida_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../pecas/folha.dart';
+import '../pecas/foto_arquivo.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
 import '../pecas/raposa_tela.dart';
@@ -17,7 +17,7 @@ Widget figuraDoPrato(Itens i, {String? foto}) {
   if (foto == null) return quadro;
   return ClipRRect(
     borderRadius: BorderRadius.circular(14),
-    child: Image.file(File(foto), width: 46, height: 46, fit: BoxFit.cover, cacheWidth: 140, errorBuilder: (_, __, ___) => quadro),
+    child: FotoArquivo(foto, width: 46, height: 46, fit: BoxFit.cover, cacheWidth: 140, seFaltar: quadro),
   );
 }
 

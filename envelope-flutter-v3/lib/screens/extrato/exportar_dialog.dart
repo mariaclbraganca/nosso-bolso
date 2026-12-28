@@ -1,9 +1,8 @@
-import 'dart:io';
+import 'dart:convert';
 import 'package:csv/csv.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/services/app_navigator.dart';
 import '../../ui/theme/nb_theme.dart';
@@ -50,13 +49,12 @@ class _ExportarDialogState extends ConsumerState<ExportarDialog> {
       }
 
       final csvData = const ListToCsvConverter().convert(rows);
-      final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/extrato_${widget.mes}.csv');
-      await file.writeAsString(csvData);
+      final nome = 'extrato_${widget.mes}.csv';
+      final file = XFile.fromData(utf8.encode(csvData), name: nome, mimeType: 'text/csv');
 
       HapticFeedback.lightImpact();
       if (mounted) Navigator.pop(context);
-      await Share.shareXFiles([XFile(file.path)], text: 'Extrato Nosso Bolso - ${widget.mes}');
+      await Share.shareXFiles([file], fileNameOverrides: [nome], text: 'Extrato Nosso Bolso - ${widget.mes}');
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

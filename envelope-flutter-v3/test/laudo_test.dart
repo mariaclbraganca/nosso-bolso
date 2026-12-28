@@ -68,4 +68,50 @@ Magnésio 0,82 mmol/L 0,66 a 1,07
   test('a mesma coisa duas vezes com números diferentes vira dúvida', () {
     expect(lerLaudo('Ferritina 45 ng/mL 30 a 300\nPotássio 4 mEq/L 3,5 a 5,1\nFerritina 54 ng/mL 30 a 300', _hoje).duvidas, {'ferr'});
   });
+
+  test('número na linha de cima do nome, e o registro de quem assina fica fora', () {
+    final l = lerLaudo('''
+Data da coleta: 05/03/2026 07:10
+RESULTADO  INTERVALO DE REFERÊNCIA
+88,50ng/mL  30,00a 400,00 ng/mL
+Ferritina
+Material: Soro
+Assinado eletronicamente por: Pessoa Inventada CRBM-GO: 1234 (05/03/2026 - 14:45 BRT)
+RESULTADO  INTERVALO DE REFERÊNCIA
+412 pg/mL  245 a 985pg/mL
+Vitamina B-12, Dosagem
+Material: Soro
+Responsável: Pessoa Inventada CRBM-GO: 1234
+Potássio
+Assinado eletronicamente por: Pessoa Inventada CRM: 5 (05/03/2026)
+''', _hoje);
+    expect({for (final e in l.itens.entries) e.key: (e.value.valor, e.value.referencia)}, {'ferr': (88.5, '30 a 400'), 'b12': (412.0, '245 a 985')});
+    expect(l.duvidas, isEmpty);
+    expect(l.data, DateTime(2026, 3, 5));
+  });
+
+  test('o resultado de outro exame, na linha de cima, não é tomado', () {
+    final l = lerLaudo('Transferrina\nResultado: 40 ng/mL\nFerritina\n55 ng/mL  30 a 300\nResultado  Referência\n33 mg/dL 10 a 50\nVitamina B12\n', _hoje);
+    expect(l.itens.keys, ['ferr']);
+    expect(l.itens['ferr']!.valor, 55);
+  });
+
+  test('tabelas de referência: a primeira vale, a idade não é limite, e o risco fica com o médico', () {
+    final l = lerLaudo('''
+25-Hidroxivitamina D (Vitamina D)  24 ng/mL  CONFIRA NA TABELA ABAIXO
+População saudável abaixo de 60 anos: Superior a 20 ng/mL
+População acima de 60 anos e grupos de risco*: 30 a 60 ng/mL
+Hemoglobina Glicada - HbA1c  5,7 %  (Vide Intervalo de Referência Abaixo)
+Normal: Inferior a 5,7%
+Risco aumentado: 5,7 a 6,4 %
+LDL - Colesterol (calculado)  120 mg/dL  (Vide Intervalo de Referência Abaixo)
+Risco cardiovascular estimado e meta:
+Muito Alto: Inferior a 50
+Baixo: Inferior a 130
+''', _hoje);
+    expect((l.itens['vitd']!.de, l.itens['vitd']!.ate), (20, null));
+    expect(l.itens['glic']!.estado, Estado.alto, reason: 'normal é abaixo de 5,7');
+    expect((l.itens['ldl']!.de, l.itens['ldl']!.ate), (null, 129));
+    expect(l.duvidas, contains('ldl'), reason: 'a pessoa confere');
+  });
 }

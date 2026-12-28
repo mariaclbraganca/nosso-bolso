@@ -1,9 +1,9 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/cuidar/alimentos.dart';
 import '../../../core/providers/comida_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
+import '../pecas/foto_arquivo.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
 import '../pecas/raposa_tela.dart';
@@ -61,7 +61,7 @@ class PratoComida extends ConsumerWidget {
       if (p.foto != null)
         ClipRRect(
           borderRadius: BorderRadius.circular(20),
-          child: Image.file(File(p.foto!), height: 150, fit: BoxFit.cover, cacheWidth: 900, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+          child: FotoArquivo(p.foto!, height: 150, fit: BoxFit.cover, cacheWidth: 900),
         ),
       raposaNa('prato', texto: _fala),
       if (c.isNotEmpty)
