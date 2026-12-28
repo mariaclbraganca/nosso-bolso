@@ -5,6 +5,7 @@ import 'alimentos.dart';
 import 'cardapio.dart';
 import 'despensa/comidas.dart';
 import 'despensa/preparo.dart';
+import 'nutrientes_prato.dart';
 
 String _min(Iterable<Grupo> g) => junta([for (final x in g) x.nome.toLowerCase()]);
 
@@ -36,6 +37,7 @@ List<String> porque(Momento m, Receita r) {
     if (m.fezForca) r.proteina ? 'Exercícios avisou: hoje teve força. Por isso tem proteína.' : 'Hoje teve força, mas falta proteína na despensa.',
     if (novos.isNotEmpty && m.feitas.isNotEmpty) 'Ainda não apareceu hoje: ${_min(novos)}.',
     if (exame.isNotEmpty) exame,
+    if (fraseNutrientes(m.pouco, r) case final f when f.isNotEmpty) f,
     if (m.semanaCheia) 'Semana cheia: melhor usar o que já está em casa.',
     if (m.evita.isNotEmpty) 'Sem ${junta([for (final e in m.evita) restricoes[e]!.toLowerCase()])}, como você pediu.',
   ];
@@ -52,6 +54,7 @@ List<String> motivos(Momento m, Receita r) {
     if (m.fezForca && p != null) 'Você treinou força hoje. Esta comida tem ${nomeComida(p)}, que ajuda os músculos.',
     if (m.emJejum) r.leve ? 'Você está em jejum. Comida leve é melhor para voltar a comer.' : 'Você está em jejum. Deixe esta para a segunda refeição.',
     if (exame.isNotEmpty) exame,
+    if (fraseNutrientes(m.pouco, r) case final f when f.isNotEmpty) f,
     if (m.evita.isNotEmpty) 'Não leva ${junta([for (final e in m.evita) restricoes[e]!.toLowerCase()])}, como você pediu.',
   ];
 }

@@ -7,6 +7,7 @@ import 'despensa/comidas.dart' as c show comidas;
 import 'despensa/preparo.dart';
 import 'despensa/receitas_guiadas.dart';
 import 'exames.dart';
+import 'nutrientes_prato.dart';
 
 export 'despensa/receitas_guiadas.dart';
 
@@ -60,7 +61,7 @@ Receita receitaDaCasa(Map<String, dynamic> m) {
 /// Tudo que a escolha leva em conta. Ligação desligada chega aqui como "não".
 class Momento {
   const Momento({required this.hora, this.tem = const {}, this.evita = const [], this.naoGosta = const [], this.gruposHoje = const {}, this.feitas = const [],
-      this.emJejum = false, this.fezForca = false, this.diaDeForca = false, this.semanaCheia = false, this.alvos = const [], this.mesExame, this.freio = '', this.anticoagulante = false, this.comidas, this.perto = const {}, this.recentes = const {}});
+      this.emJejum = false, this.fezForca = false, this.diaDeForca = false, this.semanaCheia = false, this.alvos = const [], this.mesExame, this.freio = '', this.anticoagulante = false, this.comidas, this.perto = const {}, this.recentes = const {}, this.pouco = const {}});
   final int hora;
   final Set<String> tem;
   final List<String> evita, naoGosta, feitas, alvos;
@@ -74,6 +75,9 @@ class Momento {
 
   /// Alimentos perto de estragar, e comidas dos últimos dias.
   final Set<String> perto, recentes;
+
+  /// Vitaminas e minerais que apareceram pouco na semana.
+  final Set<String> pouco;
 
   /// Falta mesmo? Na dúvida, a raposa só pede para conferir.
   bool _nao(String k) {
@@ -120,6 +124,7 @@ double notaDe(Momento m, Receita r) {
       ((m.emJejum || cedo) == r.leve ? 1.5 : 0) +
       (r.casa == null ? 0 : q == null || r.casa!.momentos.any((x) => momentos[x] == q) ? 1 : -4) +
       m.alvosDe(r).length * 1.5 +
+      notaDosNutrientes(m.pouco, r) +
       (r.guia?.ing.keys.any(m.perto.contains) == true ? 1.5 : 0) + // o que estraga primeiro sai primeiro
       (r.minutos <= 20 ? .5 : 0) -
       m.conferir(r).length -

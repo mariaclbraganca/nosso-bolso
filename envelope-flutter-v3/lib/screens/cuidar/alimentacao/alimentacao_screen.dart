@@ -23,11 +23,14 @@ import 'exame_comparar.dart';
 import 'exame_conferir.dart';
 import 'exame_detalhe.dart';
 import 'exames_comida.dart';
+import 'exame_meta.dart';
+import 'exames_metas.dart';
 import 'exames_repetir.dart';
 import 'hoje_comida.dart';
 import 'ideia_comida.dart';
 import 'meu_comida.dart';
 import 'navegacao.dart';
+import 'nutrientes_tela.dart';
 import 'perguntas_comida.dart';
 import 'plano/abrir_plano.dart';
 import 'plano/navegar_plano.dart';
@@ -47,8 +50,10 @@ class AlimentacaoScreen extends ConsumerWidget {
         TelaComida.hoje => null,
         TelaComida.lendo => TelaComida.registrar,
         TelaComida.prato => corrigindo ? TelaComida.hoje : TelaComida.registrar,
-        TelaComida.retrato || TelaComida.exames => TelaComida.meu,
-        TelaComida.exameLendo || TelaComida.exameConferir || TelaComida.exameDetalhe || TelaComida.exameRepetir || TelaComida.exameComparar => TelaComida.exames,
+        TelaComida.retrato || TelaComida.exames || TelaComida.nutrientes => TelaComida.meu,
+        TelaComida.exameLendo || TelaComida.exameConferir || TelaComida.exameDetalhe || TelaComida.exameRepetir || TelaComida.exameComparar || TelaComida.exameMetas => TelaComida.exames,
+        TelaComida.exameMeta => TelaComida.exameMetas,
+        TelaComida.nutriente => TelaComida.nutrientes,
         TelaComida.receita || TelaComida.receitaEditar => TelaComida.receitas,
         _ => voltaDaDespensa[t] ?? voltaDoPlano[t] ?? TelaComida.hoje,
       };
@@ -119,6 +124,10 @@ class AlimentacaoScreen extends ConsumerWidget {
                         TelaComida.exameDetalhe => DetalheExame(m),
                         TelaComida.exameRepetir => RepetirExames(m),
                         TelaComida.exameComparar => CompararExame(m),
+                        TelaComida.exameMetas => MetasTela(m),
+                        TelaComida.exameMeta => MetaDoExame(m),
+                        TelaComida.nutrientes => NutrientesTela(m),
+                        TelaComida.nutriente => UmNutriente(m),
                         TelaComida.familia => PratoDaFamilia(m),
                         TelaComida.receitas => ReceitasComida(m),
                         TelaComida.receita => ReceitaAberta(m, aberta!),

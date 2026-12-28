@@ -4,6 +4,9 @@ import '../cuidar/anamnese.dart';
 import '../cuidar/cardapio.dart';
 import '../cuidar/exames.dart';
 import '../cuidar/horarios.dart';
+import '../cuidar/metas_exames.dart';
+import '../cuidar/nutrientes.dart';
+import '../cuidar/nutrientes_prato.dart';
 import '../cuidar/repetir_exames.dart';
 import 'casa_provider.dart';
 import 'cuidar_provider.dart';
@@ -45,6 +48,7 @@ class MinhaComida {
   final bool emJejum, fezForca, diaDeForca, semanaCheia;
   late final Anamnese eu;
   late final MeusExames exames;
+  late final MetasExames metas = MetasExames(exames, eu, _c['metas']);
   late final PlanoDeExames repetir = PlanoDeExames(exames, eu, agora);
   late final Mapa _c = cuidar.secao('alimentacao');
 
@@ -81,11 +85,21 @@ class MinhaComida {
   int diasCom(Grupo g) => semana.where((d) => gruposDoDia(d).contains(g)).length;
   int get juntos => semana.fold(0, (t, d) => t + refeicoesDe(d).where((r) => r.quem != 'eu').length);
 
+  /// Vitaminas e minerais que apareceram pouco no que foi registrado. Com caso
+  /// de saúde ou exame em pausa, nada; e nunca o que já veio alto no exame.
+  late final Set<String> pouco = eu.freio.isNotEmpty || exames.pausa.isNotEmpty
+      ? const {}
+      : poucoNaSemana([for (final d in semana) [for (final r in refeicoesDe(d)) r.itens]], fora: {
+          if (eu.anticoagulante) 'k',
+          for (final e in nutrientes.entries) if (exames.ultimo?.itens[e.value.marcador]?.estado == Estado.alto) e.key,
+        });
+
   late final Momento momento = Momento(
     hora: agora.hour, tem: casa.itens, evita: eu.evita, naoGosta: eu.naoGosta, gruposHoje: gruposHoje, feitas: [for (final r in hoje) r.qual],
     emJejum: emJejum, fezForca: fezForca, diaDeForca: diaDeForca && !fezForca, semanaCheia: semanaCheia, alvos: exames.alvos,
     mesExame: exames.alvos.isEmpty ? null : exames.mesesDosAlvos, freio: exames.pausa.isNotEmpty ? exames.pausa : eu.freio, anticoagulante: eu.anticoagulante,
     comidas: casa.situacao, perto: casa.pertoDeEstragar(agora), recentes: {for (var i = 0; i < 3; i++) for (final r in refeicoesDe(somaDias(soDia(agora), -i))) r.nome},
+    pouco: pouco,
   );
   List<Receita> get todas => [...receitasBase, ...caderno];
   late final List<Receita> ideias = planejar(momento, todas);

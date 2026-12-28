@@ -34,6 +34,7 @@ class AbaMeuComida extends ConsumerWidget {
         ToqueAqui.cartao('meu', child: Atalho('eu', 'Seu retrato', 'As suas respostas. Só você vê.', onTap: () => ref.irComida(TelaComida.retrato))),
         const AtalhoPlano(),
         AtalhoExames(m),
+        Atalho('folha', 'Vitaminas e minerais', m.pouco.isEmpty ? 'O que cada um faz e onde tem' : 'Veja o que apareceu pouco na sua semana', onTap: () => ref.irComida(TelaComida.nutrientes)),
         if (m.eu.meio != null) LinkCuidar('Meus exames', onTap: () => ref.irComida(TelaComida.exames)),
         CartaoCuidar(titulo: 'O que eu quero com a comida', filhos: [
           Fichas({for (final e in objetivos.entries) e.key: e.value.$1}, marcadas: [m.eu.objetivo ?? ''], onTap: (k) => mudarComida(ref, {'obj': k})),

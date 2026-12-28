@@ -118,14 +118,16 @@ List<(String, String)> textoConsulta(MinhaComida m) {
     if (hora.isNotEmpty) ('Hora de repetir', hora),
     ('Sinto', ou(junta(nomes(sinais, m.eu.sente)).toLowerCase(), 'nada marcado')),
     ('Uso', ou(junta(nomes(remedios, m.eu.remedio)).toLowerCase(), m.eu.remedio.contains('nada') ? 'nenhum remédio ou suplemento' : 'não respondi')),
+    ...m.metas.paraConsulta,
     ('Perguntar', 'qual a causa, se preciso de suplemento e quando repetir.'),
+    if (m.metas.paraConsulta.isNotEmpty) ('Sobre a meta', 'ela serve para mim? O que ganho e que risco corro chegando lá? Se não serve, por quê?'),
   ];
 }
 
 Future<void> resumoConsulta(BuildContext context, MinhaComida m) {
   final l = textoConsulta(m), quando = 'Exames até ${mesLongo(m.exames.ultimo!.data)}';
-  return abrirFolha(context, 'Resumo para a consulta', (c, _) => [
-        Text('Mostre na tela ou envie. Só sai do celular se você mandar.', style: apoio),
+  return abrirFolha(context, 'Folha dos exames', (c, _) => [
+        Text('Mostre na tela ou envie. Só sai do aparelho se você mandar.', style: apoio),
         const SizedBox(height: 8),
         Text(quando, style: forte),
         for (final (t, x) in l)

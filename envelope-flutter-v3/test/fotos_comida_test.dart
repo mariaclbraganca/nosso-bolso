@@ -17,6 +17,7 @@ void _encher(ProviderContainer c) {
   c.read(semQualProvider.notifier).state = 'tomate';
   final z = c.read(cozinhaProvider.notifier)..abrir('Carne de panela com batata e cenoura');
   z.mudar(c.read(cozinhaProvider).copia(pessoas: 3, passo: 1, separados: ['cebola'], sem: ['alho'], escritos: ['tomate', 'Pinhão']));
+  c.read(marcadorProvider.notifier).state = 'ferr';
   c.read(coletaProvider.notifier).state = DateTime(2026, 12, 10);
   c.read(exameLidoProvider.notifier).state =
       ExameLido(DateTime(2026, 6, 10), {'ferr': const Resultado(18, de: 30, ate: 300), 'crea': const Resultado(.8, de: .6, ate: 1.1)}, duvidas: {'crea'});
@@ -26,7 +27,7 @@ void _encher(ProviderContainer c) {
 /// estoura em celular pequeno com letra grande.
 void main() {
   ApiFalsa api({bool respondeu = true, bool exames = true}) {
-    final a = ApiFalsa(p: respondeu ? respondido(comida: {'kcal': true, 'evita': ['leite']}, an: {'peso': 68, 'nao': ['aveia'], 'sin': ['cansaco'], 'rem': ['metf']}) : {}, d: [
+    final a = ApiFalsa(p: respondeu ? respondido(comida: {'metas': {'ferr': {'de': 50, 'ate': 100}}, 'kcal': true, 'evita': ['leite']}, an: {'peso': 68, 'nao': ['aveia'], 'sin': ['cansaco'], 'rem': ['metf']}) : {}, d: [
       {'data': diaTexto(), 'agua_ml': 800, 'refeicoes': [refeicao('Café da manhã', 'Pão com ovo e café', {'pao': 1, 'ovos': 1, 'cafe': 1}, h: '07:20')], 'treinos': [{'forca': true}]},
       {'data': diaTexto(1), 'refeicoes': [refeicao('Almoço', 'Arroz e feijão', {'arroz': 4, 'feijao': 1, 'fruta': 1}, quem: 'dois')]},
     ])

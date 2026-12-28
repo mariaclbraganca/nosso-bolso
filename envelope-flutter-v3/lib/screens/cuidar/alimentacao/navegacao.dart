@@ -6,7 +6,7 @@ import '../../../ui/theme/nb_theme.dart';
 import '../pecas/icone.dart';
 import '../pecas/pecas.dart';
 
-enum TelaComida { hoje, despensa, registrar, semana, meu, lendo, prato, perguntas, retrato, exames, exameLendo, exameConferir, exameDetalhe, exameRepetir, exameComparar, familia, receitas, receita, receitaEditar,
+enum TelaComida { hoje, despensa, registrar, semana, meu, lendo, prato, perguntas, retrato, exames, exameLendo, exameConferir, exameDetalhe, exameRepetir, exameComparar, exameMetas, exameMeta, nutrientes, nutriente, familia, receitas, receita, receitaEditar,
   comer, tipoComida, ingredientes, semIngrediente, cozinhar, comidaPronta, compras, fotoCupom, cupomLendo, cupomConferir, cupomCaiu, escreverCompras, casaTem, mercado, comoAjudo,
   planoInicio, planoSei, planoLista, planoPergunta, plano, planoTroca, planoTrocas, planoEntendi, planoFolha }
 
@@ -132,7 +132,7 @@ class BarraComida extends ConsumerWidget {
 
   static TelaComida _aba(TelaComida t) => switch (t) {
         TelaComida.receitas || TelaComida.receita => TelaComida.despensa,
-        TelaComida.exames || TelaComida.exameDetalhe || TelaComida.retrato => TelaComida.meu,
+        TelaComida.exames || TelaComida.exameDetalhe || TelaComida.retrato || TelaComida.nutrientes || TelaComida.nutriente => TelaComida.meu,
         TelaComida.planoInicio || TelaComida.planoSei || TelaComida.planoLista => TelaComida.meu,
         TelaComida.familia => TelaComida.hoje,
         _ => voltaDaDespensa.containsKey(t) ? TelaComida.despensa : voltaDoPlano.containsKey(t) ? TelaComida.semana : t,

@@ -9,6 +9,7 @@ import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
 import '../pecas/raposa_tela.dart';
 import 'exames_acoes.dart';
+import 'exames_metas.dart';
 import 'exames_repetir.dart';
 import 'navegacao.dart';
 
@@ -106,11 +107,12 @@ class ExamesComida extends ConsumerWidget {
       BotaoLargo('Subir exame', tipo: TipoBotao.principal, onTap: () => novoExame(context, ref)),
       const SizedBox(height: 14),
       CartaoRepetir(m),
+      CartaoMetas(m),
       _bloco(ref, 'Leve ao médico', 'Aqui a comida não resolve sozinha.', x.paraMedico),
       _bloco(ref, 'A comida pode ajudar', 'Vale mostrar ao médico também.', alvos),
       _bloco(ref, 'Dentro da referência', 'Nada para mudar agora.', x.emOrdem),
       HistoricoExames(x.lista),
-      BotaoLargo('Resumo para a consulta', onTap: () => resumoConsulta(context, m)),
+      BotaoLargo('Folha dos exames', onTap: () => resumoConsulta(context, m)),
     ]);
   }
 }
