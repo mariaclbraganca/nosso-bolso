@@ -49,19 +49,19 @@ Inhame|verde|batata|100|500|kg/kg|15|150|inhames
 Mandioca|verde|batata|200|500|kg/kg|5
 Milho verde|verde|legumes|.5|1|lata/latas|0
 Banana|fruta|banana|500|500|kg/kg|6|120|bananas
-Maçã|fruta|fruta|300|500|kg/kg|20|150|maçãs
-Manga|fruta|fruta|250|500|kg/kg|6|400|mangas
-Laranja|fruta|fruta|400|500|kg/kg|14|180|laranjas
+Maçã|fruta|maca|300|500|kg/kg|20|150|maçãs
+Manga|fruta|manga|250|500|kg/kg|6|400|mangas
+Laranja|fruta|laranja|400|500|kg/kg|14|180|laranjas
 Limão|fruta||120|500|kg/kg|20|90|limões
-Goiaba|fruta|fruta|150|500|kg/kg|5|150|goiabas
-Maracujá|fruta|fruta|150|500|kg/kg|10|150|maracujás
-Mamão|fruta|fruta|250|500|kg/kg|6
-Uva|fruta|fruta|150|500|caixa de 500 g/caixas de 500 g|7
-Abacate|fruta|fruta|.5|1|abacate/abacates|5
-Abacaxi|fruta|fruta|.25|1|abacaxi/abacaxis|6
-Melancia|fruta|fruta|.15|1|melancia/melancias|7
-Pêssego|fruta|fruta|120|500|kg/kg|6|120|pêssegos
-Ameixa|fruta|fruta|100|500|kg/kg|7|60|ameixas
+Goiaba|fruta|goiaba|150|500|kg/kg|5|150|goiabas
+Maracujá|fruta|maracuja|150|500|kg/kg|10|150|maracujás
+Mamão|fruta|mamao|250|500|kg/kg|6
+Uva|fruta|uva|150|500|caixa de 500 g/caixas de 500 g|7
+Abacate|fruta|abacate|.5|1|abacate/abacates|5
+Abacaxi|fruta|abacaxi|.25|1|abacaxi/abacaxis|6
+Melancia|fruta|melancia|.15|1|melancia/melancias|7
+Pêssego|fruta|pessego|120|500|kg/kg|6|120|pêssegos
+Ameixa|fruta|ameixa|100|500|kg/kg|7|60|ameixas
 Fruta congelada|fruta|fruta|100|1000|pacote de 1 kg/pacotes de 1 kg|0
 Ovos|carne|ovos|6|12|dúzia/dúzias|28
 Frango|carne|frango|400|1000|pacote de 1 kg/pacotes de 1 kg|0

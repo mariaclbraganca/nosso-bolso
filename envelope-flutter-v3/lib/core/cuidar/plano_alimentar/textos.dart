@@ -48,7 +48,7 @@ List<Recado> cuidadosPlano(RespostasPlano p, {List<String> alvosExame = const []
     if (livre)
       for (final k in alvosExame)
         if (marcadores[k] case final m?) ('Pelo seu exame: ${m.nome}', p.usa('coag') || m.comer.isEmpty ? 'Leve o resultado à consulta para combinar a comida.' : m.comer),
-    if (alergias.isNotEmpty) ('Fora do plano de vez', '${junta(alergias)}. Também não aparece nas trocas.'),
+    if (alergias.isNotEmpty) ('Fora do plano', '${junta(alergias)}. ${p.comeGluten ? 'O que tem glúten só aparece nas trocas, com aviso, porque você pediu.' : 'Também não aparece nas trocas.'}'),
     if (const ['perdi', 'ganhei'].contains(p.um('mudou'))) ('Contar ao médico que seu peso mudou', 'Mudança sem querer precisa ser vista antes.'),
     if (!p.usa('sono') && p.tomaRemedio && const ['semana', 'dia'].contains(p.um('alcool'))) ('Perguntar sobre álcool e seus remédios', 'Alguns não combinam.'),
   ];
@@ -91,7 +91,7 @@ List<String> avisosPlano(RespostasPlano p, PlanoDoDia dia, {required bool diminu
   return [
     if (p.um('obj') == 'peso') diminuiu ? 'Você pediu para emagrecer com calma. Diminuí só um pouco.' : 'Você pediu para emagrecer. Não diminuí a comida: no seu caso, isso se decide com o profissional.',
     if (dele != null && arroz != null && arroz.comida == 'arroz' && (arroz.porcoes * 2 - dele).abs() >= 1)
-      'Hoje você põe ${'${dele == dele.round() ? dele.round() : dele}'.replaceAll('.', ',')} ${dele > 1 ? 'colheres' : 'colher'} de arroz no almoço. O plano propõe ${arroz.porcoes * 2}, para somar a energia do dia.',
+      'Hoje você põe ${'${dele == dele.round() ? dele.round() : dele}'.replaceAll('.', ',')} ${dele > 1 ? 'colheres' : 'colher'} de arroz no almoço${p.semNumeros ? '' : ', perto de ${(dele * 25).round()} g'}. O plano propõe ${medidaTroca('arroz', arroz.porcoes, semGramas: p.semNumeros)}, para somar a energia do dia.',
     if (dia.faltaProteina || dia.faltaEnergia) '${dia.faltaProteina ? 'A proteína' : 'A energia'} ficou abaixo da conta com o que você come. Mostre isso ao profissional: ele completa.',
     if (refs.isNotEmpty && !refs.contains('cafe') && dia.refeicoes.containsKey('cafe')) 'Ontem você não tomou café da manhã. Se for sempre assim, conte ao profissional: ele divide nas outras refeições.',
   ];

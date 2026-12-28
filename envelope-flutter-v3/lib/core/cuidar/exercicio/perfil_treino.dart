@@ -77,5 +77,5 @@ bool serve(String mov, PerfilTreino p, DiaTreino d) {
   final m = movimentos[mov];
   if (m == null || (m.cadeira && !p.temCadeira)) return false;
   if (m.forca.any((x) => p.dores.contains(x) || d.dorHoje.contains(x))) return false;
-  return !(m.cabecaBaixa && (d.jejumLongo || p.leve));
+  return !(m.cabecaBaixa && (d.jejumLongo || d.comeuHaPouco || p.leve));
 }

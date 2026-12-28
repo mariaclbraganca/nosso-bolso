@@ -52,7 +52,7 @@ class ReceitasDoPlano extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = m.rascunho ? const <Receita>[] : receitasDaRefeicao(m.p, m.m.momento, m.m.todas, refeicao, linhas);
+    final l = m.rascunho ? const <Receita>[] : receitasDaRefeicao(m.p, m.m.momento, m.m.todas, refeicao, linhas, tem: m.tem);
     if (l.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 14),

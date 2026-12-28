@@ -2,12 +2,35 @@
 library;
 
 import '../cardapio.dart';
+import 'comidas.dart';
 
 const _medidas = {
   'un': ('unidade', 'unidades'), 'den': ('dente', 'dentes'), 'col': ('colher de sopa', 'colheres de sopa'), 'cha': ('colher de chá', 'colheres de chá'),
   'xic': ('xícara picada', 'xícaras picadas'), 'fat': ('fatia', 'fatias'), 'fol': ('folha', 'folhas'), 'fil': ('filé', 'filés'), 'pit': ('pitada', 'pitadas'),
   'con': ('concha', 'conchas'), 'pot': ('potinho', 'potinhos'),
 };
+
+/// Gramas de uma medida. Vale para todos, menos os de baixo, que mudam por alimento.
+const _pesoMedida = {'col': 15, 'cha': 5, 'xic': 130, 'fat': 25, 'fol': 10, 'fil': 100, 'con': 100, 'pot': 170, 'den': 4, 'ml': 1};
+const _pesoUm = {'arroz': 25, 'ovos': 50, 'banana': 90, 'maca': 130, 'limao': 60, 'queijo-mussarela': 20};
+
+/// O que a balança mostra; null quando não vale pesar (pitada).
+int? gramasDe(String k, double q, String m) {
+  if (m == 'g') return q.round();
+  final um = m == 'un' || m == 'col' ? _pesoUm[k] ?? (m == 'col' ? 15 : comidas[k]!.peso) : _pesoUm[k] ?? _pesoMedida[m];
+  if (um == null || um == 0) return null;
+  final g = q * um;
+  return g < 20 ? g.round() : (g / 5).round() * 5;
+}
+
+String _peso(int g) => g < 1000 ? '$g g' : '${(g / 1000).toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '').replaceAll('.', ',')} kg';
+
+/// "150 g (1 unidade)": primeiro o peso, depois a ajuda para quem não tem balança.
+String quantoDe(String k, double q, String m, {bool semGramas = false}) {
+  final g = gramasDe(k, q, m);
+  if (g == null || semGramas) return quanto(q, m);
+  return m == 'g' || m == 'ml' ? _peso(g) : '${_peso(g)} (${quanto(q, m)})';
+}
 
 /// "120 g", "1 e ½ unidades", "4 colheres de sopa".
 String quanto(double q, String m) {

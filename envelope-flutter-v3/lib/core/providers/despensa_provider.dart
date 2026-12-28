@@ -43,7 +43,7 @@ class Casa {
       : {for (final e in situacao.entries) if (e.value == true) if (alimentos[comidas[e.key]?.prato]?.despensa case final String d) d};
 
   /// Alimentos em casa que entram neste item do prato.
-  List<String> doPrato(String prato) => [for (final e in situacao.entries) if (e.value == true && comidas[e.key]?.prato == prato) e.key];
+  List<String> doPrato(String prato) => [for (final e in situacao.entries) if (e.value == true && serveDe(prato, comidas[e.key]?.prato ?? '')) e.key];
 
   /// Já passou da metade do tempo de guardar.
   Set<String> pertoDeEstragar(DateTime agora) => {

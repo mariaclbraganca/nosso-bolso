@@ -21,6 +21,7 @@ import 'midia_tela.dart';
 import 'navegacao.dart';
 import 'pagina_extra.dart';
 import 'pecas_treino.dart';
+import 'treino_de_hoje.dart';
 
 /// A aba Hoje: pergunta como a pessoa chega, propõe e, depois, acolhe.
 class HojeTreino extends ConsumerWidget {
@@ -34,7 +35,10 @@ class HojeTreino extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (andando) BotaoGrande(m.andando!.bike ? 'Voltar para a bicicleta' : 'Voltar para a caminhada', 'Ela continua contando', icone: 'sol', principal: true, onTap: () => abrirTela(context, const CaminhadaTela())),
       tela,
-      if (extra && !andando) const AulasECaminhada(),
+      if (extra && !andando) ...[
+        Padding(padding: const EdgeInsets.fromLTRB(4, 12, 4, 10), child: Semantics(header: true, child: Text('Se quiser fazer outra coisa', style: forte.copyWith(fontSize: 18)))),
+        const AulasECaminhada(),
+      ],
       if (m.perfil.alerta && tela is! _Chegada) const DesafiosEMural(),
       const BotaoExtra(),
     ]);
@@ -85,13 +89,12 @@ class _Proposta extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final minha = ref.watch(sugestaoProvider);
-    final s = minha?.aula == null && minha != null ? minha : m.escolha.sugerir(m.chegou.isEmpty ? 'bem' : m.chegou);
-    final passos = montarTreino(m.escolha, s), curto = m.ad.curto;
+    final (:s, :passos) = treinoDeHoje(ref, m);
+    final curto = m.ad.curto;
     final movs = {for (final x in passos) if (x.tipo == TipoPasso.movimento) x.mov}.toList();
     void muda(Sugestao n) => ref.read(sugestaoProvider.notifier).state = n;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      TituloTreino('Para hoje', onVoltar: () => Navigator.of(context).maybePop()),
+      TituloTreino('Seu treino de hoje', onVoltar: () => Navigator.of(context).maybePop()),
       FalaCuidar.happy(s.minutos <= 5 ? 'Pequeno e completo. Vamos?' : 'Tudo pronto. Eu conto, você só acompanha.'),
       CartaoCuidar(titulo: s.titulo, filhos: [
         Text('Cerca de ${minutosDe(passos)} min${movs.isEmpty ? '' : ' · ${movs.length} ${s.pratica == 'yoga' ? 'posturas' : 'movimentos'}'}', style: apoio),

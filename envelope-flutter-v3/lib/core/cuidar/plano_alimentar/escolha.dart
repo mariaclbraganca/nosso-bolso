@@ -30,11 +30,13 @@ String? escolheComida(RespostasPlano p, GrupoTroca g, String ref) {
 typedef Parte = (String comida, int porcoes);
 
 /// Outra comida pronta que vale mais ou menos o mesmo; vazio quando não há.
-List<Parte> opcaoOu(RespostasPlano p, String ref, List<LinhaPlano> linhas) {
+/// Vem antes a que usa mais coisas que já estão em casa.
+List<Parte> opcaoOu(RespostasPlano p, String ref, List<LinhaPlano> linhas, {bool Function(String)? tem}) {
+  String? melhor(Iterable<String> l) => (tem == null ? null : l.where(tem).firstOrNull) ?? l.firstOrNull;
   final alvo = linhas.fold(0.0, (t, x) => t + x.kcal);
-  final pao = const ['pao', 'tapioca', 'forma'].where(p.pode).firstOrNull, verde = p.podem(GrupoTroca.verde).firstOrNull;
+  final pao = melhor(const ['pao', 'tapioca', 'forma', 'semgluten'].where(p.pode)), verde = melhor(p.podem(GrupoTroca.verde));
   final usada = linhas.where((x) => x.grupo == GrupoTroca.fruta).firstOrNull?.comida;
-  final fruta = p.podem(GrupoTroca.fruta).where((x) => x != usada).firstOrNull;
+  final fruta = melhor(p.podem(GrupoTroca.fruta).where((x) => x != usada));
   final opcoes = <List<(String?, int)>>[
     ...switch (ref) {
       'cafe' => [[('aveia', 2), ('iogurte', 1), (fruta, 1)], [('tapioca', 2), ('minas', 1), (fruta, 1)], [('cuscuz', 2), ('ovo', 2), (fruta, 1)]],
@@ -55,6 +57,8 @@ List<Parte> opcaoOu(RespostasPlano p, String ref, List<LinhaPlano> linhas) {
     },
   ];
   double soma(List<Parte> l) => l.fold(0.0, (t, x) => t + trocas[x.$1]!.grupo.kcal * x.$2);
+  var boa = const <Parte>[];
+  var falta = 99;
   final minimo = ref == 'lm' || ref == 'ceia' ? 1 : 2;
   for (final o in opcoes) {
     final l = <Parte>[for (final (k, n) in o) if (k != null && p.pode(k)) (k, n)];
@@ -66,7 +70,11 @@ List<Parte> opcaoOu(RespostasPlano p, String ref, List<LinhaPlano> linhas) {
       l[i] = (k, (n + ((alvo - soma(l)) / kcal).round()).clamp(1, k == 'aveia' ? 3 : ref == 'almoco' ? 7 : k == 'tapioca' ? 3 : 5));
     }
     if (ref == 'jantar' && fruta != null && alvo - soma(l) > 60) l.add((fruta, 1));
-    if ((soma(l) - alvo).abs() <= max(90, alvo * .2)) return l;
+    if ((soma(l) - alvo).abs() <= max(90, alvo * .2)) {
+      if (tem == null) return l;
+      final f = l.where((x) => !tem(x.$1)).length;
+      if (f < falta) (boa, falta) = (l, f);
+    }
   }
-  return const [];
+  return boa;
 }

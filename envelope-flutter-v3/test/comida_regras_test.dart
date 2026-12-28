@@ -14,13 +14,26 @@ void main() {
       expect(r.itens['arroz'], alimentos['arroz']!.padrao);
       expect(r.nao, isEmpty);
       expect(entender('uma concha e meia de feijão').itens['feijao'], 1.5);
-      expect(entender('500 g de frango').itens['frango'], alimentos['frango']!.padrao, reason: 'peso não é número de filés');
+      expect(gramas('frango', entender('500 g de frango').itens['frango']!), 500);
+      final p = entender('150g de arroz, 0,2 kg de carne e 1 banana').itens;
+      expect({for (final e in p.entries) e.key: gramas(e.key, e.value)}, {'arroz': 150, 'carne': 200, 'banana': 90});
+      expect(gramas('leite', entender('200 ml de leite').itens['leite']!), 200);
     });
     test('o que não conhece volta para a pessoa', () {
       final r = entender('arroz e xilofone');
       expect(r.itens.keys, ['arroz']);
       expect(r.nao, ['xilofone']);
       expect(entender('').itens, isEmpty);
+      expect(entender('Ameixa').itens, {'ameixa': 2.0});
+      expect(entender('2 maçãs, 1 manga e 10 uvas').itens, {'maca': 2.0, 'manga': 1.0, 'uva': 10.0});
+      expect(gramas('uva', entender('1 cacho de uva').itens['uva']!), 130);
+      expect(gramas('melao', entender('200 g de melão').itens['melao']!), 200);
+      for (final (t, k) in const [
+        ('3 ameixas secas', 'ameixaseca'), ('uva passa', 'passa'), ('mexerica', 'tangerina'), ('salada de frutas', 'fruta'), ('uma fruta', 'fruta'), ('suco de laranja', 'suco'), ('água de coco', 'suco'),
+        ('bolo de banana', 'doce'), ('vitamina de mamão', 'leite'), ('iogurte de morango', 'iogurte'), ('leite de coco', 'leite'), ('óleo de coco', 'azeite'), ('manteiga', 'azeite'),
+      ]) {
+        expect(entender(t).itens.keys, [k], reason: t);
+      }
       // Medida e fermento não são comida.
       expect(entender('2 colheres de sopa de azeite').itens, {'azeite': 2.0});
       expect(entender('1 colher (sopa) de óleo').itens, {'azeite': 1.0});
@@ -39,9 +52,30 @@ void main() {
       expect(entender('arroz e meia concha de feijão').itens, {'arroz': 4.0, 'feijao': .5});
     });
     test('medida em português', () {
-      expect(medida('feijao', 1.5), '1 concha e meia');
-      expect(medida('feijao', .5), 'meia concha');
-      expect(medida('arroz', 4), '4 colheres');
+      expect(medidaCaseira('feijao', 1.5), '1 concha e meia');
+      expect(medidaCaseira('feijao', .5), 'meia concha');
+      expect(medidaCaseira('arroz', 4), '4 colheres');
+      expect(medidaCaseira('arroz', .1), '');
+    });
+    test('em gramas, com o número exato da balança', () {
+      expect(medida('arroz', 4), '100 g');
+      for (final k in alimentos.keys) {
+        for (final g in [1, 7, 137, 503, gramasMaximo]) {
+          final volta = itensDe(guardarItens({k: deGramas(k, g)})['i'], guardarItens({k: deGramas(k, g)})['g']);
+          expect(gramas(k, volta[k]!), g, reason: k);
+        }
+      }
+      expect(itensDe({'arroz': 4}), {'arroz': 4.0}, reason: 'refeição antiga continua valendo');
+      expect(itensDe({'arroz': 4}, {'arroz': 137, 'xis': 9, 'ovos': -1}).map((k, v) => MapEntry(k, gramas(k, v))), {'arroz': 137});
+      expect(guardarItens({'arroz': deGramas('arroz', 137)}), {'i': {'arroz': 5.5}, 'g': {'arroz': 137}});
+    });
+    test('mais e menos caem em número redondo', () {
+      double g(int x) => deGramas('frango', x);
+      expect(medida('frango', tocarGramas('frango', g(137), mais: true)), '140 g');
+      expect(medida('frango', tocarGramas('frango', g(137), mais: false)), '130 g');
+      expect(medida('frango', tocarGramas('frango', g(140), mais: false)), '130 g');
+      expect(tocarGramas('frango', g(10), mais: false), 0);
+      expect(medida('ovos', tocarGramas('ovos', 1, mais: true)), '100 g');
     });
     test('todo alimento da tabela é achado pelo próprio nome', () {
       for (final e in alimentos.entries) {

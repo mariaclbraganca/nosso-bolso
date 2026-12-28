@@ -85,23 +85,25 @@ enum Quando { hoje, depois, mercado, atencao }
 }
 
 /// A mesma panela, o prato desta pessoa.
-List<String> meuPrato(Momento m, Receita r) {
+List<String> meuPrato(Momento m, Receita r, {bool semGramas = false}) {
+  String q(String g, String casa) => semGramas ? casa : '$g ($casa)';
   final i = r.itens, e = m.evita;
   bool usa(String k) => !m.naoGosta.contains(k) && contem({k: 1}, e).isEmpty;
   final l = <String>[
-    if (e.contains('carne') && (i.containsKey('frango') || i.containsKey('carne'))) 'No lugar da carne: ${usa('ovos') ? 'dois ovos ou ' : ''}uma concha de feijão.',
-    if (e.contains('ovo') && i.containsKey('ovos')) 'No lugar do ovo: uma concha de feijão.',
+    if (e.contains('carne') && (i.containsKey('frango') || i.containsKey('carne'))) 'No lugar da carne: ${usa('ovos') ? 'dois ovos ou ' : ''}${q('100 g', 'uma concha')} de feijão.',
+    if (e.contains('ovo') && i.containsKey('ovos')) 'No lugar do ovo: ${q('100 g', 'uma concha')} de feijão.',
     if (e.contains('leite') && i.containsKey('iogurte')) 'No lugar do iogurte: fruta${usa('aveia') ? ' com aveia' : ''}.',
     if (e.contains('gluten') && i.containsKey('aveia')) 'Sem a aveia.',
   ];
   if (m.freio.isNotEmpty) return [...l, 'Siga a orientação do seu médico para as porções.'];
   final a = m.alvos;
   if (a.contains('ferr')) {
-    if (usa('feijao')) l.add(i.containsKey('feijao') ? 'Meia concha a mais de feijão.' : 'Junte uma concha de feijão.');
+    if (usa('feijao')) l.add(i.containsKey('feijao') ? '${q('50 g', semGramas ? 'Meia concha' : 'meia concha')} a mais de feijão.' : 'Junte ${q('100 g', 'uma concha')} de feijão.');
     l.add('Uma fruta cítrica na mesma refeição. Café, só uma hora depois.');
   }
   if ((a.contains('glic') || a.contains('ldl')) && i.containsKey('arroz')) {
-    l.add(i.containsKey('legumes') ? 'Comece pelos legumes e sirva uma colher a menos de arroz.' : 'Sirva uma colher a menos de arroz.');
+    final menos = q('25 g', 'uma colher');
+    l.add(i.containsKey('legumes') ? 'Comece pelos legumes e sirva $menos a menos de arroz.' : 'Sirva $menos a menos de arroz.');
   }
   if (a.contains('b12') && !['frango', 'carne', 'ovos', 'iogurte', 'peixe'].any(i.containsKey) && usa('iogurte')) l.add('Um iogurte de sobremesa ajuda na B12.');
   if (m.fezForca) {

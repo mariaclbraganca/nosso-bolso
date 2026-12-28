@@ -7,6 +7,7 @@ import 'package:nosso_bolso_v3/core/cuidar/exercicio/montar_treino.dart';
 import 'package:nosso_bolso_v3/core/cuidar/exercicio/movimentos.dart';
 import 'package:nosso_bolso_v3/core/cuidar/exercicio/perfil_treino.dart';
 import 'package:nosso_bolso_v3/core/cuidar/exercicio/perguntas.dart';
+import 'package:nosso_bolso_v3/core/cuidar/exercicio/protecao.dart';
 import 'package:nosso_bolso_v3/core/cuidar/exercicio/semana_treino.dart';
 import 'package:nosso_bolso_v3/core/cuidar/exercicio/semanas_dificeis.dart';
 import 'package:nosso_bolso_v3/core/cuidar/horarios.dart';
@@ -53,14 +54,18 @@ void main() {
         }
       }
     });
-    test('jejum longo: sem força nem cabeça para baixo; comeu há pouco: respirar', () {
+    test('jejum longo: sem força nem cabeça para baixo; comeu há pouco: só avisa', () {
       final e = escolha(perfil(), dia: const DiaTreino(horasSemComer: 15));
       final s = e.sugerir('bem');
       expect(s.pratica, 'yoga');
       expect(s.porque.first, contains('15 horas'));
       expect(e.pode('cachorro'), isFalse);
       expect(e.travaForca(), 'Depois da sua refeição');
-      expect(escolha(perfil(), dia: const DiaTreino(comeuHaPouco: true)).sugerir('bem').pratica, 'respirar');
+      final comeu = escolha(perfil(), dia: const DiaTreino(comeuHaPouco: true)), depois = comeu.sugerir('bem');
+      expect((depois.pratica, depois.porque.first), ('forca', avisoComeu));
+      expect(comeu.travaForca(), '');
+      expect(comeu.pode('cachorro'), isFalse, reason: 'de cabeça para baixo com o estômago cheio');
+      expect(escolha(perfil(saude: ['cor']), dia: const DiaTreino(comeuHaPouco: true)).sugerir('bem').pratica, 'respirar');
       expect(escolha(perfil(), dia: const DiaTreino(semanaCheia: true)).sugerir('cansa').pratica, 'respirar');
     });
     test('dor no meio do treino tira também os próximos que usam a parte', () {

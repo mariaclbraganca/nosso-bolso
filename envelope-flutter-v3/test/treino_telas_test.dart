@@ -227,12 +227,16 @@ void main() {
     await fechar(t);
   });
 
-  testWidgets('dor marcada tira da lista as aulas que usam aquela parte', (t) async {
+  testWidgets('dor marcada separa as aulas que usam aquela parte, e a pessoa decide', (t) async {
     final c = await abrirTreino(t, ApiFalsa(p: treinando(entrevista: {'dores': ['joelhos']})));
     c.read(telaTreinoProvider.notifier).state = TelaTreino.aulas;
     await t.pump();
-    expect(find.textContaining('aulas ficaram de fora para proteger'), findsOneWidget);
     expect(find.text('Assistir'), findsNothing);
+    expect(find.text('Usam partes que doem em você'), findsOneWidget);
+    await tocar(t, find.text('Escolher').first);
+    expect(find.text('Usa joelhos. Você me contou que dói aí.'), findsOneWidget);
+    await tocar(t, find.text('Escolher outro'));
+    expect(c.read(telaTreinoProvider), TelaTreino.aulas);
     await fechar(t);
   });
 }

@@ -41,7 +41,7 @@ class PassoComida extends ConsumerWidget {
           for (final (i, x) in prato.linhas.indexed)
             Linha(trocas[x.comida]!.nome,
                 traco: i > 0,
-                texto: '${m.rascunho ? 'a quantidade quem diz é o profissional' : medidaNoPlano(m, x.comida, x.porcoes)}${!prato.vemPronto && emCasa(x.comida, casa) == EmCasa.acabou ? '. Acabou em casa' : ''}'),
+                texto: '${m.rascunho ? 'a quantidade quem diz é o profissional' : medidaNoPlano(m, x.comida, x.quanto)}${!prato.vemPronto && emCasa(x.comida, casa) == EmCasa.acabou ? '. Acabou em casa' : ''}'),
           if (prato.vemPronto) Text('Se não tiver algum item, sirva o que tem. Está tudo bem.', style: apoio),
           if (r != null) ...[
             const SizedBox(height: 12),

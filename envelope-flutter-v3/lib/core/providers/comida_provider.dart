@@ -58,10 +58,10 @@ class MinhaComida {
   String get meta => const ['fruta', 'verde', 'feijao'].contains(_c['meta']) ? _c['meta'] as String : 'fruta';
   int? get lembreteExame => (_c['lembrete_exame'] as num?)?.round();
   List<({String n, Itens i})> get sempre =>
-      [for (final s in (_c['sempre'] as List?) ?? _sempreInicial) (n: '${(s as Map)['n']}', i: itensDe(s['i']))];
+      [for (final s in (_c['sempre'] as List?) ?? _sempreInicial) (n: '${(s as Map)['n']}', i: itensDe(s['i'], s['g']))];
 
   List<RefeicaoFeita> refeicoesDe(DateTime d) => [
-        for (final r in (cuidar.dia(d)['refeicoes'] as List?) ?? const []) RefeicaoFeita((r as Map).cast<String, dynamic>(), itensDe(r['i'])),
+        for (final r in (cuidar.dia(d)['refeicoes'] as List?) ?? const []) RefeicaoFeita((r as Map).cast<String, dynamic>(), itensDe(r['i'], r['g'])),
       ];
   late final List<RefeicaoFeita> hoje = refeicoesDe(agora);
   Set<Grupo> gruposDoDia(DateTime d) => {for (final r in refeicoesDe(d)) ...gruposDe(r.itens)};

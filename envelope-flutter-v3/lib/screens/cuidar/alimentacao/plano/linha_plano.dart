@@ -12,13 +12,11 @@ import '../../pecas/pecas.dart';
 import '../navegacao.dart';
 import 'casa_plano.dart';
 
-String porcoes(int n) => '$n ${n > 1 ? 'porções' : 'porção'}';
-
 /// Verdura fica à vontade, menos para quem usa anticoagulante.
 bool aVontade(MeuPlano m, GrupoTroca g) => g == GrupoTroca.verde && !m.p.usa('coag');
 String medidaNoPlano(MeuPlano m, String k, int n) => !aVontade(m, trocas[k]!.grupo)
     ? medidaTroca(k, n, semGramas: m.p.semNumeros)
-    : k == 'salada' ? 'pelo menos meio prato, pode repetir' : 'pelo menos 3 colheres de sopa, pode repetir';
+    : 'pelo menos ${medidaTroca(k, 1, semGramas: m.p.semNumeros)}, pode repetir';
 
 /// Uma comida com a cor do grupo dela.
 class ComidaDoPlano extends StatelessWidget {
@@ -75,16 +73,16 @@ class RefeicaoDoPlano extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef r) {
-    final ou = m.rascunho ? const <Parte>[] : opcaoOu(m.p, ref, linhas);
+    final ou = m.rascunho ? const <Parte>[] : opcaoOu(m.p, ref, linhas, tem: m.tem);
     return CartaoCuidar(titulo: refeicoesPlano[ref], filhos: [
       for (final x in linhas)
         _VoltaAqui(
           x.id,
           child: m.rascunho
               ? ComidaDoPlano(x.comida, 'quantidade: o profissional preenche')
-              : ComidaDoPlano(x.comida, medidaNoPlano(m, x.comida, x.porcoes),
+              : ComidaDoPlano(x.comida, medidaNoPlano(m, x.comida, x.quanto),
                   casa: emCasa(x.comida, m.m.casa.situacao),
-                  apoioGrupo: aVontade(m, x.grupo) ? null : '${porcoes(x.porcoes)} de ${x.grupo.nome.toLowerCase()}',
+                  apoioGrupo: '${x.grupo.papel}${m.p.pode(x.comida) ? '' : '. Tem glúten'}',
                   onTrocar: () {
                     r.read(linhaPlanoProvider.notifier).state = x.id;
                     r.irComida(TelaComida.planoTroca);

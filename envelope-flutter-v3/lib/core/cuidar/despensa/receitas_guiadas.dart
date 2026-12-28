@@ -92,10 +92,10 @@ Ponha a aveia por cima.|Aveia
 Lave o tomate e corte em rodelas.|Tomate
 Ponha o queijo e o tomate entre as fatias de pão.|Pão de forma,Queijo mussarela,Tomate
 Está pronto. Pode comer.|
-# Maçã com aveia|lanche leve semfogo|3|maca|fruta 1, aveia 2|Maçã 1 un, Aveia 2 col
+# Maçã com aveia|lanche leve semfogo|3|maca|maca 1, aveia 2|Maçã 1 un, Aveia 2 col
 Lave a maçã e corte em pedaços.|Maçã
 Ponha a aveia por cima.|Aveia
-# Maçã com canela|lanche leve|6|maca|fruta 1|Maçã 1 un, Canela 1 pit
+# Maçã com canela|lanche leve|6|maca|maca 1|Maçã 1 un, Canela 1 pit
 Lave a maçã e corte em fatias.|Maçã
 Aqueça na frigideira por 3 minutos, em fogo baixo.|
 Ponha a canela e sirva.|Canela''';

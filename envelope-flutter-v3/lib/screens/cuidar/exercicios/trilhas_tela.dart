@@ -12,6 +12,7 @@ import 'folhas_treino.dart';
 import 'midia_tela.dart';
 import 'navegacao.dart';
 import 'pecas_treino.dart';
+import 'treino_de_hoje.dart';
 
 const _comoSobe = 'Primeiro crescem as repetições. Quando o movimento firma, o app propõe o próximo. Se ficar difícil por dois treinos, ele alivia.';
 
@@ -29,6 +30,7 @@ class TrilhasTreino extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const TituloTreino('Suas trilhas'),
         const FalaCuidar.happy('Seis caminhos para o corpo todo. Você sobe quando o corpo pedir.'),
+        IrAoTreinoDeHoje(m),
         if (!m.perfil.alerta) const AulasECaminhada(),
         CartaoCuidar(titulo: 'Yoga em vídeo', filhos: [
           Text('Yoga com professora, em português.', style: NBText.corpo),

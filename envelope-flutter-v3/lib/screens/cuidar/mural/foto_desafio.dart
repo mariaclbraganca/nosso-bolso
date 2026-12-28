@@ -12,11 +12,19 @@ import '../../../ui/theme/nb_theme.dart';
 import '../../../ui/unicorn/unicorn.dart';
 import '../../sheets/comum.dart' show avisar;
 import '../alimentacao/entradas_comida.dart' show ouvirFrase;
+import '../../../core/providers/treino_provider.dart';
 import '../exercicios/ultrax_fala.dart';
 import '../pecas/campo_grande.dart';
 import '../pecas/tela_simples.dart';
 import 'desafios_tela.dart';
 import 'mural_tela.dart';
+import 'oferta_drive.dart';
+
+/// O exercício da foto: o que está em andamento ou o último de hoje.
+String tipoDaFoto(MeuTreino? m) => switch (m?.andando) {
+      final a? => a.bike ? 'bicicleta' : 'caminhada',
+      _ => m?.deHoje.where((t) => t.treino).lastOrNull?.pratica ?? '',
+    };
 
 /// Tira a foto do passeio e já guarda. [guardar]: a original limpa;
 /// [mostrar]: a cópia menor, para o mural. null = desistiu ou não deu.
@@ -30,7 +38,7 @@ Future<({Uint8List mostrar})?> tirarFotoDoPasseio(WidgetRef ref) async {
     await a.apagar(f.path);
     if (grande == null || menor == null) throw 'foto';
     final fotos = ref.read(fotosPasseioProvider.notifier);
-    await fotos.guardar(grande);
+    await fotos.guardar(grande, tipo: tipoDaFoto(ref.read(meuTreinoProvider)));
     unawaited(fotos.mandarPendentes());
     return (mostrar: menor);
   } catch (_) {
@@ -70,6 +78,8 @@ class _FotoDesafioState extends ConsumerState<FotoDesafio> {
         FotoMural(f),
         BotaoLargo('Usar esta foto', tipo: TipoBotao.principal, onTap: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => PostarTela(widget.desafio, foto: f)))),
         BotaoLargo('Tirar outra', onTap: _tirar),
+        const SizedBox(height: 14),
+        const OfertaDrive(),
       ] else if (!_indo)
         BotaoLargo('Abrir a câmera', tipo: TipoBotao.principal, onTap: _tirar),
       const SizedBox(height: 14),

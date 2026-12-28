@@ -7,7 +7,7 @@ import '../services/drive_fotos.dart';
 import 'usuarios_provider.dart';
 
 typedef FotoPasseio = ({String caminho, bool noDrive});
-typedef EstadoFotos = ({List<FotoPasseio> fotos, bool drive, String pasta});
+typedef EstadoFotos = ({List<FotoPasseio> fotos, bool drive, String pasta, bool ofertar});
 
 final driveProvider = Provider<DriveFotos>((_) => DriveFotos());
 
@@ -35,14 +35,24 @@ class FotosPasseio extends AsyncNotifier<EstadoFotos> {
   Future<EstadoFotos> _ler() async {
     final p = await SharedPreferences.getInstance(), foram = p.getStringList('drive_foram_$_eu') ?? const [];
     final l = [await for (final f in (await _pasta()).list()) if (f.path.endsWith('.jpg')) f.path]..sort((a, b) => b.compareTo(a));
-    return (fotos: [for (final c in l) (caminho: c, noDrive: foram.contains(_nome(c)))], drive: p.getBool('drive_ligado_$_eu') ?? false, pasta: p.getString('drive_pasta_$_eu') ?? '');
+    final drive = p.getBool('drive_ligado_$_eu') ?? false;
+    return (fotos: [for (final c in l) (caminho: c, noDrive: foram.contains(_nome(c)))], drive: drive, pasta: p.getString('drive_pasta_$_eu') ?? '',
+        ofertar: l.isNotEmpty && !drive && !(p.getBool('drive_respondeu_$_eu') ?? false));
   }
 
-  Future<String> guardar(Uint8List foto) async {
+  /// [tipo] é o exercício do dia; vai no nome do arquivo e vira pasta no Drive.
+  Future<String> guardar(Uint8List foto, {String tipo = ''}) async {
+    await future; // senão a primeira leitura chega depois e esconde esta foto
     final h = DateTime.now(), d = [h.year, h.month, h.day, h.hour, h.minute, h.second].map((x) => x.toString().padLeft(2, '0')).join('-');
-    final f = await File('${(await _pasta()).path}/passeio-$d-${h.millisecond.toString().padLeft(3, '0')}.jpg').writeAsBytes(foto, flush: true);
+    final f = await File('${(await _pasta()).path}/passeio-$d-${h.millisecond.toString().padLeft(3, '0')}${tipo.isEmpty ? '' : '-$tipo'}.jpg').writeAsBytes(foto, flush: true);
     state = AsyncData(await _ler());
     return f.path;
+  }
+
+  /// Respondeu à oferta: não pergunto outra vez.
+  Future<void> agoraNao() async {
+    await (await SharedPreferences.getInstance()).setBool('drive_respondeu_$_eu', true);
+    state = AsyncData(await _ler());
   }
 
   /// null = tudo certo; senão, o que dizer à pessoa.
@@ -57,6 +67,7 @@ class FotosPasseio extends AsyncNotifier<EstadoFotos> {
       }
     }
     await p.setBool('drive_ligado_$_eu', sim);
+    await p.setBool('drive_respondeu_$_eu', true);
     state = AsyncData(await _ler());
     return sim ? mandarPendentes() : null;
   }
@@ -70,10 +81,22 @@ class FotosPasseio extends AsyncNotifier<EstadoFotos> {
     try {
       final d = ref.read(driveProvider), k = await d.chave(), pasta = await d.acharPasta(k);
       await p.setString('drive_pasta_$dono', pasta);
+      final achadas = <String, String>{};
+      Future<String> lugar(String nome) async {
+        final (mes, tipo) = pastasDaFoto(nome);
+        final m = achadas[mes] ??= await d.acharPasta(k, nome: mes, dentro: pasta);
+        return achadas['$mes/$tipo'] ??= await d.acharPasta(k, nome: tipo, dentro: m);
+      }
+
       for (final c in faltam) {
-        await d.mandar(k, pasta, _nome(c), await File(c).readAsBytes());
+        await d.mandar(k, await lugar(_nome(c)), _nome(c), await File(c).readAsBytes());
         await p.setStringList('drive_foram_$dono', [...?p.getStringList('drive_foram_$dono'), _nome(c)]);
       }
+      try {
+        for (final MapEntry(key: id, value: nome) in (await d.soltas(k, pasta)).entries) {
+          await d.mudarDePasta(k, id, de: pasta, para: await lugar(nome));
+        }
+      } on ErroDrive catch (_) {} // arrumar pode esperar a próxima foto
       return null;
     } on ErroDrive catch (e) {
       return e.texto;

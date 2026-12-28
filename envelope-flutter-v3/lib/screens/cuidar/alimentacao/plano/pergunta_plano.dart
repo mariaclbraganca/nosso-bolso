@@ -74,14 +74,14 @@ class _PerguntaDoPlanoState extends ConsumerState<PerguntaDoPlano> {
       GuiaRaposa([q.titulo, if (q.ajuda.isNotEmpty) q.ajuda].join('\n')),
       if (_porque) CartaoCuidar(cor: NBColors.verdeClaro, filhos: [Text(q.motivo, style: NBText.corpo)]),
       ...switch (q.tipo) {
-        TipoPergunta.numero => [_Quantidade(q, _p.numero(q.chave)?.toDouble() ?? q.limites.$3, onMudou: (v) => _guardar(q.chave, v))],
+        TipoPergunta.numero => [_Quantidade(q, _p.numero(q.chave)?.toDouble() ?? q.limites.$3, semGramas: _p.semNumeros, onMudou: (v) => _guardar(q.chave, v))],
         TipoPergunta.remedios => [RemediosPlano(_p.remedios, key: _remedios)],
         TipoPergunta.texto => [TextoPlano(_p.um(q.chave) ?? '', chave: q.chave, titulo: q.titulo, key: _texto)],
         _ => [
             for (final e in q.opcoes.entries)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Opcao(e.value, marcada: q.tipo == TipoPergunta.uma ? _p.um(q.chave) == e.key : _p.tem(q.chave, e.key), onTap: () => _tocar(q, e.key)),
+                child: Opcao(_p.semNumeros && q.chave == 'mcarne' ? e.value.split('\n').first : e.value, marcada: q.tipo == TipoPergunta.uma ? _p.um(q.chave) == e.key : _p.tem(q.chave, e.key), onTap: () => _tocar(q, e.key)),
               ),
           ],
       },
@@ -99,7 +99,8 @@ class _PerguntaDoPlanoState extends ConsumerState<PerguntaDoPlano> {
 
 /// Mais e menos de meia em meia, com o desenho da quantidade.
 class _Quantidade extends StatelessWidget {
-  const _Quantidade(this.q, this.v, {required this.onMudou});
+  const _Quantidade(this.q, this.v, {required this.onMudou, required this.semGramas});
+  final bool semGramas;
   final PerguntaPlano q;
   final double v;
   final ValueChanged<double> onMudou;
@@ -110,7 +111,7 @@ class _Quantidade extends StatelessWidget {
     return CartaoCuidar(filhos: [
       Row(children: [
         BotaoRedondo('menos', dica: 'Diminuir', tamanho: 56, cor: NBColors.verdeClaro, onTap: v <= menor ? null : () => onMudou(v - .5)),
-        Expanded(child: Semantics(liveRegion: true, child: Text(v == 0 ? 'Não como' : quantas(q, v), textAlign: TextAlign.center, style: NBText.tituloTela.copyWith(fontSize: 22, height: 1.25)))),
+        Expanded(child: Semantics(liveRegion: true, child: Text(v == 0 ? 'Não como' : quantas(q, v, semGramas: semGramas), textAlign: TextAlign.center, style: NBText.tituloTela.copyWith(fontSize: 22, height: 1.25)))),
         BotaoRedondo('mais', dica: 'Aumentar', tamanho: 56, cor: NBColors.verdeClaro, onTap: v >= maior ? null : () => onMudou(v + .5)),
       ]),
       ExcludeSemantics(

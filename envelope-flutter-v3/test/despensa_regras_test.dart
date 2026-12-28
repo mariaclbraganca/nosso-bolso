@@ -40,6 +40,16 @@ void main() {
       expect(quanto(3 * .25, 'un'), '¾ unidade');
       expect(quanto(4, 'col'), '4 colheres de sopa');
       expect(quanto(1200, 'g'), '1,2 kg');
+      expect(quantoDe('arroz', 4, 'col'), '100 g (4 colheres de sopa)');
+      expect(quantoDe('leite', 200, 'ml'), '200 g');
+      expect(quantoDe('carne-bovina', 1240, 'g'), '1,24 kg');
+      expect(quantoDe('sal', 1, 'pit'), '1 pitada');
+      expect(quantoDe('ovos', 2, 'un', semGramas: true), '2 unidades');
+      for (final x in receitasBase) {
+        for (final e in x.guia!.ing.entries) {
+          if (e.value.$2 != 'pit') expect(gramasDe(e.key, e.value.$1, e.value.$2), greaterThan(0), reason: '${x.nome}: ${e.key}');
+        }
+      }
     });
     test('tempo do passo', () {
       expect(minutosDoPasso('Ponha o ovo e frite por 2 minutos.'), 2);

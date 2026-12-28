@@ -13,21 +13,21 @@ import 'respostas.dart';
 const _liga = <String, (List<String>, String)>{
   'arroz': (['arroz'], 'arroz'), 'batata': (['batata'], 'batata'), 'batatadoce': (['batata-doce'], 'batata'), 'mandioca': (['mandioca'], 'batata'),
   'macarrao': (['macarrao'], 'macarrao'), 'cuscuz': (['cuscuz-de-milho'], ''), 'polenta': (['polenta'], ''),
-  'pao': (['pao-frances'], 'pao'), 'forma': (['pao-de-forma'], 'pao'), 'tapioca': (['tapioca'], ''), 'aveia': (['aveia'], 'aveia'),
+  'pao': (['pao-frances'], 'pao'), 'forma': (['pao-de-forma'], 'pao'), 'tapioca': (['tapioca'], ''), 'semgluten': (['pao-sem-gluten'], ''), 'aveia': (['aveia'], 'aveia'),
   'feijao': (['feijao'], 'feijao'), 'lentilha': (['lentilha'], 'feijao'), 'grao': (['grao-de-bico'], 'feijao'), 'ervilha': (['ervilha'], ''),
   'frango': (['frango'], 'frango'), 'bife': (['carne-bovina'], 'carne'), 'moida': (['carne-bovina'], 'carne'), 'porco': (['lombo-de-porco'], 'carne'),
   'peixe': (['peixe'], 'peixe'), 'sardinha': (['sardinha'], 'peixe'), 'ovo': (['ovos'], 'ovos'),
   'leite': (['leite'], 'leite'), 'iogurte': (['iogurte'], 'iogurte'), 'minas': (['queijo-minas'], 'queijo'), 'mussarela': (['queijo-mussarela'], 'queijo'), 'requeijao': (['requeijao'], 'queijo'),
-  'banana': (['banana'], 'banana'), 'maca': (['maca'], 'fruta'), 'laranja': (['laranja'], 'fruta'), 'mamao': (['mamao'], 'fruta'), 'melancia': (['melancia'], 'fruta'),
-  'manga': (['manga'], 'fruta'), 'abacaxi': (['abacaxi'], 'fruta'), 'uva': (['uva'], 'fruta'), 'goiaba': (['goiaba'], 'fruta'), 'tangerina': (['tangerina'], 'fruta'),
+  'banana': (['banana'], 'banana'), 'maca': (['maca'], 'maca'), 'laranja': (['laranja'], 'laranja'), 'mamao': (['mamao'], 'mamao'), 'melancia': (['melancia'], 'melancia'),
+  'manga': (['manga'], 'manga'), 'abacaxi': (['abacaxi'], 'abacaxi'), 'uva': (['uva'], 'uva'), 'goiaba': (['goiaba'], 'goiaba'), 'tangerina': (['tangerina'], 'tangerina'),
   'salada': (['alface', 'tomate', 'repolho', 'couve', 'pepino', 'rucula'], 'salada'),
   'legumes': (['cenoura', 'abobrinha', 'chuchu', 'beterraba', 'brocolis', 'couve-flor', 'abobora', 'vagem'], 'legumes'),
-  'azeite': (['azeite', 'oleo'], 'azeite'), 'castanha': (['castanha'], ''), 'amendoim': (['amendoim'], ''), 'abacate': (['abacate'], 'fruta'),
+  'azeite': (['azeite', 'oleo'], 'azeite'), 'castanha': (['castanha'], ''), 'amendoim': (['amendoim'], ''), 'abacate': (['abacate'], 'abacate'),
 };
 
 /// Nome e grupo dos que não vêm na tabela da despensa.
 const _novos = {
-  'cuscuz-de-milho': ('Cuscuz de milho', 'graos'), 'polenta': ('Polenta', 'graos'), 'tapioca': ('Tapioca', 'padaria'), 'grao-de-bico': ('Grão-de-bico', 'graos'), 'ervilha': ('Ervilha', 'graos'),
+  'cuscuz-de-milho': ('Cuscuz de milho', 'graos'), 'polenta': ('Polenta', 'graos'), 'tapioca': ('Tapioca', 'padaria'), 'pao-sem-gluten': ('Pão sem glúten', 'padaria'), 'grao-de-bico': ('Grão-de-bico', 'graos'), 'ervilha': ('Ervilha', 'graos'),
   'lombo-de-porco': ('Lombo de porco', 'carne'), 'sardinha': ('Sardinha', 'carne'), 'queijo-minas': ('Queijo minas', 'leite'), 'requeijao': ('Requeijão', 'leite'),
   'tangerina': ('Tangerina', 'fruta'), 'castanha': ('Castanha', 'novo'), 'amendoim': ('Amendoim', 'novo'),
 };
@@ -38,6 +38,12 @@ enum EmCasa { tem, acabou, naoSei }
 EmCasa emCasa(String comida, Map<String, bool?> despensa) {
   final l = [for (final k in _liga[comida]!.$1) if (despensa.containsKey(k)) despensa[k]];
   return l.contains(true) ? EmCasa.tem : l.isNotEmpty && l.every((x) => x == false) ? EmCasa.acabou : EmCasa.naoSei;
+}
+
+/// O que pode entrar no lugar, com o que tem em casa na frente.
+Map<EmCasa, List<String>> opcoesDeTroca(RespostasPlano p, LinhaPlano x, Map<String, bool?> despensa) {
+  final l = p.servem(x.id, x.grupo).where(x.cabe).toList();
+  return {for (final e in const [EmCasa.tem, EmCasa.naoSei, EmCasa.acabou]) if (l.any((k) => emCasa(k, despensa) == e)) e: [for (final k in l) if (emCasa(k, despensa) == e) k]};
 }
 
 /// As comidas do plano que a casa não tem certeza de ter, sem repetir.
@@ -72,9 +78,9 @@ bool _segura(RespostasPlano p, Momento m, Receita r) {
 
 /// Receitas feitas só com comidas desta refeição do plano (ou do "OU" dela).
 /// As que dá para fazer com o que tem em casa vêm antes; as da família também.
-List<Receita> receitasDaRefeicao(RespostasPlano p, Momento m, List<Receita> todas, String ref, List<LinhaPlano> linhas, {int quantas = 2}) {
+List<Receita> receitasDaRefeicao(RespostasPlano p, Momento m, List<Receita> todas, String ref, List<LinhaPlano> linhas, {int quantas = 2, bool Function(String)? tem}) {
   if (p.freios.isNotEmpty || m.freio.isNotEmpty) return const [];
-  final cabe = {for (final k in [for (final x in linhas) x.comida, for (final x in opcaoOu(p, ref, linhas)) x.$1]) _liga[k]!.$2}..remove('');
+  final cabe = {for (final k in [for (final x in linhas) x.comida, for (final x in opcaoOu(p, ref, linhas, tem: tem)) x.$1]) _liga[k]!.$2}..remove('');
   final hora = _momento[ref]!, prato = hora == 'almoco' || hora == 'jantar';
   bool serve(Receita r) {
     final itens = {for (final k in r.itens.keys) if (k != 'azeite') k};

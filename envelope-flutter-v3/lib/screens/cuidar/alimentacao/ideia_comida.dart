@@ -45,7 +45,7 @@ class MeuPrato extends StatelessWidget {
   final Receita r;
 
   @override
-  Widget build(BuildContext context) => Destaque('O seu prato', cor: NBColors.lavandaClara, filho: Pontos(meuPrato(m.momento, r)));
+  Widget build(BuildContext context) => Destaque('O seu prato', cor: NBColors.lavandaClara, filho: Pontos(meuPrato(m.momento, r, semGramas: m.eu.semCalorias)));
 }
 
 /// A ideia da próxima refeição, com o porquê.
@@ -107,7 +107,7 @@ class PratoDaFamilia extends ConsumerWidget {
         Text('Cerca de ${r.minutos} minutos, para todos', style: apoio),
         BotaoLargo('Ver como faz', onTap: () => verReceita(ref, r)),
       ]),
-      CartaoCuidar(titulo: 'O seu prato', filhos: [Pontos(meuPrato(m.momento, r))]),
+      CartaoCuidar(titulo: 'O seu prato', filhos: [Pontos(meuPrato(m.momento, r, semGramas: m.eu.semCalorias))]),
       if (atencao.isNotEmpty) CartaoCuidar(titulo: 'Atenção na mesa', cor: NBColors.ambarClaro, filhos: [Pontos(atencao)]),
       Text('Cada pessoa da casa vê o próprio prato no celular dela. O motivo não aparece para os outros.', textAlign: TextAlign.center, style: apoio),
     ]);

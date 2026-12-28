@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../cuidar/plano_alimentar/em_casa.dart';
 import '../cuidar/plano_alimentar/energia.dart';
 import '../cuidar/plano_alimentar/montar.dart';
 import '../cuidar/plano_alimentar/remedios.dart';
@@ -19,6 +20,10 @@ class MeuPlano {
   late final Map<String, dynamic> _s = m.cuidar.secao('plano');
 
   Map<String, String> get trocas => {for (final e in ((_s['trocas'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'};
+
+  /// Esta comida do plano está na despensa agora.
+  late final Map<String, bool?> _casa = m.casa.situacao;
+  bool tem(String k) => emCasa(k, _casa) == EmCasa.tem;
 
   /// Chegou ao fim das perguntas pelo menos uma vez.
   bool get pronto => _s['fim'] == true;
@@ -50,6 +55,9 @@ class GuardaPlano {
   /// Resposta nula é pergunta pulada.
   Future<void> responder(String k, Object? v) => guardar({'r': {...respostas, k: v}..removeWhere((_, x) => x == null)});
   Future<void> remedios(List<RemedioDaPessoa> l) => responder('quais', l.isEmpty ? null : [for (final x in l) x.json]);
+
+  /// Ver ou esconder, nas trocas, o que tem glúten.
+  Future<void> verGluten(bool sim) => responder('mesmo', sim ? ['gluten'] : null);
 
   Future<void> trocar(String id, String? comida) => guardar({'trocas': {...?(secao['trocas'] as Map?)?.cast<String, dynamic>(), id: comida}..removeWhere((_, x) => x == null)});
 }

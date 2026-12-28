@@ -1,26 +1,28 @@
 /// Trocas do plano: 1 porção de cada comida do mesmo grupo vale mais ou menos
 /// o mesmo. Gramas conferidos com a tabela TACO; macarrão, leite líquido,
-/// tapioca e grão-de-bico cozido são aproximados, porque ela não traz.
+/// tapioca, pão sem glúten e grão-de-bico cozido são aproximados, porque ela não traz.
 library;
 
 enum GrupoTroca {
-  arroz('Arroz, raízes e massas', 65, 1.3, 0xFF6B3FA0),
-  pao('Pães, tapioca e aveia', 75, 2.2, 0xFFA3341F),
-  feijao('Feijões', 40, 2.4, 0xFF8A5A00),
-  carne('Carnes, peixes e ovos', 78, 12, 0xFF1D5F99),
-  leite('Leite, iogurte e queijo', 90, 5.5, 0xFF0B6E7F),
-  fruta('Frutas', 68, .8, 0xFFB3265E),
-  verde('Verduras e legumes', 20, 1, 0xFF0C6B58),
-  gordura('Azeite e castanhas', 45, .5, 0xFF5D6B1E);
+  arroz('Arroz, raízes e massas', 'Dá energia', 65, 1.3, 0xFF6B3FA0),
+  pao('Pães, tapioca e aveia', 'Dá energia', 75, 2.2, 0xFFA3341F),
+  feijao('Feijões', 'Fibra e proteína', 40, 2.4, 0xFF8A5A00),
+  carne('Carnes, peixes e ovos', 'Proteína', 78, 12, 0xFF1D5F99),
+  leite('Leite, iogurte e queijo', 'Proteína e cálcio', 90, 5.5, 0xFF0B6E7F),
+  fruta('Frutas', 'Vitaminas e fibra', 68, .8, 0xFFB3265E),
+  verde('Verduras e legumes', 'Vitaminas e fibra', 20, 1, 0xFF0C6B58),
+  gordura('Azeite e castanhas', 'Gordura boa', 45, .5, 0xFF5D6B1E);
 
-  const GrupoTroca(this.nome, this.kcal, this.proteina, this.cor);
-  final String nome;
+  const GrupoTroca(this.nome, this.papel, this.kcal, this.proteina, this.cor);
+
+  /// Para que serve no prato, em poucas palavras.
+  final String nome, papel;
   final int kcal, cor;
   final double proteina;
 }
 
 class Troca {
-  const Troca(this.nome, this.grupo, this.um, this.varios, this.porPorcao, this.gramas, this.marcas, {this.proteina, this.liquido = false});
+  const Troca(this.nome, this.grupo, this.um, this.varios, this.porPorcao, this.gramas, this.marcas, {this.proteina});
   final String nome, um, varios, marcas;
   final GrupoTroca grupo;
 
@@ -28,7 +30,6 @@ class Troca {
   final double porPorcao;
   final int gramas;
   final double? proteina;
-  final bool liquido;
 
   double get proteinaDaPorcao => proteina ?? grupo.proteina;
   bool tem(String marca) => marcas.split(' ').contains(marca);
@@ -48,6 +49,7 @@ const trocas = <String, Troca>{
   'pao': Troca('Pão francês', _b, _u, _us, .5, 25, 'gluten'),
   'forma': Troca('Pão de forma', _b, _f, _fs, 1, 28, 'gluten'),
   'tapioca': Troca('Tapioca (goma)', _b, _cs, _css, 2, 30, ''),
+  'semgluten': Troca('Pão sem glúten', _b, _f, _fs, 1, 30, 'semgluten', proteina: 1),
   'aveia': Troca('Aveia', _b, _cs, _css, 1.5, 20, 'gluten mole'),
   'feijao': Troca('Feijão', _e, 'concha', 'conchas', .5, 50, ''),
   'lentilha': Troca('Lentilha', _e, 'concha', 'conchas', .5, 45, ''),
@@ -60,7 +62,7 @@ const trocas = <String, Troca>{
   'peixe': Troca('Filé de peixe', _c, _m, _ms, .5, 62, 'bicho peixe', proteina: 16),
   'sardinha': Troca('Sardinha', _c, _u, _us, 1, 48, 'bicho peixe cheiro', proteina: 15.5),
   'ovo': Troca('Ovo', _c, _u, _us, 1, 50, 'ovo', proteina: 6.6),
-  'leite': Troca('Leite', _l, 'copo pequeno', 'copos pequenos', 1, 150, 'leite', liquido: true),
+  'leite': Troca('Leite', _l, 'copo pequeno', 'copos pequenos', 1, 150, 'leite'),
   'iogurte': Troca('Iogurte natural', _l, 'pote', 'potes', 1, 170, 'leite mole'),
   'minas': Troca('Queijo minas fresco', _l, _f, _fs, 1, 35, 'leite'),
   'mussarela': Troca('Queijo mussarela', _l, _f, _fs, 1.5, 28, 'leite'),
@@ -75,18 +77,30 @@ const trocas = <String, Troca>{
   'uva': Troca('Uva', _r, 'cacho pequeno', 'cachos pequenos', 1, 130, ''),
   'goiaba': Troca('Goiaba', _r, _u, _us, 1, 130, ''),
   'tangerina': Troca('Tangerina', _r, _u, _us, 1, 175, ''),
-  'salada': Troca('Salada de folhas e tomate', GrupoTroca.verde, 'prato raso', 'pratos rasos', .5, 0, 'cru'),
-  'legumes': Troca('Legumes cozidos', GrupoTroca.verde, _cs, _css, 3, 0, 'cozido'),
-  'azeite': Troca('Azeite', _g, 'colher de sobremesa', 'colheres de sobremesa', 1, 5, '', liquido: true),
+  'salada': Troca('Salada de folhas e tomate', GrupoTroca.verde, 'prato raso', 'pratos rasos', .5, 80, 'cru'),
+  'legumes': Troca('Legumes cozidos', GrupoTroca.verde, _cs, _css, 3, 80, 'cozido'),
+  'azeite': Troca('Azeite', _g, 'colher de sobremesa', 'colheres de sobremesa', 1, 5, ''),
   'castanha': Troca('Castanha de caju', _g, _u, _us, 4, 8, 'amend'),
   'amendoim': Troca('Amendoim torrado', _g, _cs, _css, .5, 8, 'amend'),
   'abacate': Troca('Abacate', _g, _cs, _css, 1.5, 47, 'mole'),
 };
 
-/// "6 colheres de sopa (150 g)". Os gramas somem para quem sofre com números.
+/// "150 g (6 colheres de sopa)". Os gramas somem para quem sofre com números.
+/// Tudo em gramas, até o leite e o azeite: é o que a balança mostra.
 String medidaTroca(String k, int porcoes, {bool semGramas = false}) {
   final t = trocas[k]!, n = ((porcoes * t.porPorcao * 2).round() / 2).clamp(.5, 99), i = n.floor(), meio = n - i >= .5;
-  final quanto = i == 0 ? '½' : meio ? '$i e ½' : '$i';
-  final peso = t.gramas == 0 || semGramas ? '' : ' (${(t.gramas * porcoes / 5).round() * 5} ${t.liquido ? 'ml' : 'g'})';
-  return '$quanto ${n > 1 ? t.varios : t.um}$peso';
+  final caseira = '${i == 0 ? '½' : meio ? '$i e ½' : '$i'} ${n > 1 ? t.varios : t.um}';
+  return semGramas ? caseira : '${gramasTroca(k, porcoes)} g ($caseira)';
 }
+
+/// De outro grupo, mas com o mesmo papel: batata-doce no lugar do pão do café.
+const _outroGrupo = {'cafe-pao': ['cuscuz', 'batatadoce', 'mandioca', 'batata'], 'lt-pao': ['cuscuz', 'batatadoce', 'mandioca', 'batata'], 'jantar-arroz': ['pao', 'forma', 'tapioca', 'semgluten']};
+List<String> outrasQueServem(String linha) => _outroGrupo[linha] ?? const [];
+
+/// Quantas porções da outra comida dão a mesma energia.
+int porcoesIguais(GrupoTroca de, int n, String k) {
+  final g = trocas[k]!.grupo;
+  return g == de ? n : (n * de.kcal / g.kcal).round().clamp(1, 9);
+}
+
+int gramasTroca(String k, int porcoes) => (trocas[k]!.gramas * porcoes / 5).round() * 5;

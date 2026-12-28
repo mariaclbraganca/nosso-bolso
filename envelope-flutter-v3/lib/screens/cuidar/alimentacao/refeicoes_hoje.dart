@@ -77,7 +77,7 @@ class ConviteMesa extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final r = (convite['refeicao'] as Map).cast<String, dynamic>(), i = itensDe(r['i']);
+    final r = (convite['refeicao'] as Map).cast<String, dynamic>(), i = itensDe(r['i'], r['g']);
     final c = contem(i, m.eu.evita);
     return CartaoCuidar(titulo: 'Vocês comeram juntos?', icone: 'gente', filhos: [
       Text('${convite['de']} registrou ${'${r['q']}'.toLowerCase()}: ${r['t']}.', style: NBText.corpo),

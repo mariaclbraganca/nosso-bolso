@@ -52,7 +52,7 @@ class Cozinhar extends ConsumerWidget {
       if (usa.any((k) => !c.sem.contains(k)))
         CartaoCuidar(titulo: 'O que usar neste passo', filhos: [
           for (final (j, k) in [for (final k in usa) if (!c.sem.contains(k)) k].indexed)
-            Linha(comidas[k]!.nome, traco: j > 0, texto: quanto(paraTodos(m.momento, r, k, c.pessoas), r.guia!.ing[k]!.$2)),
+            Linha(comidas[k]!.nome, traco: j > 0, texto: quantoDe(k, paraTodos(m.momento, r, k, c.pessoas), r.guia!.ing[k]!.$2, semGramas: m.eu.semCalorias)),
         ]),
       BotaoLargo(i + 1 == n ? 'Já fiz. Terminei' : 'Já fiz. Próximo passo', tipo: TipoBotao.principal, onTap: () {
         if (i + 1 < n) return ir(i + 1);

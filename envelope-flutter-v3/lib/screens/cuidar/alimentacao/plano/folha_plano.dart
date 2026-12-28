@@ -89,7 +89,7 @@ class _FolhaDaConsultaState extends ConsumerState<FolhaDaConsulta> {
         if (!p.temCorpo || p.idade < 19)
           Text(p.temCorpo ? 'Estas fórmulas são para adultos. Para menores de 19 anos, só o profissional calcula.' : 'Faltam idade, altura e peso.', style: NBText.corpo)
         else ...[
-          Text(p.semNumeros ? 'Os números ficam escondidos porque você contou que o assunto faz sofrer.' : 'Números para o profissional. Seu plano usa medidas de casa.', style: NBText.corpo),
+          Text(p.semNumeros ? 'Os números ficam escondidos porque você contou que o assunto faz sofrer.' : 'Números para o profissional.', style: NBText.corpo),
           if (_numeros) ..._conta(),
           LinkCuidar(_numeros ? 'Esconder os números' : 'Mostrar os números', onTap: () => setState(() => _numeros = !_numeros)),
         ],

@@ -89,7 +89,7 @@ Future<void> escreverPrato(BuildContext context, WidgetRef ref, {String inicial 
           maxLines: 5,
           maxLength: 300,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(hintText: 'Ex.: 2 ovos, pão e meia banana', counterText: ''),
+          decoration: const InputDecoration(hintText: 'Ex.: 150 g de arroz, 100 g de frango e 1 banana', counterText: ''),
         ),
         ErroFolha(erro),
         BotaoLargo('Continuar', tipo: TipoBotao.principal, onTap: () {

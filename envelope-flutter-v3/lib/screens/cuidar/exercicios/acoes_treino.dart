@@ -99,6 +99,17 @@ extension AcoesTreino on WidgetRef {
   Future<void> protegerDor(MeuTreino m, String parte) => mudarTreino({'protege': proteger(m.perfil, parte)});
   Future<void> passouADor(MeuTreino m, String parte) => mudarTreino({'protege': [for (final x in m.perfil.protege) if (x != parte) x]});
 
+  /// A dor marcada na conversa, no treino ou na chegada de hoje já passou.
+  Future<void> naoDoiMais(MeuTreino m, List<String> partes) async {
+    List<String> sem(List<String> l) => [for (final x in l) if (!partes.contains(x)) x];
+    final p = m.perfil, r = [
+      if (p.r('dores').any(partes.contains)) mudarEntrevista({'dores': sem(p.r('dores'))}),
+      if (p.protege.any(partes.contains)) mudarTreino({'protege': sem(p.protege)}),
+      if (m.dorHoje.any(partes.contains)) _mudarDia({'chegada': {'como': m.chegou, 'dor': sem(m.dorHoje)}}),
+    ];
+    await Future.wait(r);
+  }
+
   void desfazerMudanca(MeuTreino m) {
     m.ad.desfazer(m.treinos.where((t) => t.treino).lastOrNull == null ? null : chaveDia(m.treinos.lastWhere((t) => t.treino).dia));
     guardarAd(m);

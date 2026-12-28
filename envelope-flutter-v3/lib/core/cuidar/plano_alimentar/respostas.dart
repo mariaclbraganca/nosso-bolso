@@ -78,11 +78,18 @@ class RespostasPlano {
   List<String> get faltaSaude => [for (final k in const ['cond', 'rem']) if (!respondeu(k)) k];
   bool get faltaNome => tomaRemedio && remedios.isEmpty;
 
-  bool _proibida(String k) {
+  /// A pessoa contou que glúten faz mal, mas pediu para ver o pão comum nas trocas.
+  /// O plano nunca põe sozinho: só entra quando ela escolhe.
+  bool get evitaGluten => tem('alerg', 'gluten') || tem('evita', 'gluten') || eu.evita.contains('gluten');
+  bool get comeGluten => evitaGluten && tem('mesmo', 'gluten');
+  List<String> comGluten(GrupoTroca g) => evitaGluten ? [for (final e in trocas.entries) if (e.value.grupo == g && e.value.tem('gluten') && !_proibida(e.key, gluten: true)) e.key] : const [];
+
+  bool _proibida(String k, {bool gluten = false}) {
     final t = trocas[k]!, animal = t.tem('bicho');
     bool diz(String x) => tem('alerg', x) || tem('evita', x) || eu.evita.contains(x);
     if (t.tem('leite') && (diz('leite') || (eu.naoGosta.contains('iogurte') && (k == 'leite' || k == 'iogurte')))) return true;
-    if (t.tem('gluten') && diz('gluten')) return true;
+    if (t.tem('gluten') && !gluten && evitaGluten) return true;
+    if (t.tem('semgluten') && !evitaGluten) return true;
     if (t.tem('ovo') && (diz('ovo') || eu.naoGosta.contains('ovos'))) return true;
     if (t.tem('peixe') && diz('peixe')) return true;
     if (t.tem('amend') && tem('alerg', 'amend')) return true;
@@ -102,12 +109,16 @@ class RespostasPlano {
   List<String> podem(GrupoTroca g) => _podem[g]!;
   bool pode(String k) => podem(trocas[k]!.grupo).contains(k);
 
+  /// Tudo o que pode entrar nesta linha do plano, do mesmo grupo primeiro.
+  List<String> servem(String linha, GrupoTroca g) => [...podem(g), ...outrasQueServem(linha).where(pode)];
+  bool aceita(String linha, GrupoTroca g, String k) => servem(linha, g).contains(k) || (comeGluten && comGluten(g).contains(k));
+
   /// A resposta escrita, para conferir e para a folha da consulta.
   String dita(PerguntaPlano p) {
     if (p.tipo == TipoPergunta.remedios) return remedios.isEmpty ? 'Você pulou esta' : junta([for (final x in remedios) '${x.nome} (${x.quando})']);
     final v = r[p.chave];
     if (v == null) return p.tipo == TipoPergunta.texto ? 'Nada a mais' : 'Você pulou esta';
-    if (p.tipo == TipoPergunta.numero) return v == 0 ? 'Não come' : quantas(p, (v as num).toDouble());
+    if (p.tipo == TipoPergunta.numero) return v == 0 ? 'Não come' : quantas(p, (v as num).toDouble(), semGramas: semNumeros);
     if (v is List) return junta([for (final x in v) opcao(p.chave, '$x')]);
     return p.opcoes.isEmpty ? '$v' : opcao(p.chave, '$v');
   }
@@ -115,8 +126,10 @@ class RespostasPlano {
   String opcao(String k, String x) => perguntasPlano.firstWhere((p) => p.chave == k).opcoes[x]?.split('\n').first ?? '';
 }
 
-/// "4 e ½ colheres de arroz", "½ concha de feijão".
-String quantas(PerguntaPlano p, double v) {
+const _pesos = {'marroz': 25, 'mfeijao': 100};
+
+/// "4 e ½ colheres de arroz (112 g)", "½ concha de feijão (50 g)".
+String quantas(PerguntaPlano p, double v, {bool semGramas = false}) {
   final i = v.floor(), meio = v > i;
-  return '${i == 0 && meio ? '½' : meio ? '$i e ½' : '$i'} ${v > 1 ? p.unidades.$2 : p.unidades.$1}';
+  return '${i == 0 && meio ? '½' : meio ? '$i e ½' : '$i'} ${v > 1 ? p.unidades.$2 : p.unidades.$1}${semGramas || !_pesos.containsKey(p.chave) ? '' : ' (${(v * _pesos[p.chave]!).round()} g)'}';
 }

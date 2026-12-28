@@ -25,7 +25,8 @@ class Ingredientes extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = ref.watch(cozinhaProvider), cozinha = ref.read(cozinhaProvider.notifier), n = c.pessoas, mm = m.momento;
-    final conselho = [for (final t in meuPrato(mm, r)) if (!t.contains('pelo treino') && t != 'A porção que deixar você bem.') t];
+    final conselho = [for (final t in meuPrato(mm, r, semGramas: m.eu.semCalorias)) if (!t.contains('pelo treino') && t != 'A porção que deixar você bem.') t];
+    String q(String k, double v) => quantoDe(k, v, r.guia!.ing[k]!.$2, semGramas: m.eu.semCalorias);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TopoDespensa(r.nome),
       GuiaRaposa(c.tudoSeparado ? 'Tudo na mesa! Agora eu ensino a fazer.' : 'Primeiro, pegue os ingredientes. Pegou? Toque no nome. Depois eu ensino a fazer.', feliz: c.tudoSeparado),
@@ -38,10 +39,10 @@ class Ingredientes extends ConsumerWidget {
         for (final k in c.usados)
           _Ingrediente(
             comidas[k]!.nome,
-            quanto(paraTodos(mm, r, k, n), r.guia!.ing[k]!.$2),
+            q(k, paraTodos(mm, r, k, n)),
             [
-              if (n > 1) 'Sua parte: ${quanto(minhaParte(mm, r, k), r.guia!.ing[k]!.$2)}',
-              if (extraDe(mm, r, k) > 0) 'Já com ${quanto(extraDe(mm, r, k), r.guia!.ing[k]!.$2)} a mais, pelo seu treino',
+              if (n > 1) 'Sua parte: ${q(k, minhaParte(mm, r, k))}',
+              if (extraDe(mm, r, k) > 0) 'Já com ${q(k, extraDe(mm, r, k))} a mais, pelo seu treino',
             ],
             pego: c.separados.contains(k),
             onTap: () => cozinha.separar(k),

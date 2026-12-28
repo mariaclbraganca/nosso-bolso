@@ -37,7 +37,7 @@ Future<void> guardarPrato(BuildContext context, WidgetRef ref, Prato p) async {
     aparelho.apagar(temporaria);
   }
   final registro = {
-    'q': p.qual, 't': p.titulo, 'i': p.itens, 'quem': p.quem,
+    'q': p.qual, 't': p.titulo, ...guardarItens(p.itens), 'quem': p.quem,
     // Refeição de outra hora fica sem horário: melhor vazio do que errado.
     'h': antiga?['h'] ?? (p.qual == refeicaoDaHora(agora.hour) ? horaTexto(agora) : ''),
     if (foto != null) 'foto': foto,
@@ -78,7 +78,7 @@ Future<void> aceitarConvite(WidgetRef ref, Mapa convite, Itens itens) async {
   final r = (convite['refeicao'] as Map).cast<String, dynamic>();
   final cuidar = ref.read(cuidarProvider.notifier);
   await tentar(() => ref.read(casaProvider.notifier).responder('${convite['id']}'));
-  await cuidar.guardarDia(d, {'refeicoes': [for (final x in m.refeicoesDe(d)) x.json, {'q': r['q'], 't': r['t'], 'h': r['h'], 'i': itens, 'quem': 'dois'}]});
+  await cuidar.guardarDia(d, {'refeicoes': [for (final x in m.refeicoesDe(d)) x.json, {'q': r['q'], 't': r['t'], 'h': r['h'], ...guardarItens(itens), 'quem': 'dois'}]});
 }
 
 Future<void> recusarConvite(WidgetRef ref, Mapa convite) => tentar(() => ref.read(casaProvider.notifier).responder('${convite['id']}'));

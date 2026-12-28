@@ -5,6 +5,7 @@ import '../../../core/providers/treino_provider.dart';
 import '../../../ui/unicorn/unicorn.dart';
 import '../../sheets/comum.dart' show avisar;
 import '../mural/foto_desafio.dart';
+import '../mural/oferta_drive.dart';
 import '../pecas/tela_simples.dart';
 import 'acoes_treino.dart';
 import 'navegacao.dart' show IrTreino;
@@ -25,7 +26,7 @@ class PasseioFim extends ConsumerStatefulWidget {
 
 class _PasseioFimState extends ConsumerState<PasseioFim> {
   static const _como = {'leve': ('Foi leve', 'Na próxima, ofereço 5 minutos a mais.'), 'medida': ('Na medida', 'Na próxima, fica igual.'), 'pesado': ('Foi pesado', 'Na próxima, ofereço menos tempo.')};
-  var _foi = '';
+  var _foi = '', _fotografou = false;
 
   void _sair() {
     ref.irHoje();
@@ -54,8 +55,11 @@ class _PasseioFimState extends ConsumerState<PasseioFim> {
       if (c.marca) CartaoCaminho(bike: c.bike),
       if (!c.emCasa) ...[
         BotaoLargo('Guardar uma foto do passeio', onTap: () async {
-          if (await tirarFotoDoPasseio(ref) != null) avisar('Foto guardada. Ela está em Fotos dos passeios.');
+          if (await tirarFotoDoPasseio(ref) == null) return;
+          if (mounted) setState(() => _fotografou = true);
+          avisar('Foto guardada. Ela está em Exercícios, Fotos dos passeios.');
         }),
+        if (_fotografou) const OfertaDrive(),
         BotaoLargo('Foto de onde cheguei, para o mural', onTap: () => abrirTela(context, const FotoDesafio('chegada'))),
       ],
       if (!c.emCasa) BotaoLargo('Ver meus passeios do mês', onTap: () => abrirTela(context, const PasseiosDoMes())),

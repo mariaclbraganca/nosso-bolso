@@ -34,7 +34,7 @@ class _FotosPasseioTelaState extends ConsumerState<FotosPasseioTela> {
     return TelaSimples('Fotos dos passeios', filhos: [
       FalaUltrax(e.fotos.isEmpty ? 'Nenhuma foto ainda. Tire uma no próximo passeio.' : 'As suas fotos estão aqui. Só você vê esta tela.'),
       CartaoCuidar(filhos: [
-        Chave('Guardar no meu Google Drive', e.drive ? 'Vão para a pasta Nosso Bolso, na sua conta do Google.' : 'Desligado: as fotos ficam só neste celular.',
+        Chave('Guardar no meu Google Drive', e.drive ? 'Vão para a pasta Nosso Bolso, separadas por mês e por exercício.' : 'Desligado: as fotos ficam só neste celular.',
             ligada: e.drive, onMudou: _indo ? (_) {} : (v) => _fazer(() => n.ligar(v), v ? 'Ligado. As fotos estão no Google Drive.' : 'Desligado. O que já foi continua no Google Drive.')),
         if (_indo) const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator())),
         if (e.drive && faltam > 0 && !_indo) BotaoLargo(faltam == 1 ? 'Mandar 1 foto que falta' : 'Mandar $faltam fotos que faltam', onTap: () => _fazer(n.mandarPendentes, 'Tudo no Google Drive.')),

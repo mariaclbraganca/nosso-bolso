@@ -2,11 +2,22 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
+import '../cuidar/exercicio/semana_treino.dart' show nomeTipo;
 
 /// Por que a foto não foi para o Google Drive, em palavras simples.
 class ErroDrive implements Exception {
   const ErroDrive(this.texto);
   final String texto;
+}
+
+const _meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+/// Mês e exercício, lidos do nome do arquivo: "2026-05 Maio" e "Bicicleta".
+/// O número na frente deixa os meses em ordem.
+(String, String) pastasDaFoto(String nome) {
+  final p = RegExp(r'^passeio-(\d{4})-(0[1-9]|1[0-2])-[\d-]*([a-z]*)\.jpg$').firstMatch(nome);
+  if (p == null) return ('Sem data', 'Outras fotos');
+  return ('${p[1]}-${p[2]} ${_meses[int.parse(p[2]!) - 1]}', nomeTipo[p[3]] ?? 'Outras fotos');
 }
 
 /// Guarda fotos na pasta "Nosso Bolso" do Google Drive da própria pessoa.
@@ -52,15 +63,27 @@ class DriveFotos {
     return (jsonDecode(r.body) as Map).cast<String, dynamic>();
   }
 
-  /// A pasta do aplicativo; cria na primeira vez.
-  Future<String> acharPasta(String chave) async {
-    final cab = {'Authorization': 'Bearer $chave'};
-    const q = "name = '$pasta' and mimeType = 'application/vnd.google-apps.folder' and trashed = false";
+  /// Acha a pasta pelo nome, dentro de outra se for o caso; cria na primeira vez.
+  Future<String> acharPasta(String chave, {String nome = pasta, String? dentro}) async {
+    final cab = {'Authorization': 'Bearer $chave'}, onde = dentro == null ? '' : " and '$dentro' in parents";
+    final q = "name = '$nome' and mimeType = 'application/vnd.google-apps.folder' and trashed = false$onde";
     final l = (await _ler(_http.get(Uri.parse(_api).replace(queryParameters: {'q': q, 'fields': 'files(id)'}), headers: cab)))['files'] as List? ?? const [];
     if (l.isNotEmpty) return '${(l.first as Map)['id']}';
-    final nova = await _ler(_http.post(Uri.parse('$_api?fields=id'), headers: {...cab, 'Content-Type': 'application/json'}, body: jsonEncode({'name': pasta, 'mimeType': 'application/vnd.google-apps.folder'})));
+    final nova = await _ler(_http.post(Uri.parse('$_api?fields=id'),
+        headers: {...cab, 'Content-Type': 'application/json'},
+        body: jsonEncode({'name': nome, 'mimeType': 'application/vnd.google-apps.folder', if (dentro != null) 'parents': [dentro]})));
     return '${nova['id']}';
   }
+
+  /// As fotos que ficaram soltas na pasta principal, de versões antigas.
+  Future<Map<String, String>> soltas(String chave, String pasta) async {
+    final q = "'$pasta' in parents and mimeType = 'image/jpeg' and trashed = false";
+    final l = (await _ler(_http.get(Uri.parse(_api).replace(queryParameters: {'q': q, 'fields': 'files(id,name)'}), headers: {'Authorization': 'Bearer $chave'})))['files'] as List? ?? const [];
+    return {for (final f in l.cast<Map>()) '${f['id']}': '${f['name']}'};
+  }
+
+  Future<void> mudarDePasta(String chave, String foto, {required String de, required String para}) =>
+      _ler(_http.patch(Uri.parse('$_api/$foto').replace(queryParameters: {'addParents': para, 'removeParents': de, 'fields': 'id'}), headers: {'Authorization': 'Bearer $chave', 'Content-Type': 'application/json'}, body: '{}'));
 
   /// Só termina bem quando o Drive confirma que guardou.
   Future<String> mandar(String chave, String pasta, String nome, Uint8List foto) async {

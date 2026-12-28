@@ -40,6 +40,11 @@ void main() {
     expect(await d.mandar('k', 'x2', 'a.jpg', _jpg), 'x3');
     expect(pedidos.every((r) => r.headers['Authorization'] == 'Bearer k' && r.url.host == 'www.googleapis.com'), true);
     expect(latin1.decode(pedidos.last.bodyBytes), contains(latin1.decode(_jpg)));
+    await d.acharPasta('k', nome: 'Bicicleta', dentro: 'x2');
+    expect(pedidos[pedidos.length - 2].url.queryParameters['q'], contains("'x2' in parents"));
+    expect(jsonDecode(pedidos.last.body), {'name': 'Bicicleta', 'mimeType': 'application/vnd.google-apps.folder', 'parents': ['x2']});
+    await d.mudarDePasta('k', 'foto', de: 'x2', para: 'x9');
+    expect((pedidos.last.method, pedidos.last.url.path, pedidos.last.url.queryParameters['addParents'], pedidos.last.url.queryParameters['removeParents']), ('PATCH', '/drive/v3/files/foto', 'x9', 'x2'));
     Future<String> erro(int s, String corpo) async {
       try {
         await DriveFotos(conta: _Google(), cliente: MockClient((_) async => http.Response(corpo, s))).mandar('k', 'p', 'a', _jpg);

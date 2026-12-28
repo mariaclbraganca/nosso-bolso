@@ -8,7 +8,6 @@ import '../../../core/providers/passeio_provider.dart';
 import '../../../core/providers/treino_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../../sheets/comum.dart' show avisar;
-import '../mural/fotos_passeio_tela.dart';
 import '../pecas/tela_simples.dart';
 import 'passeio_caminho.dart';
 import 'ultrax_fala.dart';
@@ -51,7 +50,6 @@ class PasseiosDoMes extends ConsumerWidget {
                     ? null
                     : TextButton(onPressed: () => avisar('Tirei do seu dia.', desfazer: PasseioFamilia.naoFui(ref, t.dia, '${t.json['id']}')), child: const Text('Não fui'))),
         ]),
-      Atalho('camera', 'Fotos dos passeios', 'Neste celular ou no seu Google Drive', onTap: () => abrirTela(context, const FotosPasseioTela())),
       const Nota('A família vê só a soma da semana de todos, sem dizer quem. Não mostro calorias nem comparo pessoas.'),
     ]);
   }

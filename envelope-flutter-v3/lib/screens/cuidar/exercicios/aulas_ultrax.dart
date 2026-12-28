@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/cuidar/exercicio/aula.dart';
-import '../../../core/cuidar/exercicio/movimentos.dart';
-import '../../../core/cuidar/exercicio/perfil_treino.dart';
+import '../../../core/cuidar/exercicio/protecao.dart';
 import '../../../core/providers/treino_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../mural/desafios_tela.dart';
+import '../mural/fotos_passeio_tela.dart';
 import '../mural/mural_tela.dart';
 import '../pecas/tela_simples.dart';
 import 'caminhada_tela.dart';
+import 'com_cuidado.dart';
 import 'corda/corda_tela.dart';
 import 'midia_tela.dart';
-import 'navegacao.dart';
+import 'treino_de_hoje.dart';
 import 'ultrax_fala.dart';
 
 /// As aulas do Ultrax, juntas pelo que ajudam.
@@ -39,24 +40,32 @@ class _AulasDoUltraxState extends ConsumerState<AulasDoUltrax> {
     if (m.perfil.alerta) return TelaSimples('Aulas de movimento', filhos: [FalaUltrax(m.travaAula)]);
     if (_g == null) {
       return TelaSimples('Aulas de movimento', filhos: [
-        const FalaUltrax('O que ajuda você agora? Escolha um grupo. Cada aula leva uns 2 minutos.'),
+        FalaUltrax('Aqui você aprende um movimento de cada vez.${faltaTreinar(m) ? ' Para treinar, toque em “Fazer o treino de hoje”.' : ''}'),
+        IrAoTreinoDeHoje(m, fecha: true),
         for (final (i, (nome, l)) in gruposDeAula.indexed) Resposta(nome, texto: '${l.length} aulas', onTap: () => setState(() => _g = i)),
       ]);
     }
-    final (nome, l) = gruposDeAula[_g!];
+    final (nome, todas) = gruposDeAula[_g!];
+    final l = [for (final x in todas) if (aulas.containsKey(x)) x];
+    final hoje = faltaTreinar(m) ? {for (final x in treinoDeHoje(ref, m).passos) x.mov} : const <String>{};
+    Protecao de(String x) => protecaoDe(x, m.perfil, m.dia);
+    final livres = l.where((x) => de(x).livre), outras = l.where((x) => !de(x).livre);
+    Widget linha(String x, bool traco) {
+      final p = de(x), fechado = p.cuidado == Cuidado.fechado;
+      return Linha(aulas[x]!.titulo,
+          texto: !p.livre ? p.motivo : hoje.contains(x) ? 'Está no seu treino de hoje' : null,
+          traco: traco,
+          inicio: Opacity(opacity: fechado ? .4 : 1, child: Miniatura(x, ultima: true)),
+          fim: fechado ? null : const Icon(Icons.play_circle_outline_rounded, color: NBColors.verde, semanticLabel: 'Assistir'),
+          onTap: fechado ? null : () async {
+            if (await abrirAulaUltrax(context, ref, m, x) && context.mounted) Navigator.of(context).pop();
+          });
+    }
+
     return TelaSimples(nome, onVoltar: () => setState(() => _g = null), filhos: [
       const FalaUltrax('Toque em uma aula. Eu mostro devagar e a gente faz junto.'),
-      CartaoCuidar(filhos: [
-        for (final (i, x) in l.where(aulas.containsKey).indexed)
-          if (serve(x, m.perfil, m.dia))
-            Linha(aulas[x]!.titulo, traco: i > 0, inicio: Miniatura(x, ultima: true), fim: const Icon(Icons.play_circle_outline_rounded, color: NBColors.verde, semanticLabel: 'Assistir'), onTap: () {
-              ref.read(aulaUltraxProvider.notifier).state = (mov: x, volta: ref.read(telaTreinoProvider));
-              ref.irTreino(TelaTreino.ultrax);
-              Navigator.of(context).pop();
-            })
-          else
-            Linha(movimentos[x]!.nome, texto: 'Hoje não, para proteger você', traco: i > 0, inicio: Opacity(opacity: .4, child: Miniatura(x, ultima: true))),
-      ]),
+      if (livres.isNotEmpty) CartaoCuidar(titulo: 'Pode fazer', filhos: [for (final (i, x) in livres.indexed) linha(x, i > 0)]),
+      if (outras.isNotEmpty) CartaoCuidar(titulo: 'Pedem atenção', filhos: [for (final (i, x) in outras.indexed) linha(x, i > 0)]),
     ]);
   }
 }
@@ -83,5 +92,6 @@ class DesafiosEMural extends StatelessWidget {
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         BotaoGrande('Desafios', 'Um convite por vez, sem prazo', icone: 'estrela', onTap: () => abrirTela(context, const DesafiosTela())),
         BotaoGrande('Mural da família', 'Fotos e conquistas da casa', icone: 'gente', onTap: () => abrirTela(context, const MuralTela())),
+        BotaoGrande('Fotos dos passeios', 'Só suas. Dá para guardar no Google Drive', icone: 'camera', onTap: () => abrirTela(context, const FotosPasseioTela())),
       ]);
 }

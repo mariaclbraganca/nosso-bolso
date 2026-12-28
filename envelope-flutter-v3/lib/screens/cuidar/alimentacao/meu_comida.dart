@@ -64,7 +64,7 @@ class AbaMeuComida extends ConsumerWidget {
             Linha(s.n,
                 traco: k > 0,
                 fim: TextButton(
-                    onPressed: () => mudarComida(ref, {'sempre': [for (final (n, x) in m.sempre.indexed) if (n != k) {'n': x.n, 'i': x.i}]}),
+                    onPressed: () => mudarComida(ref, {'sempre': [for (final (n, x) in m.sempre.indexed) if (n != k) {'n': x.n, ...guardarItens(x.i)}]}),
                     child: Text('Tirar', semanticsLabel: 'Tirar ${s.n}'))),
         ]),
         CartaoCuidar(titulo: 'Importante', filhos: [

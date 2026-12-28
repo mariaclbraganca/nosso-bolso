@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nosso_bolso_v3/core/providers/fotos_passeio_provider.dart';
 import 'package:nosso_bolso_v3/core/services/aparelho_cuidar.dart';
 import 'package:nosso_bolso_v3/core/services/midia_treino.dart';
+import 'package:nosso_bolso_v3/screens/cuidar/exercicios/aulas_ultrax.dart';
 import 'package:nosso_bolso_v3/screens/cuidar/mural/desafios_tela.dart';
 import 'package:nosso_bolso_v3/screens/cuidar/mural/foto_desafio.dart';
 import 'package:nosso_bolso_v3/screens/cuidar/mural/fotos_passeio_tela.dart';
@@ -22,13 +23,22 @@ class _Fotos extends FotosPasseio {
   final String? erro;
   final List<FotoPasseio> inicio;
   static int guardadas = 0;
+  static String ultimoTipo = '';
   @override
-  Future<EstadoFotos> build() async => (fotos: inicio, drive: false, pasta: '');
+  Future<EstadoFotos> build() async => (fotos: inicio, drive: false, pasta: '', ofertar: false);
   @override
-  Future<String> guardar(foto) async => 'f${guardadas++}';
+  Future<String> guardar(foto, {String tipo = ''}) async {
+    await future;
+    ultimoTipo = tipo;
+    state = AsyncData((fotos: inicio, drive: false, pasta: '', ofertar: true));
+    return 'f${guardadas++}';
+  }
+
+  @override
+  Future<void> agoraNao() async => state = AsyncData((fotos: inicio, drive: false, pasta: '', ofertar: false));
   @override
   Future<String?> ligar(bool sim) async {
-    if (erro == null) state = AsyncData((fotos: inicio, drive: sim, pasta: 'abc'));
+    if (erro == null) state = AsyncData((fotos: inicio, drive: sim, pasta: 'abc', ofertar: false));
     return erro;
   }
 
@@ -116,6 +126,41 @@ void main() {
     await tocar(t, find.text('Topo'));
     expect(((b.ultima('perfil') as Map)['exercicios'] as Map)['desafio'], 'verde');
     expect(b.nomes, contains('visto'));
+    await fechar(t);
+  });
+
+  testWidgets('depois da foto oferece o Drive: sim liga, agora não some, erro deixa tentar', (t) async {
+    if (pastaFotos.isNotEmpty) await t.runAsync(carregarLetras);
+    const sim = 'Sim, guardar no Google Drive';
+    for (final (botao, erro, fica) in [(sim, null, false), ('Agora não', null, false), (sim, 'Sem internet agora.', true)]) {
+      await _tela(t, ApiFalsa(p: treinando()), const FotoDesafio('chegada'), fotos: _Fotos(erro: erro));
+      expect(find.text(sim), findsNothing);
+      await tocar(t, find.text('Abrir a câmera'));
+      await foto(t, 'd_oferta');
+      await tocar(t, find.text(botao));
+      expect(find.text(sim), fica ? findsOneWidget : findsNothing);
+      expect(find.textContaining(erro ?? (botao == sim ? 'Ligado' : 'ligar depois')), findsOneWidget);
+      expect(find.text('Usar esta foto'), findsOneWidget);
+      await fechar(t);
+    }
+  });
+
+  testWidgets('a foto leva o exercício: o que está andando ou o último de hoje', (t) async {
+    final hoje = diaTexto(0), bike = {'andando': {'de': DateTime.now().toIso8601String(), 'min': 10, 'bike': true}};
+    final feitos = [{'data': hoje, 'treinos': [treinoFeito(p: 'yoga'), treinoFeito(p: 'corda'), treinoFeito(p: 'respirar')]}];
+    for (final (tipo, a) in [('', ApiFalsa(p: treinando())), ('corda', ApiFalsa(p: treinando(), d: feitos)), ('bicicleta', ApiFalsa(p: treinando(ex: bike), d: feitos))]) {
+      await _tela(t, a, const FotoDesafio('chegada'));
+      await tocar(t, find.text('Abrir a câmera'));
+      expect(_Fotos.ultimoTipo, tipo);
+      await fechar(t);
+    }
+  });
+
+  testWidgets('Exercícios leva direto às fotos', (t) async {
+    await _tela(t, ApiFalsa(p: treinando()), const Scaffold(body: SingleChildScrollView(child: DesafiosEMural())));
+    await foto(t, 'd_botoes');
+    await tocar(t, find.text('Fotos dos passeios'));
+    expect(find.text('Guardar no meu Google Drive'), findsOneWidget);
     await fechar(t);
   });
 

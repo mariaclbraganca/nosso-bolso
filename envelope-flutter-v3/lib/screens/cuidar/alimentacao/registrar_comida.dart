@@ -103,7 +103,7 @@ class _LendoPratoState extends ConsumerState<LendoPrato> {
     try {
       final r = await ref.read(cuidarApiProvider).lerFoto('prato', await ref.read(aparelhoProvider).ler(foto), tipoDaFoto(foto));
       leu = r['leu'] == true;
-      itens = itensDe(r['itens']);
+      itens = itensDe((r['gramas'] as Map?)?.isNotEmpty == true ? null : r['itens'], r['gramas']);
       nao = [for (final o in (r['outros'] as List?) ?? const []) '$o'];
     } catch (_) {/* sem internet: a pessoa preenche */}
     if (!mounted || ref.read(pratoProvider)?.lendo != foto) return;

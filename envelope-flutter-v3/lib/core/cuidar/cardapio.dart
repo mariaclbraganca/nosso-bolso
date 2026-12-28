@@ -105,10 +105,10 @@ class Momento {
   }
 
   static const _parecidos = {'frango': ['frango', 'carne'], 'legumes': ['legumes', 'salada', 'sopa'], 'iogurte': ['iogurte', 'leite', 'queijo'], 'fruta': ['fruta', 'banana']};
-  List<String> desgosta(Receita r) => [for (final n in naoGosta) if ((_parecidos[n] ?? [n]).any(r.itens.containsKey)) n];
+  List<String> desgosta(Receita r) => [for (final n in naoGosta) if ((_parecidos[n] ?? [n]).any((x) => r.itens.keys.any((k) => serveDe(x, k)))) n];
   bool pode(Receita r) => contem(r.itens, evita).isEmpty && desgosta(r).isEmpty;
   List<String> falta(Receita r) => r.guia != null ? [for (final k in r.guia!.ing.keys) if (_nao(k)) k] : [for (final d in r.despensa) if (!tem.contains(d)) d];
-  List<String> alvosDe(Receita r) => [for (final k in alvos) if (marcadores[k]!.alimentos.any(r.itens.containsKey)) k];
+  List<String> alvosDe(Receita r) => [for (final k in alvos) if (marcadores[k]!.alimentos.any((x) => r.itens.keys.any((i) => serveDe(x, i)))) k];
   Set<Grupo> novos(Receita r) => r.grupos.difference(gruposHoje);
 }
 

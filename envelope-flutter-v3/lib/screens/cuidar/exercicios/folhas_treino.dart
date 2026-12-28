@@ -6,6 +6,7 @@ import '../../../core/cuidar/exercicio/escolha_treino.dart';
 import '../../../core/cuidar/exercicio/estudos.dart';
 import '../../../core/cuidar/exercicio/movimentos.dart';
 import '../../../core/cuidar/exercicio/perfil_treino.dart';
+import '../../../core/cuidar/exercicio/protecao.dart';
 import '../../../core/providers/ref_firme.dart';
 import '../../../core/providers/treino_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
@@ -14,9 +15,9 @@ import '../pecas/folha.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
 import 'acoes_treino.dart';
+import 'com_cuidado.dart';
 import 'corpo.dart';
 import 'midia_tela.dart';
-import 'navegacao.dart';
 import 'pecas_treino.dart';
 
 /// Abre o discador com o número pronto; quem liga é a pessoa.
@@ -88,7 +89,7 @@ Future<({String p, String y})?> folhaTrocarPratica(BuildContext context, Escolha
 /// O movimento de perto, com a aula do Ultrax quando existe.
 Future<void> folhaMovimento(BuildContext context, WidgetRef ref, MeuTreino m, String mov, {String? titulo, String? nota}) {
   final x = movimentos[mov]!, aula = ref.read(aulasProvider).valueOrNull?.containsKey(mov) == true;
-  final livre = !m.perfil.alerta && serve(mov, m.perfil, m.dia);
+  final p = protecaoDe(mov, m.perfil, m.dia);
   var devagar = false;
   return abrirFolha(context, titulo ?? x.nome, (c, mudar) => [
         MostraMovimento(mov, devagar: devagar),
@@ -96,11 +97,11 @@ Future<void> folhaMovimento(BuildContext context, WidgetRef ref, MeuTreino m, St
         Text(x.dica, style: NBText.corpo),
         if (x.facil != null) Text('Mais fácil: ${x.facil}', style: NBText.corpo),
         if (nota != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(nota, style: apoio)),
-        if (aula && livre)
+        if (!p.livre) Padding(padding: const EdgeInsets.only(top: 8), child: Text('${p.motivo}.', style: forte)),
+        if (aula && p.cuidado != Cuidado.fechado)
           BotaoLargo('Aprender com o Ultrax', tipo: TipoBotao.principal, onTap: () {
             Navigator.pop(c);
-            ref.read(aulaUltraxProvider.notifier).state = (mov: mov, volta: ref.read(telaTreinoProvider));
-            ref.irTreino(TelaTreino.ultrax);
+            abrirAulaUltrax(context, ref, m, mov);
           }),
         if (videoDoMovimento.containsKey(mov)) BotaoLargo(devagar ? 'Velocidade normal' : 'Ver devagar', onTap: () => mudar(() => devagar = !devagar)),
         BotaoLargo('Fechar', onTap: () => Navigator.pop(c)),

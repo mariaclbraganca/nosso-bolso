@@ -86,7 +86,7 @@ PratoGuia? _prato(MeuPlano? m, String k, DiaGuia d, {required bool util}) {
   final linhas = m.dia.refeicoes[ref]!, pronto = (k == 'alm' && util) || (k == 'jantar' && d.jantar == 'pronto');
   return PratoGuia(
     linhas: linhas, vemPronto: pronto, perguntar: k == 'jantar' && d.jantar.isEmpty, qual: d.troca(k),
-    receitas: pronto || m.rascunho ? const [] : receitasQueCombinam(receitasDaRefeicao(m.p, m.m.momento, m.m.todas, ref, linhas, quantas: 30), linhas),
+    receitas: pronto || m.rascunho ? const [] : receitasQueCombinam(receitasDaRefeicao(m.p, m.m.momento, m.m.todas, ref, linhas, quantas: 30, tem: m.tem), linhas),
   );
 }
 
@@ -156,7 +156,7 @@ extension AcoesGuia on WidgetRef {
     final nova = itens.isNotEmpty && !refeicoes.any((x) => (x as Map)['q'] == q);
     c.guardarDia(e.dia, {
       'guia': antes.terminar(k, 'fez').m,
-      if (nova) 'refeicoes': [...refeicoes, {'q': q, 't': prato?.receita?.nome ?? q, 'i': itens, 'quem': 'eu', 'h': horaTexto(agora)}],
+      if (nova) 'refeicoes': [...refeicoes, {'q': q, 't': prato?.receita?.nome ?? q, ...guardarItens(itens), 'quem': 'eu', 'h': horaTexto(agora)}],
     });
     return () => c.guardarDia(e.dia, {'guia': antes.m, if (nova) 'refeicoes': refeicoes});
   }

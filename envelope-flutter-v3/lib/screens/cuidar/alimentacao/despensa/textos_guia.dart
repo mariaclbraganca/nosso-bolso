@@ -20,9 +20,9 @@ const explicacoes = {
   TelaComida.escreverCompras: 'Comece a escrever o nome do alimento. Eu mostro os nomes parecidos. Toque no certo e ele entra na lista.',
   TelaComida.planoInicio: 'É uma conversa. Eu pergunto sobre a sua saúde, a sua rotina e o que você gosta. No fim aparece o plano: o que comer em cada refeição, quanto e o que pode trocar.',
   TelaComida.planoSei: 'Toque no número para mudar. Quando estiver certo, toque no botão verde lá embaixo.',
-  TelaComida.plano: 'Cada quadro é uma refeição. Coma tudo o que está nele, ou só o que está na parte “OU”. A cor do lado mostra o grupo da comida. Tocou na comida, aparecem as que podem entrar no lugar.',
-  TelaComida.planoTroca: 'Todas estas comidas valem mais ou menos o mesmo para o seu corpo. Escolha uma e eu mudo no plano. Dá para desfazer.',
-  TelaComida.planoTrocas: 'Procure o grupo da comida que você quer trocar. Se no plano são 2 porções, use 2 vezes a medida que está aqui.',
+  TelaComida.plano: 'Cada quadro é uma refeição. Coma tudo o que está nele, ou só o que está na parte “OU”. A cor do lado e a frase colorida dizem para que ela serve. Tocou na comida, aparecem as que podem entrar no lugar.',
+  TelaComida.planoTroca: 'Primeiro vem o que tem na sua casa. Todas estas comidas valem mais ou menos o mesmo para o seu corpo, e eu já fiz a conta da quantidade. Escolha uma e eu mudo no plano. Dá para desfazer.',
+  TelaComida.planoTrocas: 'Aqui você compara: as medidas do mesmo quadro valem o mesmo. Para a sua quantidade certa, volte ao plano e toque na comida que quer trocar.',
   TelaComida.planoEntendi: 'Leia devagar. Se algo não é verdade, abra “Conferir ou corrigir minhas respostas” e toque na resposta errada.',
   TelaComida.planoFolha: 'Na consulta, abra esta tela e mostre o celular. Aqui está o que você contou e o que vale a pena perguntar.',
 };

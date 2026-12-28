@@ -6,6 +6,7 @@ import '../cuidar/exercicio/corda.dart';
 import '../cuidar/exercicio/escolha_treino.dart';
 import '../cuidar/exercicio/evolucao.dart';
 import '../cuidar/exercicio/perfil_treino.dart';
+import '../cuidar/exercicio/protecao.dart';
 import '../cuidar/exercicio/semana_treino.dart';
 import '../cuidar/exercicio/semanas_dificeis.dart';
 import '../cuidar/horarios.dart';
@@ -100,13 +101,16 @@ class MeuTreino {
   // ── Aulas em vídeo ───────────────────────────────────────────────────
   String get travaAula => perfil.alerta
       ? 'Você marcou um cuidado de saúde. As aulas ficam para depois de falar com um médico.'
-      : dia.comeuHaPouco
-          ? 'Você comeu há pouco. Volte daqui a uma hora.'
-          : '';
-  bool podeAula(AulaVideo a) => !a.forca.any((x) => perfil.dores.contains(x) || dia.dorHoje.contains(x)) && (a.calma || !(perfil.leve || dia.jejumLongo));
-  List<AulaVideo> aulasDe(String tema) => travaAula.isNotEmpty
+      : '';
+  List<String> dorNaAula(AulaVideo a) => partesComDor(a.forca, perfil, dia);
+  bool leveParaHoje(AulaVideo a) => a.calma || !(perfil.leve || dia.jejumLongo);
+  List<AulaVideo> aulasDe(String tema) => _aulas((a) => a.tema == tema && dorNaAula(a).isEmpty);
+
+  /// Usam uma parte que dói: aparecem à parte, e a pessoa decide.
+  List<AulaVideo> get aulasComCuidado => _aulas((a) => dorNaAula(a).isNotEmpty);
+  List<AulaVideo> _aulas(bool Function(AulaVideo) quais) => travaAula.isNotEmpty
       ? const []
-      : ([for (final a in aulasVideo) if (a.tema == tema && podeAula(a)) a]
+      : ([for (final a in aulasVideo) if (quais(a) && leveParaHoje(a)) a]
         ..sort((x, y) {
           final g = (gostos[y.id] ?? 0).compareTo(gostos[x.id] ?? 0);
           return g != 0 ? g : x.minutos.compareTo(y.minutos);

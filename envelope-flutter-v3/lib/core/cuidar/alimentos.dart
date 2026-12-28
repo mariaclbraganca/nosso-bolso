@@ -1,10 +1,16 @@
-/// Alimentos com medida caseira, os cinco grupos e o que a pessoa evita.
+/// Alimentos em gramas, os cinco grupos e o que a pessoa evita.
+/// Por dentro a conta segue em medidas caseiras, como as refeições antigas;
+/// na tela e no que se guarda, valem os gramas (gramas.dart).
 /// Os números de energia são estimativas por medida; só aparecem em faixa e
 /// só para quem pediu para ver.
 library;
 
 import 'alimentos_tabela.dart';
+import 'frutas.dart';
+import 'gramas.dart';
 export 'alimentos_tabela.dart';
+export 'frutas.dart';
+export 'gramas.dart';
 
 /// O que se pode evitar.
 const restricoes = {'leite': 'Leite', 'gluten': 'Glúten', 'ovo': 'Ovo', 'peixe': 'Peixe e frutos do mar', 'carne': 'Carne e frango'};
@@ -16,12 +22,6 @@ const itensDespensa = {
 
 typedef Itens = Map<String, double>;
 
-/// Lê o que foi guardado, ignorando o que o app não conhece.
-Itens itensDe(Object? m) => {
-      for (final e in ((m as Map?) ?? const {}).entries)
-        if (alimentos.containsKey(e.key) && e.value is num && (e.value as num) > 0) '${e.key}': (e.value as num).toDouble(),
-    };
-
 Set<Grupo> gruposDe(Itens i) => {for (final k in i.keys) if (alimentos[k]!.grupo != null) alimentos[k]!.grupo!};
 
 /// Restrições que aparecem neste prato.
@@ -31,16 +31,7 @@ List<String> contem(Itens i, Iterable<String> evita) =>
 /// "a, b e c"
 String junta(List<String> l) => l.length < 2 ? l.join() : '${l.sublist(0, l.length - 1).join(', ')} e ${l.last}';
 
-/// "4 colheres", "meia concha", "1 pote e meio"... sem fração de matemática.
-String medida(String k, double v) {
-  final a = alimentos[k]!, nome = v > 1 ? a.varias : a.uma;
-  final meio = RegExp(r'^(pires|pegador|fil|bife|pote|copo|peda|fio)').hasMatch(a.uma) ? 'meio' : 'meia';
-  final inteiro = v.floor(), quebra = v - inteiro >= .25;
-  if (inteiro == 0) return '$meio $nome';
-  return '$inteiro ${inteiro == 1 && quebra ? a.uma : nome}${quebra ? ' e $meio' : ''}';
-}
-
-/// Foto e medida caseira não pesam comida: por isso é sempre uma faixa larga.
+/// Cada comida varia, mesmo pesada: por isso é sempre uma faixa larga.
 (int, int) faixa(Itens i) {
   final s = i.entries.fold(0.0, (t, e) => t + alimentos[e.key]!.energia * e.value);
   return ((s * .7 / 10).round() * 10, (s * 1.35 / 10).round() * 10);
@@ -72,33 +63,46 @@ final _naoEComida = RegExp(
     r'\((?:de )?(?:sopa|cha|cafe|sobremesa)\)|\b(?:colher(?:es)?|colherinhas?|c\.?) (?:de |das? de )?(?:sopa|cha|sobremesa)\b'
     r'|\b(?:colher(?:es)?|xicaras?) (?:de )?(?:cha|cafe)(?= (?:de|do|da|cheias?|rasas?)\b)|\bfermento\b.*');
 
-/// Entende "2 ovos, arroz e meia banana". O que não reconhece volta em [nao].
+/// O alimento da frase: vale a palavra mais comprida. "Suco de laranja" e "bolo
+/// de maçã" não são fruta: ali quem manda é o que vem antes.
+String? _qual(String s) {
+  String? achado, antes;
+  var tamanho = 0, onde = 0, primeiro = s.length;
+  alimentos.forEach((k, a) {
+    for (final w in a.palavras.split('|')) {
+      final m = RegExp('\\b$w(s|es)?\\b').firstMatch(s);
+      if (m == null) continue;
+      if (w.length > tamanho) (achado, tamanho, onde) = (k, w.length, m.start);
+      if (a.grupo != Grupo.fruta && k != 'salada' && m.start < primeiro) (antes, primeiro) = (k, m.start);
+    }
+  });
+  return achado != null && alimentos[achado]!.grupo == Grupo.fruta && primeiro < onde ? antes : achado;
+}
+
+/// Entende "150 g de arroz" e também "2 ovos, arroz e meia banana". O que não reconhece volta em [nao].
 ({Itens itens, List<String> nao}) entender(String texto) {
   final itens = <String, double>{}, nao = <String>[];
   for (final p in texto.split(_separa).map((x) => x.trim()).where((x) => x.isNotEmpty)) {
     final s = limpar(p).replaceAll(_naoEComida, ' ');
-    String? achado;
-    var tamanho = 0;
-    alimentos.forEach((k, a) {
-      for (final w in a.palavras.split('|')) {
-        if (w.length > tamanho && RegExp('\\b$w(s|es)?\\b').hasMatch(s)) {
-          achado = k;
-          tamanho = w.length;
-        }
-      }
-    });
-    final k = achado;
+    final k = _qual(s);
     if (k == null) {
       nao.add(p);
       continue;
     }
-    // Peso ou volume ("500 g de frango") não é quantidade de medidas.
-    final sem = s.replaceAll(RegExp(r'\d+(?:[.,]\d+)?\s*(?:kg|g|gramas?|ml|l|litros?)\b'), ' ');
-    final n = RegExp(r'\d+(?:[.,]\d+)?').firstMatch(sem)?.group(0);
-    var v = n != null ? double.parse(n.replaceAll(',', '.')) : sem.split(RegExp(r'\s+')).map((w) => _numeros[w]).whereType<double>().firstOrNull;
+    final n = RegExp(r'\d+(?:[.,]\d+)?').firstMatch(s)?.group(0), peso = gramasNoTexto(s), monte = gramasDoMonte(k, s);
+    if (peso != null) {
+      itens[k] = deGramas(k, peso);
+      continue;
+    }
+    var v = n != null ? double.parse(n.replaceAll(',', '.')) : s.split(RegExp(r'\s+')).map((w) => _numeros[w]).whereType<double>().firstOrNull;
     if (v != null && v >= 1 && RegExp(r'\be mei[ao]\b').hasMatch(s)) v += .5;
     final a = alimentos[k]!;
-    itens[k] = (((v ?? a.padrao) * 2).round() / 2).clamp(a.passo, 12).toDouble();
+    if (monte != null) {
+      itens[k] = deGramas(k, monte * (v ?? 1));
+      continue;
+    }
+    // Uva e jabuticaba se contam às dezenas.
+    itens[k] = (((v ?? a.padrao) * 2).round() / 2).clamp(a.passo, frutas.containsKey(k) && a.peso < 15 ? 60 : 12).toDouble();
   }
   return (itens: itens, nao: nao);
 }

@@ -6,6 +6,7 @@ import '../alimentos.dart' show junta;
 import 'adaptacao.dart';
 import 'movimentos.dart';
 import 'perfil_treino.dart';
+import 'protecao.dart' show avisoComeu;
 
 const jeitosDeChegar = {'cansa': 'Com cansaço', 'tenso': 'Com tensão', 'animo': 'Sem ânimo', 'bem': 'Bem', 'dor': 'Com dor'};
 
@@ -106,12 +107,7 @@ class Escolha {
     if (pr == 'forca' && a.falta.isNotEmpty) {
       pq.add('Começo por ${junta([for (final g in a.falta) nomeDoGrupo[g]!.toLowerCase()])}, que faltou da última vez.');
     }
-    if (dia.comeuHaPouco && pr != 'respirar') {
-      pr = 'respirar';
-      pq
-        ..clear()
-        ..add('A Alimentação avisou: você comeu há pouco. Agora só respiração; o treino combina melhor daqui a uma hora.');
-    }
+    if (dia.comeuHaPouco && pr != 'respirar') pq.insert(0, avisoComeu);
     if (pr == 'respirar') d = 3;
     if (pr == 'forca' && movimentosDeForca().length < 2) {
       pr = 'yoga';
@@ -127,10 +123,8 @@ class Escolha {
       ? 'Depois de falar com um médico'
       : dia.jejumLongo
           ? 'Depois da sua refeição'
-          : dia.comeuHaPouco
-              ? 'Daqui a uma hora, você comeu há pouco'
-              : movimentosDeForca().length < 2
-                  ? 'Pouca opção segura com essas dores'
-                  : '';
+          : movimentosDeForca().length < 2
+              ? 'Pouca opção segura com essas dores'
+              : '';
   String travaYoga() => p.alerta ? 'Depois de falar com um médico' : '';
 }

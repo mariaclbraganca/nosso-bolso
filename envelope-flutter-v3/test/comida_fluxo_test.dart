@@ -124,13 +124,43 @@ void main() {
     await tocar(t, find.byTooltip('Mais Arroz'));
     await tocar(t, find.text('Guardar'));
     expect(refeicoesMandadas(api).length, 2, reason: 'corrigir não cria outra nem perde a antiga');
-    expect((refeicoesMandadas(api).first as Map)['i']['arroz'], greaterThan(4));
+    expect((refeicoesMandadas(api).first as Map)['g'], {'arroz': 105});
     c.read(pratoProvider.notifier).state = const Prato(qual: 'Almoço', itens: {'arroz': 4}, indice: 0);
     c.read(telaComidaProvider.notifier).state = TelaComida.prato;
     await assentar(t);
     await tocar(t, find.text('Apagar esta refeição'));
     await tocar(t, find.text('Apagar'));
     expect([for (final r in refeicoesMandadas(api)) (r as Map)['q']], ['Jantar']);
+  });
+
+  testWidgets('o peso da balança é escrito no número e guardado exato', (t) async {
+    final api = pronta(refeicoes: []);
+    final c = await abrirComida(t, api);
+    c.read(pratoProvider.notifier).state = const Prato(qual: 'Almoço', itens: {'arroz': 4});
+    c.read(telaComidaProvider.notifier).state = TelaComida.prato;
+    await assentar(t);
+    expect(find.text('Mais ou menos 4 colheres'), findsOneWidget);
+    await tocar(t, find.text('100 g'));
+    await t.enterText(find.byType(TextField), '9000');
+    await tocar(t, find.text('Usar este peso'));
+    expect(find.textContaining('Confira o número'), findsOneWidget);
+    await t.enterText(find.byType(TextField), '137');
+    await tocar(t, find.text('Usar este peso'));
+    expect(find.text('137 g'), findsOneWidget);
+    await tocar(t, find.text('Guardar'));
+    final r = refeicoesMandadas(api).last as Map;
+    expect(r['g'], {'arroz': 137});
+    expect(r['i'], {'arroz': 5.5}, reason: 'o celular que não atualizou ainda lê');
+  });
+
+  testWidgets('quem sofre com números não vê gramas', (t) async {
+    final api = pronta(p: respondido(an: const {'idade': 15}));
+    final c = await abrirComida(t, api);
+    c.read(pratoProvider.notifier).state = const Prato(qual: 'Almoço', itens: {'arroz': 4});
+    c.read(telaComidaProvider.notifier).state = TelaComida.prato;
+    await assentar(t);
+    expect(find.text('4 colheres'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'\d g\b')), findsNothing);
   });
 
   testWidgets('restrição aparece no prato; calorias só para quem pediu e pode', (t) async {

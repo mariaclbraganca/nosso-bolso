@@ -19,6 +19,13 @@ class LinhaPlano {
 
   /// Vira chave no banco: sem ponto.
   String get id => '$refeicao-${grupo.name}';
+  /// As porções da comida que está na linha, mesmo se ela veio de outro grupo.
+  int get quanto => quantoDe(comida);
+  int quantoDe(String k) => porcoesIguais(grupo, porcoes, k);
+
+  /// Meio quilo de batata no café dá a mesma energia, mas ninguém come: de
+  /// outro grupo só entra o que cabe no prato.
+  bool cabe(String k) => trocas[k]!.grupo == grupo || gramasTroca(k, quantoDe(k)) <= 300;
   double get kcal => (grupo.kcal * porcoes).toDouble();
   double get proteina => trocas[comida]!.proteinaDaPorcao * porcoes;
 }
@@ -113,7 +120,7 @@ class _Montagem {
     final kcal = _kcal, prot = _prot;
     for (final x in _tudo) {
       final t = p.trocasFeitas[x.id];
-      if (t != null && p.podem(x.grupo).contains(t)) x.comida = t;
+      if (t != null && p.aceita(x.id, x.grupo, t) && x.cabe(t)) x.comida = t;
     }
     return PlanoDoDia._({for (final k in refeicoesPlano.keys) if (_l[k] != null) k: _l[k]!}, kcal, prot,
         faltaEnergia: e.alvo - kcal > 200, faltaProteina: prot < e.proteina * .9, semCarne: semCarne);

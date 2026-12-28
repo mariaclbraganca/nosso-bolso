@@ -32,9 +32,9 @@ void main() {
   });
 
   test('medida de casa', () {
-    expect(medidaTroca('arroz', 3), '6 colheres de sopa (150 g)');
-    expect(medidaTroca('feijao', 1), '½ concha (50 g)');
-    expect(medidaTroca('leite', 1), '1 copo pequeno (150 ml)');
+    expect(medidaTroca('arroz', 3), '150 g (6 colheres de sopa)');
+    expect(medidaTroca('feijao', 1), '50 g (½ concha)');
+    expect(medidaTroca('leite', 1), '150 g (1 copo pequeno)');
     expect(medidaTroca('arroz', 3, semGramas: true), '6 colheres de sopa');
   });
 
