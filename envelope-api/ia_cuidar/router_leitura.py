@@ -16,13 +16,19 @@ router = APIRouter(prefix="/ler", tags=["cuidar"])
 logger = logging.getLogger(__name__)
 TIPOS = {"image/jpeg", "image/png", "image/webp"}
 
-_MEDIDAS = ("arroz=colher de sopa cheia; feijao=concha; macarrao=pegador; pao=unidade; batata=colher (batata, mandioca, purê); "
-            "aveia=colher; farofa=colher; salada=pires (folhas, tomate); legumes=colher (cozidos); sopa=concha; banana=unidade; "
-            "fruta=porção (outras frutas); frango=filé; carne=bife (boi, porco, linguiça); peixe=filé; ovos=unidade; queijo=fatia; "
-            "iogurte=pote; leite=xícara; azeite=fio; cafe=xícara; doce=pedaço; suco=copo; pizza=pedaço (pizza, lanche, salgado)")
-_PRATO = f"""Você identifica comida brasileira numa foto. Use só estas chaves e medidas: {_MEDIDAS}.
-Responda só JSON: {{"itens": {{"chave": quantidade}}, "outros": ["comida que não cabe em nenhuma chave"]}}.
-Quantidade de 0.5 a 12, de meio em meio, estimada pelo que se vê. Na dúvida, não inclua.
+_NOMES = {
+    "batata": "batata, mandioca ou purê", "salada": "folhas e tomate", "legumes": "legumes cozidos", "fruta": "só quando não dá para saber qual é; senão use o nome dela",
+    "carne": "boi, porco ou linguiça", "azeite": "azeite, óleo ou manteiga", "doce": "bolo, doce ou chocolate", "pizza": "pizza, lanche ou salgado",
+    "maca": "maçã", "mamao": "mamão", "melao": "melão", "pessego": "pêssego", "maracuja": "maracujá", "ameixaseca": "ameixa seca", "passa": "uva-passa",
+}
+_CHAVES = "; ".join(f"{k}{f' ({_NOMES[k]})' if k in _NOMES else ''}, 1 medida pesa {g} g" for k, g in regras.ALIMENTOS.items())
+_PRATO = f"""Você identifica comida brasileira numa foto e estima o peso de cada uma em gramas, já pronta, como está no prato.
+Use só estas chaves: {_CHAVES}.
+A medida serve de régua: colher de sopa cheia para arroz, aveia, farofa, batata e legumes; concha para feijão e sopa; filé ou bife para carnes; unidade para pão, ovo e a maioria das frutas; fatia para mamão, melancia e abacaxi.
+Diga o nome de cada fruta. O peso é só da parte que se come, sem casca nem caroço.
+Compare com o tamanho do prato (perto de 26 cm), dos talheres e dos copos, e pense na altura da comida.
+Responda só JSON: {{"itens": {{"chave": gramas}}, "outros": ["comida que não cabe em nenhuma chave"]}}.
+Gramas em número inteiro. Na dúvida se a comida está ali, não inclua.
 Sem comida na foto: {{"itens": {{}}, "outros": []}}. Não escreva sobre pessoas, calorias ou opinião."""
 _COMPRA = f"""Você olha uma foto de geladeira, sacola ou despensa. Diga quais destes itens aparecem com certeza:
 {", ".join(despensa.ITENS)} (legumes inclui verduras; feijao inclui lentilha). Responda só JSON: {{"itens": ["chave"]}}."""

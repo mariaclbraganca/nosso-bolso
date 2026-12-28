@@ -102,9 +102,14 @@ def test_despensa_vale_o_registro_mais_novo():
 
 
 def test_leitura_do_prato_nao_inventa_alimento():
-    r = regras.limpar_prato({"itens": {"arroz": 4.3, "feijao": 0, "lasanha": 1, "ovos": "2", "suco": 99}, "outros": ["lasanha", None]})
-    assert r == {"itens": {"arroz": 4.5, "suco": 12.0}, "outros": ["lasanha"]}
-    assert regras.limpar_prato({"itens": ["arroz"], "outros": "x"}) == {"itens": {}, "outros": []}
+    r = regras.limpar_prato({"itens": {"arroz": 112.4, "feijao": 0, "lasanha": 200, "ovos": "50", "suco": 9999, "azeite": 3}, "outros": ["lasanha", None]})
+    # os gramas valem; as medidas vão junto para o aplicativo que ainda não atualizou
+    assert r == {"gramas": {"arroz": 112, "azeite": 3}, "itens": {"arroz": 4.5, "azeite": 0.5}, "outros": ["lasanha"]}
+    f = regras.limpar_prato({"itens": {"ameixa": 120, "maca": 130, "banana": 90}})
+    assert f["gramas"] == {"ameixa": 120, "maca": 130, "banana": 90}
+    assert f["itens"] == {"fruta": 2, "banana": 1}, "o aplicativo anterior só conhece fruta e banana"
+    assert regras.validar_refeicao({"i": {"ameixa": 2}, "g": {"ameixa": 120}})["g"] == {"ameixa": 120}
+    assert regras.limpar_prato({"itens": ["arroz"], "outros": "x"}) == {"itens": {}, "gramas": {}, "outros": []}
 
 
 def test_leitura_da_receita():
@@ -115,7 +120,8 @@ def test_leitura_da_receita():
 def test_refeicao_da_mesa():
     ok = regras.validar_refeicao({"q": "Almoço", "t": "Arroz", "h": "12:30", "i": {"arroz": 4, "x": 1}, "peso": 80})
     assert ok == {"q": "Almoço", "t": "Arroz", "h": "12:30", "i": {"arroz": 4}}
-    for ruim in (None, {}, {"i": {}}, {"i": {"arroz": -1}}, {"i": {"arroz": True}}):
+    assert regras.validar_refeicao({"i": {"arroz": 6}, "g": {"arroz": 150, "ovos": 50}})["g"] == {"arroz": 150}
+    for ruim in (None, {"i": {"arroz": 4}, "g": {"arroz": 5000}}, {"i": {"arroz": 4}, "g": {"arroz": "150"}}, {}, {"i": {}}, {"i": {"arroz": -1}}, {"i": {"arroz": True}}):
         with pytest.raises(ValueError):
             regras.validar_refeicao(ruim)
 

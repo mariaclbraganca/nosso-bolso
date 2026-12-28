@@ -11,10 +11,20 @@ CAMPOS_DIA = {
     "agua_ml", "descanso", "refeicoes", "chegada", "depois", "treinos", "respiracao", "acabou", "convite",
     "seu_dia", "mente", "extra", "guia",
 }
-ALIMENTOS = {
-    "arroz", "feijao", "macarrao", "pao", "batata", "aveia", "farofa", "salada", "legumes", "sopa", "banana", "fruta", "frango",
-    "carne", "peixe", "ovos", "queijo", "iogurte", "leite", "azeite", "cafe", "doce", "suco", "pizza",
+# Gramas da parte que se come, iguais às do app (frutas.dart).
+FRUTAS = {
+    "maca": 130, "laranja": 180, "mamao": 155, "manga": 70, "uva": 6, "melancia": 205, "melao": 120, "abacaxi": 75,
+    "morango": 12, "pera": 130, "abacate": 400, "goiaba": 130, "tangerina": 135, "ameixa": 60, "pessego": 110,
+    "nectarina": 120, "kiwi": 75, "maracuja": 50, "caqui": 110, "figo": 50, "acerola": 8, "jabuticaba": 5, "cereja": 7,
+    "mirtilo": 15, "lichia": 10, "pitaya": 200, "carambola": 100, "jaca": 25, "coco": 20, "ameixaseca": 8, "passa": 10,
 }
+# Gramas de uma medida caseira, iguais aos do app (alimentos_tabela.dart).
+ALIMENTOS = {
+    "arroz": 25, "feijao": 100, "macarrao": 110, "pao": 50, "batata": 35, "aveia": 15, "farofa": 15, "salada": 50, "legumes": 25,
+    "sopa": 130, "banana": 90, "fruta": 140, "frango": 100, "carne": 100, "peixe": 120, "ovos": 50, "queijo": 20, "iogurte": 170,
+    "leite": 150, "azeite": 5, "cafe": 50, "doce": 60, "suco": 240, "pizza": 110, **FRUTAS,
+}
+GRAMAS_MAXIMO = 2000
 CAMPOS_RECEITA = {"nome", "ingredientes", "modo", "momentos", "serve", "minutos", "nota", "por", "feita"}
 TAMANHO_MAXIMO = 60_000
 DIAS_MAXIMO = 120
@@ -142,22 +152,37 @@ def _quantidade(valor) -> float | None:
     return min(12.0, max(0.5, round(valor * 2) / 2))
 
 
+def _gramas(valor) -> int | None:
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)) or not 0 < valor <= GRAMAS_MAXIMO:
+        return None
+    return max(1, round(valor))
+
+
 def validar_refeicao(dados) -> dict:
-    """{q: qual refeição, t: nome, h: hora, i: {alimento: quantidade}}"""
+    """{q: qual refeição, t: nome, h: hora, i: {alimento: medidas}, g: {alimento: gramas}}"""
     if not isinstance(dados, dict) or not isinstance(dados.get("i"), dict):
         raise ValueError("Refeição inválida")
     itens = {k: _quantidade(v) for k, v in dados["i"].items() if k in ALIMENTOS}
     if not itens or None in itens.values():
         raise ValueError("Confira os alimentos")
-    return {"q": str(dados.get("q") or "")[:30], "t": str(dados.get("t") or "")[:120], "h": str(dados.get("h") or "")[:5], "i": itens}
+    pesos = {k: _gramas(v) for k, v in (dados.get("g") or {}).items() if k in itens} if isinstance(dados.get("g"), dict) else {}
+    if None in pesos.values():
+        raise ValueError("Confira o peso dos alimentos")
+    return {"q": str(dados.get("q") or "")[:30], "t": str(dados.get("t") or "")[:120], "h": str(dados.get("h") or "")[:5], "i": itens, **({"g": pesos} if pesos else {})}
 
 
 def limpar_prato(lido: dict) -> dict:
     """Só alimentos que o app conhece; o resto vai como texto para a pessoa ver."""
     itens = lido.get("itens") if isinstance(lido.get("itens"), dict) else {}
     outros = lido.get("outros") if isinstance(lido.get("outros"), list) else []
-    certos = {k: _quantidade(v) for k, v in itens.items() if k in ALIMENTOS}
-    return {"itens": {k: v for k, v in certos.items() if v}, "outros": [str(o)[:40] for o in outros[:5] if o]}
+    gramas = {k: g for k, v in itens.items() if k in ALIMENTOS and (g := _gramas(v))}
+    # "itens" em medidas é o que o aplicativo anterior sabe ler.
+    # Ele também não conhece o nome das frutas: para ele, todas são "fruta".
+    antigos: dict[str, float] = {}
+    for k, g in gramas.items():
+        nome = "fruta" if k in FRUTAS else k
+        antigos[nome] = antigos.get(nome, 0) + g / ALIMENTOS[nome]
+    return {"itens": {k: _quantidade(v) for k, v in antigos.items()}, "gramas": gramas, "outros": [str(o)[:40] for o in outros[:5] if o]}
 
 
 def limpar_receita(lido: dict) -> dict:
