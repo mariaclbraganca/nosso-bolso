@@ -9,7 +9,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 
 from auth import AuthUser, get_current_user
-from ia_cuidar import cupom_foto, despensa, regras
+from ia_cuidar import comida_texto, cupom_foto, despensa, regras
 from ia_saude.gemini_client import chamar_gemini
 
 router = APIRouter(prefix="/ler", tags=["cuidar"])
@@ -67,6 +67,23 @@ async def _ler(payload: dict, pergunta: str, tamanho: int = 4096) -> dict | None
 async def ler_prato(payload: dict, user: AuthUser = Depends(get_current_user)):
     lido = await _ler(payload, _PRATO)
     return {"leu": lido is not None, **regras.limpar_prato(lido or {})}
+
+
+@router.post("/texto")
+async def ler_texto(payload: dict, user: AuthUser = Depends(get_current_user)):
+    """O que a pessoa escreveu que comeu. As calorias saem da tabela TACO, não da IA."""
+    texto = payload.get("texto")
+    if not isinstance(texto, str) or not texto.strip() or len(texto) > 300:
+        raise HTTPException(status_code=422, detail="Escreva o que você comeu, em até 300 letras.")
+    try:
+        lido = _json(await chamar_gemini({
+            "contents": [{"parts": [{"text": comida_texto.pergunta(texto)}]}],
+            "generationConfig": {"temperature": 0, "maxOutputTokens": 8192},
+        }))
+    except Exception as erro:  # rede, cota, resposta estranha: o app lê sozinho
+        logger.warning("leitura de texto falhou: %s", type(erro).__name__)
+        return {"leu": False, "itens": []}
+    return {"leu": True, "itens": comida_texto.limpar(lido)}
 
 
 @router.post("/compra")

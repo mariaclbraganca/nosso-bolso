@@ -64,7 +64,9 @@ async def chamar_gemini(payload: dict[str, Any], model: str | None = None) -> st
 
                     resp.raise_for_status()
                     data = resp.json()
-                    return data["candidates"][0]["content"]["parts"][0]["text"]
+                    # A resposta pode vir dividida em partes: só a primeira chega cortada.
+                    partes = data["candidates"][0]["content"]["parts"]
+                    return "".join(p["text"] for p in partes if "text" in p and not p.get("thought"))
 
             except (httpx.TimeoutException, httpx.ConnectError) as e:
                 ultimo_erro = e

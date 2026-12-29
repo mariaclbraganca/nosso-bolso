@@ -5,6 +5,8 @@ import json
 import re
 from datetime import date, datetime
 
+from ia_cuidar import comida_propria
+
 SECOES_PERFIL = {"entrevista", "anamnese", "jejum", "alimentacao", "exercicios", "ligacoes", "avisos", "plano",
                  "ajudas", "mente", "lazer", "extra", "rotina"}
 CAMPOS_DIA = {
@@ -24,10 +26,8 @@ ALIMENTOS = {
     "sopa": 130, "banana": 90, "fruta": 140, "frango": 100, "carne": 100, "peixe": 120, "ovos": 50, "queijo": 20, "iogurte": 170,
     "leite": 150, "azeite": 5, "cafe": 50, "doce": 60, "suco": 240, "pizza": 110, **FRUTAS,
 }
-GRAMAS_MAXIMO = 2000
 CAMPOS_RECEITA = {"nome", "ingredientes", "modo", "momentos", "serve", "minutos", "nota", "por", "feita"}
-TAMANHO_MAXIMO = 60_000
-DIAS_MAXIMO = 120
+GRAMAS_MAXIMO, TAMANHO_MAXIMO, DIAS_MAXIMO = 2000, 60_000, 120
 HORAS_MINIMO, HORAS_MAXIMO = 10, 18
 
 
@@ -162,13 +162,14 @@ def validar_refeicao(dados) -> dict:
     """{q: qual refeição, t: nome, h: hora, i: {alimento: medidas}, g: {alimento: gramas}}"""
     if not isinstance(dados, dict) or not isinstance(dados.get("i"), dict):
         raise ValueError("Refeição inválida")
-    itens = {k: _quantidade(v) for k, v in dados["i"].items() if k in ALIMENTOS}
+    proprios = comida_propria.limpar(dados.get("x"), ALIMENTOS)
+    itens = {k: _quantidade(v) for k, v in dados["i"].items() if k in ALIMENTOS or k in proprios}
     if not itens or None in itens.values():
         raise ValueError("Confira os alimentos")
     pesos = {k: _gramas(v) for k, v in (dados.get("g") or {}).items() if k in itens} if isinstance(dados.get("g"), dict) else {}
     if None in pesos.values():
         raise ValueError("Confira o peso dos alimentos")
-    return {"q": str(dados.get("q") or "")[:30], "t": str(dados.get("t") or "")[:120], "h": str(dados.get("h") or "")[:5], "i": itens, **({"g": pesos} if pesos else {})}
+    return {"q": str(dados.get("q") or "")[:30], "t": str(dados.get("t") or "")[:120], "h": str(dados.get("h") or "")[:5], "i": itens, **({"g": pesos} if pesos else {}), **({"x": proprios} if proprios else {})}
 
 
 def limpar_prato(lido: dict) -> dict:
