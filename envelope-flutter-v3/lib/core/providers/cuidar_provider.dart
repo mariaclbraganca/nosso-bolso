@@ -31,6 +31,9 @@ class CuidarNotifier extends AsyncNotifier<EstadoCuidar> {
   Map<String, Mapa> _filaDias = {};
   Future<void>? _enviando;
 
+  /// Contam o que a pessoa mudou e as leituras pedidas ao servidor.
+  int _mudancas = 0, _leituras = 0;
+
   String get _chave => 'cuidar_v1_$_dono';
 
   @override
@@ -46,17 +49,28 @@ class CuidarNotifier extends AsyncNotifier<EstadoCuidar> {
       Future.microtask(() => _reler(dono));
       return guardado;
     }
-    return _buscar(guardado);
+    final lido = await _buscar(guardado);
+    await _gravarCelular(lido);
+    return lido;
   }
 
+  /// Se a pessoa registrar algo durante a leitura, a resposta já nasceu velha:
+  /// lê de novo, para nunca tirar da tela o que ela acabou de guardar.
   Future<void> _reler(String dono) async {
+    final leitura = ++_leituras;
     try {
-      final novo = await _buscar(state.valueOrNull ?? const EstadoCuidar());
-      if (dono == _dono) state = AsyncData(novo);
+      for (var vez = 0; vez < 3; vez++) {
+        final antes = _mudancas, novo = await _buscar(state.valueOrNull ?? const EstadoCuidar());
+        if (dono != _dono || leitura != _leituras) return;
+        if (antes != _mudancas) continue;
+        state = AsyncData(novo);
+        return await _gravarCelular(novo);
+      }
     } catch (_) {/* segue com o que está no celular */}
   }
 
-  Future<void> atualizar() => _reler(_dono);
+  /// O app voltou para a frente: outro aparelho pode ter mudado o dia.
+  Future<void> atualizar() async => _dono.isEmpty ? null : await _reler(_dono);
 
   Future<EstadoCuidar> _buscar(EstadoCuidar base) async {
     await _enviar();
@@ -68,9 +82,7 @@ class CuidarNotifier extends AsyncNotifier<EstadoCuidar> {
     // O que ainda está na fila é mais novo que o servidor.
     final dias = {for (final d in r[1] as List<Mapa>) d['data'] as String: d};
     _filaDias.forEach((k, v) => dias[k] = {...?dias[k], ...v});
-    final e = EstadoCuidar(perfil: {...r[0] as Mapa, ..._filaPerfil}, dias: dias, lido: true);
-    await _gravarCelular(e);
-    return e;
+    return EstadoCuidar(perfil: {...r[0] as Mapa, ..._filaPerfil}, dias: dias, lido: true);
   }
 
   Future<EstadoCuidar> _lerCelular() async {
@@ -107,6 +119,7 @@ class CuidarNotifier extends AsyncNotifier<EstadoCuidar> {
   }
 
   Future<void> _aplicar(EstadoCuidar e) async {
+    _mudancas++;
     state = AsyncData(e);
     await _gravarCelular(e);
     await _enviar();

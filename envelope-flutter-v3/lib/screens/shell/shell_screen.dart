@@ -13,6 +13,7 @@ import '../guia/guia_tela.dart';
 import '../reuniao/alarme_tela.dart';
 import 'escolha_modulo_screen.dart';
 import '../../core/providers/aviso_pode_gastar_provider.dart';
+import '../../core/providers/cuidar_provider.dart';
 import '../../core/providers/relogio_provider.dart';
 import '../../core/providers/reuniao_provider.dart' show vigiaReuniaoProvider;
 import '../../core/providers/vigia_guia_provider.dart' show vigiaGuiaProvider;
@@ -45,10 +46,17 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     if (mounted) ref.read(relogioProvider.notifier).state = DateTime.now();
   }
 
+  /// Site e celular abertos juntos: sem reler, um grava por cima do outro.
+  /// Com uma refeição aberta para corrigir, a lista não pode mudar de lugar.
+  void _deVolta() {
+    _acertarHora();
+    if (mounted && ref.read(pratoProvider)?.indice == null) ref.read(cuidarProvider.notifier).atualizar();
+  }
+
   @override
   void initState() {
     super.initState();
-    _voltou = AppLifecycleListener(onResume: _acertarHora);
+    _voltou = AppLifecycleListener(onResume: _deVolta);
     _minuto = Timer.periodic(const Duration(minutes: 1), (_) => _acertarHora());
     registrarDestinos(_abrir);
     WidgetsBinding.instance.addPostFrameCallback((_) => NotificationService.abrirPeloAviso());
