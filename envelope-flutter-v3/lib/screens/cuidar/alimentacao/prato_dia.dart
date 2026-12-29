@@ -31,7 +31,6 @@ class _PratoDoDiaState extends State<PratoDoDia> {
   @override
   Widget build(BuildContext context) {
     final m = widget.m, g = m.gruposHoje, kcal = m.calorias;
-    final (a, b) = faixa(m.somaHoje);
     return Column(children: [
       Center(
         child: ConstrainedBox(
@@ -56,8 +55,8 @@ class _PratoDoDiaState extends State<PratoDoDia> {
                         fit: BoxFit.scaleDown,
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
                           if (kcal && _energia) ...[
-                            Text('Hoje, por volta de', style: apoio),
-                            Text('$a a $b', style: NBText.valorCartao.copyWith(fontSize: 24)),
+                            Text('Hoje, cerca de', style: apoio),
+                            Text('${m.contaHoje.valor}', style: NBText.valorCartao.copyWith(fontSize: 32)),
                             Text('calorias', style: apoio),
                           ] else ...[
                             Text('${g.length} de 5', style: NBText.valorCartao.copyWith(fontSize: 32)),

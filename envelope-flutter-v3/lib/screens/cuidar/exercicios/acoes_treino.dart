@@ -15,6 +15,11 @@ extension AcoesTreino on WidgetRef {
   Future<void> mudarEntrevista(Mapa campos) => _c.guardarSecao('entrevista', campos);
   Future<void> _mudarDia(Mapa campos) => _c.guardarDia(DateTime.now(), campos);
 
+  /// Os treinos do dia em que vai gravar, e não os que a tela ainda mostra.
+  List<Mapa> get _treinosDeHoje => [
+        for (final t in (read(estadoCuidarProvider).dia(DateTime.now())['treinos'] as List?) ?? const []) (t as Map).cast<String, dynamic>(),
+      ];
+
   /// Responde "como você chega hoje?" e mostra a proposta.
   void chegar(String como, {List<String> dor = const []}) {
     read(sugestaoProvider.notifier).state = null;
@@ -65,7 +70,7 @@ extension AcoesTreino on WidgetRef {
 
   /// Leve, na medida ou pesado: só muda o tempo oferecido na próxima vez.
   void comoFoiCaminhada(MeuTreino m, String como, int? proximo, {bool bike = false}) {
-    final l = [for (final t in m.deHoje) t.json], i = l.lastIndexWhere((t) => t['p'] == (bike ? 'bicicleta' : 'caminhada'));
+    final l = _treinosDeHoje, i = l.lastIndexWhere((t) => t['p'] == (bike ? 'bicicleta' : 'caminhada'));
     if (i >= 0) _mudarDia({'treinos': [for (final (k, t) in l.indexed) k == i ? {...t, 'como': como} : t]});
     if (proximo != null) mudarTreino({bike ? 'bike_min' : 'cam_min': proximo});
   }
@@ -73,22 +78,24 @@ extension AcoesTreino on WidgetRef {
   void guardarCorda(MeuTreino m, int minutos, {required bool parou}) => _juntar(m, {'p': 'corda', 'y': '', 't': 'Pular corda', 'min': minutos, 'forca': false, 'gosto': '', 'parou': parou});
 
   void comoFoiCorda(MeuTreino m, String como) {
-    final l = [for (final t in m.deHoje) t.json], i = l.lastIndexWhere((t) => t['p'] == 'corda');
+    final l = _treinosDeHoje, i = l.lastIndexWhere((t) => t['p'] == 'corda');
     if (i >= 0) _mudarDia({'treinos': [for (final (k, t) in l.indexed) k == i ? {...t, 'como': como} : t]});
   }
 
-  void _juntar(MeuTreino m, Mapa treino) => _mudarDia({'treinos': [for (final t in m.deHoje) t.json, treino]});
+  void _juntar(MeuTreino m, Mapa treino) => _mudarDia({'treinos': [..._treinosDeHoje, treino]});
 
   /// "E agora, como você está?": só aqui o treino seguinte se ajusta.
   Future<void> dizerComoFicou(MeuTreino m, String como) async {
-    final l = [for (final t in m.deHoje) t.json], u = l.removeLast();
+    if (m.treinos.isEmpty) return;
+    // Quem responde depois da meia-noite fala do treino de ontem.
+    final quandoFoi = m.treinos.last.dia, l = [for (final t in m.treinos) if (soDia(t.dia) == soDia(quandoFoi)) t.json], u = l.removeLast();
     final res = [for (final r in (u['res'] as List?) ?? const []) (grupo: '${(r as Map)['g']}', mov: '${r['i']}', r: '${r['r']}')];
     // Respirar e caminhar não mexem nas repetições do treino.
     final fora = const ['respirar', 'caminhada', 'bicicleta', 'corda'].contains(u['p']), mud = fora
         ? const <Mudanca>[]
         : m.ad.registrar(res, ruim: u['gosto'] == 'ruim' || como == 'pior', incompleto: u['inc'] == true, completo: u['cheio'] == true);
     read(passoNovoProvider.notifier).state = null;
-    final dia = _mudarDia({'treinos': [...l, {...u, 'como': como, 'mud': [for (final x in mud) {'t': x.t, 'q': x.q, 'l': x.leve}]}..remove('res')]});
+    final dia = _c.guardarDia(quandoFoi, {'treinos': [...l, {...u, 'como': como, 'mud': [for (final x in mud) {'t': x.t, 'q': x.q, 'l': x.leve}]}..remove('res')]});
     if (!fora) await guardarAd(m);
     await dia;
   }
@@ -113,7 +120,7 @@ extension AcoesTreino on WidgetRef {
   void desfazerMudanca(MeuTreino m) {
     m.ad.desfazer(m.treinos.where((t) => t.treino).lastOrNull == null ? null : chaveDia(m.treinos.lastWhere((t) => t.treino).dia));
     guardarAd(m);
-    final l = [for (final t in m.deHoje) t.json];
+    final l = _treinosDeHoje;
     if (l.isNotEmpty) _mudarDia({'treinos': [...l.take(l.length - 1), {...l.last, 'mud': <Object>[]}]});
   }
 }

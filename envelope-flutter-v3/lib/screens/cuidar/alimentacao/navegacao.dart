@@ -58,7 +58,7 @@ final exameLidoProvider = StateProvider<ExameLido?>((_) => null);
 
 /// A refeição que está sendo montada ou corrigida.
 class Prato {
-  const Prato({required this.qual, this.itens = const {}, this.nome, this.foto, this.lendo, this.quem = 'eu', this.com = const [], this.indice, this.nao = const [], this.receita});
+  const Prato({required this.qual, this.itens = const {}, this.nome, this.foto, this.lendo, this.quem = 'eu', this.com = const [], this.indice, this.dia, this.nao = const [], this.receita, this.pesados = const {}, this.contados = const {}, this.semIA = false, this.aprendeu});
   final String qual, quem;
   final Itens itens;
 
@@ -69,12 +69,21 @@ class Prato {
   final String? foto, lendo, receita;
   final List<String> com, nao;
 
-  /// Posição na lista de hoje, quando é correção.
+  /// Posição na lista do [dia], quando é correção.
   final int? indice;
+  final DateTime? dia;
 
-  Prato copia({String? qual, Itens? itens, String? quem, List<String>? com, List<String>? nao, bool manterNome = true}) => Prato(
+  /// Os que têm peso certo, e quantas unidades a pessoa disse que comeu.
+  final Set<String> pesados;
+  final Map<String, double> contados;
+
+  /// A IA não respondeu; e a comida que acabou de ganhar um peso para as próximas vezes.
+  final bool semIA;
+  final String? aprendeu;
+
+  Prato copia({String? qual, Itens? itens, String? quem, List<String>? com, List<String>? nao, Set<String>? pesados, String? aprendeu, bool manterNome = true}) => Prato(
       qual: qual ?? this.qual, itens: itens ?? this.itens, nome: manterNome ? nome : null, foto: foto, quem: quem ?? this.quem, com: com ?? this.com,
-      indice: indice, nao: nao ?? this.nao, receita: receita);
+      indice: indice, dia: dia, nao: nao ?? this.nao, receita: receita, pesados: pesados ?? this.pesados, contados: contados, semIA: semIA, aprendeu: aprendeu ?? this.aprendeu);
 
   String get titulo => nome ?? nomeDoPrato(itens);
 }

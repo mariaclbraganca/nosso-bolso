@@ -32,7 +32,7 @@ class Alimento {
   final double padrao;
 }
 
-const alimentos = <String, Alimento>{
+const _tabela = <String, Alimento>{
   'arroz': Alimento('Arroz', 'colher', 'colheres', 1, 25, 32, Grupo.graos, 'arroz', despensa: 'arroz', padrao: 4),
   'feijao': Alimento('Feijão', 'concha', 'conchas', .5, 100, 85, Grupo.feijao, 'feijao|feijoada|lentilha|grao de bico', despensa: 'feijao'),
   'macarrao': Alimento('Macarrão', 'pegador', 'pegadores', 1, 110, 170, Grupo.graos, 'macarrao|massa|espaguete', tem: ['gluten']),
@@ -55,7 +55,10 @@ const alimentos = <String, Alimento>{
   'leite': Alimento('Leite ou café com leite', 'xícara', 'xícaras', .5, 150, 80, Grupo.proteina, 'leite|vitamina', tem: ['leite']),
   'azeite': Alimento('Óleo, azeite ou molho', 'fio', 'fios', 1, 5, 45, null, 'azeite|oleo|oleo de coco|molho|manteiga|maionese'),
   'cafe': Alimento('Café', 'xícara', 'xícaras', 1, 50, 5, null, 'cafe'),
-  'doce': Alimento('Doce ou bolo', 'pedaço', 'pedaços', .5, 60, 220, null, 'bolo|doce|chocolate|sorvete|pudim|biscoito|bolacha|geleia|torta', tem: ['gluten', 'leite', 'ovo']),
+  'doce': Alimento('Doce ou bolo', 'pedaço', 'pedaços', .5, 60, 220, null, 'bolo|doce|chocolate|sorvete|pudim|geleia|torta', tem: ['gluten', 'leite', 'ovo']),
   'suco': Alimento('Suco ou refrigerante', 'copo', 'copos', .5, 240, 110, null, 'suco|agua de coco|refrigerante|refri|coca|cerveja'),
   'pizza': Alimento('Pizza ou lanche', 'pedaço', 'pedaços', .5, 110, 280, Grupo.graos, 'pizza|hamburguer|sanduiche|pastel|coxinha|esfiha', tem: ['gluten', 'leite']),
 };
+
+/// A tabela mais as comidas com nome próprio que a pessoa já registrou.
+final alimentos = <String, Alimento>{..._tabela};

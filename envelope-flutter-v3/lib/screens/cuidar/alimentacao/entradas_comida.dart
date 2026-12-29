@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../core/providers/ref_firme.dart';
 import '../../../core/cuidar/alimentos.dart';
+import '../../../core/cuidar/comida_lida.dart' show ComidaLida;
 import '../../../core/providers/comida_provider.dart';
 import '../../../core/providers/usuarios_provider.dart';
 import '../../../core/services/aparelho_cuidar.dart';
@@ -13,6 +14,7 @@ import '../../sheets/comum.dart' show avisar;
 import '../pecas/folha.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
+import 'ler_comida.dart';
 import 'navegacao.dart';
 
 void anotar(WidgetRef ref, MinhaComida m, [String? qual]) {
@@ -21,14 +23,6 @@ void anotar(WidgetRef ref, MinhaComida m, [String? qual]) {
 }
 
 Prato _atual(WidgetRef ref) => ref.read(pratoProvider) ?? Prato(qual: refeicaoDaHora(DateTime.now().hour));
-
-/// Junta o que foi entendido ao prato aberto e mostra para conferir.
-void _entrou(WidgetRef ref, Itens i, {List<String> nao = const [], String? nome}) {
-  final p = _atual(ref);
-  ref.read(pratoProvider.notifier).state = Prato(
-      qual: p.qual, itens: {...p.itens, ...i}, nao: nao, nome: nome, foto: p.foto, quem: p.quem, com: p.com, indice: p.indice);
-  ref.irComida(TelaComida.prato);
-}
 
 /// Câmera ou galeria, com o combinado de não aparecer gente.
 Future<String?> pedirFoto(BuildContext context, WidgetRef ref, String titulo, String texto) async {
@@ -73,15 +67,19 @@ Future<void> falarPrato(BuildContext context, WidgetRef ref) async {
   ref = ref.firme;
   final t = await ouvirFrase(ref, 'Diga o que comeu, como diria para alguém da família');
   if (t == null || !context.mounted) return;
-  final r = entender(t);
-  r.itens.isEmpty ? escreverPrato(context, ref, inicial: t) : _entrou(ref, r.itens, nao: r.nao);
+  final r = await lerComida(ref, t);
+  if (!context.mounted) return;
+  r.itens.isEmpty && r.lidas.isEmpty ? await escreverPrato(context, ref, inicial: t) : await colocarNoPrato(context, ref, r);
 }
+
+const _naoReconheci = 'Não reconheci. Tente nomes simples, ou guarde só com este nome, sem calorias.';
 
 Future<void> escreverPrato(BuildContext context, WidgetRef ref, {String inicial = ''}) async {
   ref = ref.firme;
   final campo = TextEditingController(text: inicial);
-  String? erro = inicial.isEmpty ? null : 'Não reconheci. Tente nomes simples, como arroz, ovo ou banana.';
-  final r = await abrirFolha<({Itens itens, List<String> nao})>(context, 'O que você comeu?', (c, mudar) => [
+  String? erro = inicial.isEmpty ? null : _naoReconheci;
+  var lendo = false;
+  final r = await abrirFolha<Leitura>(context, 'O que você comeu?', (c, mudar) => [
         TextField(
           controller: campo,
           autofocus: true,
@@ -89,18 +87,28 @@ Future<void> escreverPrato(BuildContext context, WidgetRef ref, {String inicial 
           maxLines: 5,
           maxLength: 300,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(hintText: 'Ex.: 150 g de arroz, 100 g de frango e 1 banana', counterText: ''),
+          readOnly: lendo,
+          decoration: const InputDecoration(hintText: 'Ex.: 5 biscoitos de queijo e um café', counterText: ''),
         ),
         ErroFolha(erro),
-        BotaoLargo('Continuar', tipo: TipoBotao.principal, onTap: () {
-          final e = entender(campo.text);
-          if (e.itens.isNotEmpty) return Navigator.pop(c, e);
-          mudar(() => erro = campo.text.trim().isEmpty ? 'Escreva pelo menos um alimento.' : 'Não reconheci. Tente nomes simples, como arroz, ovo ou banana.');
+        if (lendo) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator(color: NBColors.verde, backgroundColor: NBColors.afundado)),
+        BotaoLargo(lendo ? 'Lendo...' : 'Continuar', tipo: TipoBotao.principal, onTap: lendo ? null : () async {
+          if (campo.text.trim().isEmpty) return mudar(() => erro = 'Escreva pelo menos um alimento.');
+          mudar(() => (lendo, erro) = (true, null));
+          final e = await lerComida(ref, campo.text);
+          if (!c.mounted) return;
+          if (e.itens.isNotEmpty || e.lidas.isNotEmpty) return Navigator.pop(c, e);
+          mudar(() => (lendo, erro) = (false, _naoReconheci));
         }),
+        if (erro == _naoReconheci && !lendo)
+          BotaoLargo('Guardar só com este nome', onTap: () {
+            final t = campo.text.trim();
+            if (t.isNotEmpty) Navigator.pop(c, (lidas: [ComidaLida(t.length > 60 ? t.substring(0, 60) : t)], itens: const <String, double>{}, nao: const <String>[], semIA: false));
+          }),
         BotaoLargo('Voltar', onTap: () => Navigator.pop(c)),
       ]);
   WidgetsBinding.instance.addPostFrameCallback((_) => Future.delayed(const Duration(milliseconds: 400), campo.dispose));
-  if (r != null) _entrou(ref, r.itens, nao: r.nao);
+  if (r != null && context.mounted) await colocarNoPrato(context, ref, r);
 }
 
 Future<void> lerCodigo(BuildContext context, WidgetRef ref) async {
@@ -119,9 +127,9 @@ Future<void> lerCodigo(BuildContext context, WidgetRef ref) async {
   } catch (_) {/* produto desconhecido ou sem internet */}
   if (!context.mounted) return;
   final r = entender(nome);
-  if (r.itens.isNotEmpty) return _entrou(ref, {r.itens.keys.first: alimentos[r.itens.keys.first]!.padrao});
+  if (r.itens.isNotEmpty) return colocarNoPrato(context, ref, (lidas: const [], itens: {r.itens.keys.first: alimentos[r.itens.keys.first]!.padrao}, nao: const [], semIA: false));
   avisar(nome.isEmpty ? 'Não achei esse produto. Escreva o que é.' : 'Achei "$nome", mas não sei em que grupo entra. Escreva o que é.');
-  escreverPrato(context, ref);
+  escreverPrato(context, ref, inicial: nome);
 }
 
 class _Leitor extends StatefulWidget {

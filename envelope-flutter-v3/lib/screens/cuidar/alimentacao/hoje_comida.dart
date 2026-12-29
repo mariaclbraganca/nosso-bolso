@@ -20,6 +20,7 @@ import 'navegacao.dart';
 import 'plano/atalho_plano.dart';
 import 'prato_dia.dart';
 import 'refeicoes_hoje.dart';
+import 'total_dia.dart';
 
 /// A raposa: a frase do momento, do que importa mais para o que importa menos.
 GuiaFala falaDaComida(MinhaComida m, String? aviso, Duration? jejum) {
@@ -92,6 +93,7 @@ class HojeComida extends ConsumerWidget {
             BotaoRedondo('garrafa', dica: 'Água: $ml de $meta ml', tamanho: 46, frente: CorCuidar.aguaFunda, onTap: () => jejum(TelaJejum.agua)),
           ])),
       PratoDoDia(m),
+      TotalDoDia(m),
       if (j?.ativo == null)
         falaDaComida(m, aviso?.texto, null)
       else

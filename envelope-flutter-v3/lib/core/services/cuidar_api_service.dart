@@ -46,6 +46,9 @@ class CuidarApi {
   Future<void> mandarForca() => _pedir('POST', '/cuidar/forca');
   Future<Map<String, dynamic>> forcas() async => (await _pedir('GET', '/cuidar/forca') as Map).cast<String, dynamic>();
 
+  /// O texto do que a pessoa comeu, separado em comidas com nome e calorias.
+  Future<Map<String, dynamic>> lerTexto(String texto) async => _mapa(await _pedir('POST', '/cuidar/ler/texto', {'texto': texto}));
+
   // ── Casa: despensa, mesa e avisos ────────────────────────────────────
   static Map<String, dynamic> _mapa(Object? r) => (r as Map).cast<String, dynamic>();
   static List<Map<String, dynamic>> _lista(Object? r) => [for (final x in r as List) (x as Map).cast<String, dynamic>()];

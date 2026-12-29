@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../cuidar/alimentos.dart';
 import '../cuidar/anamnese.dart';
 import '../cuidar/cardapio.dart';
+import '../cuidar/comida_lida.dart' show PesoDeUm;
+import '../cuidar/conta_calorias.dart';
 import '../cuidar/exames.dart';
 import '../cuidar/horarios.dart';
 import '../cuidar/metas_exames.dart';
@@ -12,6 +14,7 @@ import 'casa_provider.dart';
 import 'cuidar_provider.dart';
 import 'fixos_provider.dart';
 import 'jejum_provider.dart';
+import 'relogio_provider.dart';
 import 'treino_provider.dart';
 
 /// Quantas contas a vencer em sete dias fazem uma semana cheia.
@@ -33,6 +36,10 @@ class RefeicaoFeita {
   String get hora => '${json['h'] ?? ''}';
   String get quem => '${json['quem'] ?? 'eu'}';
   String? get foto => json['foto'] as String?;
+
+  /// As comidas com peso certo, da balança ou da etiqueta.
+  Set<String> get pesados => {for (final k in (json['b'] as List?) ?? const []) '$k'};
+  ContaCalorias get conta => ContaCalorias.doPrato(itens, pesados);
 }
 
 /// Tudo da Alimentação da própria pessoa, pronto para as telas.
@@ -64,21 +71,21 @@ class MinhaComida {
   String get meta => const ['fruta', 'verde', 'feijao'].contains(_c['meta']) ? _c['meta'] as String : 'fruta';
   int? get lembreteExame => (_c['lembrete_exame'] as num?)?.round();
   List<({String n, Itens i})> get sempre =>
-      [for (final s in (_c['sempre'] as List?) ?? _sempreInicial) (n: '${(s as Map)['n']}', i: itensDe(s['i'], s['g']))];
+      [for (final s in (_c['sempre'] as List?) ?? _sempreInicial) (n: '${(s as Map)['n']}', i: itensDe(s['i'], s['g'], s['x']))];
+
+  /// Quanto pesa uma unidade, como a pessoa disse: {biscoito-de-queijo: 36 g}.
+  Map<String, PesoDeUm> get pesos => {
+        for (final e in ((_c['pesos'] as Map?) ?? const {}).entries)
+          if (e.value case {'g': final num g}) if (g > 0) '${e.key}': (g: g.toDouble(), pesado: (e.value as Map)['b'] == true),
+      };
 
   List<RefeicaoFeita> refeicoesDe(DateTime d) => [
-        for (final r in (cuidar.dia(d)['refeicoes'] as List?) ?? const []) RefeicaoFeita((r as Map).cast<String, dynamic>(), itensDe(r['i'], r['g'])),
+        for (final r in (cuidar.dia(d)['refeicoes'] as List?) ?? const []) RefeicaoFeita((r as Map).cast<String, dynamic>(), itensDe(r['i'], r['g'], r['x'])),
       ];
   late final List<RefeicaoFeita> hoje = refeicoesDe(agora);
+  ContaCalorias get contaHoje => ContaCalorias.somar([for (final r in hoje) r.conta]);
   Set<Grupo> gruposDoDia(DateTime d) => {for (final r in refeicoesDe(d)) ...gruposDe(r.itens)};
   late final Set<Grupo> gruposHoje = gruposDoDia(agora);
-  Itens get somaHoje {
-    final t = <String, double>{};
-    for (final r in hoje) {
-      r.itens.forEach((k, v) => t[k] = (t[k] ?? 0) + v);
-    }
-    return t;
-  }
 
   /// Os últimos sete dias, terminando hoje.
   late final List<DateTime> semana = [for (var i = 6; i >= 0; i--) somaDias(soDia(agora), -i)];
@@ -109,7 +116,7 @@ class MinhaComida {
 final minhaComidaProvider = Provider<MinhaComida?>((ref) {
   final c = ref.watch(cuidarProvider).valueOrNull;
   if (c == null) return null;
-  final agora = DateTime.now(), comida = ligado(c, 'comida');
+  final agora = agoraVivo(ref), comida = ligado(c, 'comida');
   return MinhaComida(
     cuidar: c,
     casa: ref.watch(casaProvider).valueOrNull ?? const Casa({}),

@@ -5,6 +5,7 @@ import '../../../core/providers/ref_firme.dart';
 import '../../../core/cuidar/horarios.dart';
 import '../../../core/providers/cuidar_provider.dart';
 import '../../../core/providers/jejum_provider.dart';
+import '../../../core/providers/relogio_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../pecas/folha.dart';
 import '../pecas/icone.dart';
@@ -63,6 +64,7 @@ class _AguaJejumState extends ConsumerState<AguaJejum> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(horaCheiaProvider); // virou o dia: a água recomeça
     final j = widget.j, dia = somaDias(soDia(DateTime.now()), -_atras), ml = j.agua(dia), falta = j.metaAgua - ml;
     void beber(int n) => ref.read(cuidarProvider.notifier).guardarDia(dia, {'agua_ml': (ml + n * j.copo).clamp(0, 8000)});
     final nome = switch (_atras) { 0 => 'Hoje', 1 => 'Ontem', _ => semanaLonga[diaDaSemana(dia)] };

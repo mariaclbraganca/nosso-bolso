@@ -10,6 +10,7 @@ import 'comida_provider.dart';
 import 'contas_provider.dart';
 import 'cuidar_provider.dart';
 import 'fixos_provider.dart';
+import 'relogio_provider.dart';
 import 'treino_provider.dart';
 
 export '../viver/ideias.dart';
@@ -17,7 +18,7 @@ export '../viver/seu_dia.dart';
 
 /// As contas do mês, fixas e boletos, com a origem de cada uma.
 final contasDoMesTodasProvider = Provider<List<Map<String, dynamic>>>((ref) {
-  final mes = mesDoDia(DateTime.now());
+  final mes = mesDoDia(agoraVivo(ref));
   return juntarContas(ref.watch(fixosDoMesProvider(mes)), ref.watch(contasMesProvider(mes)).valueOrNull ?? const []);
 });
 
@@ -28,7 +29,7 @@ typedef EstadoDia = ({MeuDia meu, List<Tarefa> tarefas});
 final seuDiaProvider = Provider<EstadoDia?>((ref) {
   final c = ref.watch(cuidarProvider);
   if (c.isLoading && !c.hasValue) return null;
-  final agora = DateTime.now(), meu = MeuDia(ref.watch(estadoCuidarProvider).dia(agora)['seu_dia']), modo = meu.modo;
+  final agora = agoraVivo(ref), meu = MeuDia(ref.watch(estadoCuidarProvider).dia(agora)['seu_dia']), modo = meu.modo;
   if (modo == null) return (meu: meu, tarefas: const []);
   final dados = DadosDia(
     agora: agora,

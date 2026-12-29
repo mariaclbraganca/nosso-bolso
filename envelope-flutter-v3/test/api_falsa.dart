@@ -68,6 +68,13 @@ class ApiFalsa implements CuidarApi {
     return foto;
   }
 
+  Map<String, dynamic> texto = {'leu': false, 'itens': []};
+  @override
+  Future<Map<String, dynamic>> lerTexto(String t) async {
+    _ir('texto', t);
+    return texto;
+  }
+
   @override
   Future<String> nomeDoProduto(String c, String familia) async => produto;
 

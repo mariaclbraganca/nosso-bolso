@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nosso_bolso_v3/core/cuidar/alimentos.dart';
 import 'package:nosso_bolso_v3/core/cuidar/cardapio.dart';
 import 'package:nosso_bolso_v3/core/cuidar/despensa/comidas.dart';
-import 'package:nosso_bolso_v3/core/providers/comida_provider.dart';
 import 'package:nosso_bolso_v3/screens/cuidar/alimentacao/navegacao.dart';
 import 'apoio_comida.dart';
 import 'apoio_fotos.dart';

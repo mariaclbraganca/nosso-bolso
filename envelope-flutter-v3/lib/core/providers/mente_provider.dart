@@ -4,6 +4,7 @@ import '../mente/mente.dart';
 import '../services/avisos_viver_service.dart';
 import '../services/mascote_aviso.dart';
 import 'cuidar_provider.dart';
+import 'relogio_provider.dart';
 
 export '../mente/mente.dart';
 
@@ -42,7 +43,7 @@ class MinhaMente {
   bool get conversar => conversarSobreOsDias(semana, hoje, DateTime.tryParse('${_m['conversou'] ?? ''}'));
 }
 
-final menteProvider = Provider<MinhaMente>((ref) => MinhaMente(ref.watch(estadoCuidarProvider), DateTime.now()));
+final menteProvider = Provider<MinhaMente>((ref) => MinhaMente(ref.watch(estadoCuidarProvider), agoraVivo(ref)));
 
 extension AcoesMente on WidgetRef {
   CuidarNotifier get _c => read(cuidarProvider.notifier);

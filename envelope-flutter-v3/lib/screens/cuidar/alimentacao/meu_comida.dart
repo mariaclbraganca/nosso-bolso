@@ -53,11 +53,11 @@ class AbaMeuComida extends ConsumerWidget {
             Text(m.eu.idade != null && m.eu.idade! < 18 ? 'Escondidas até os 18 anos.' : 'Escondidas, pelo que você me contou.', style: NBText.corpo),
             if (m.cuidar.secao('alimentacao')['trava'] == true) LinkCuidar('Quero mudar isso', onTap: () => _liberar(context, ref)),
           ] else
-            Chave('Mostrar a faixa de calorias', 'Só no seu celular. Sem meta e sem aviso de que passou.', ligada: m.calorias, onMudou: (v) => mudarComida(ref, {'kcal': v})),
+            Chave('Mostrar as calorias', 'Só no seu celular. Sem meta e sem aviso de que passou.', ligada: m.calorias, onMudou: (v) => mudarComida(ref, {'kcal': v})),
         ]),
         CartaoCuidar(titulo: 'Fotos', filhos: [
           Chave('Guardar a foto dos pratos', 'Fica só neste celular. Desligado, ela é apagada depois da leitura.', ligada: m.guardaFotos, onMudou: (v) => mudarComida(ref, {'fotos': v})),
-          Text('Para reconhecer a comida, a foto passa pela inteligência artificial do Google. Fotografe só o prato, sem pessoas.', style: apoio),
+          Text('Para reconhecer a comida, a foto passa pela inteligência artificial do Google. O que você escreve ou fala que comeu também. Fotografe só o prato, sem pessoas.', style: apoio),
         ]),
         CartaoCuidar(titulo: 'O de sempre', filhos: [
           if (m.sempre.isEmpty) Text('Nenhum prato guardado.', style: NBText.corpo),

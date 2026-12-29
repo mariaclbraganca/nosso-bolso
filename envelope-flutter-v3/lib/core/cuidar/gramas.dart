@@ -26,7 +26,9 @@ String medida(String k, double v) => '${gramas(k, v)} g';
 String medidaCaseira(String k, double exato) {
   final v = (exato * 2).round() / 2;
   if (v == 0) return '';
-  final a = alimentos[k]!, nome = v > 1 ? a.varias : a.uma;
+  final a = alimentos[k]!;
+  if (a is AlimentoProprio) return '';
+  final nome = v > 1 ? a.varias : a.uma;
   final meio = RegExp(r'^(pires|pegador|fil|bife|pote|copo|peda|fio)').hasMatch(a.uma) ? 'meio' : 'meia';
   final inteiro = v.floor(), quebra = v > inteiro;
   if (inteiro == 0) return '$meio $nome';
@@ -44,7 +46,11 @@ double? gramasNoTexto(String limpo) {
 
 /// Lê o que foi guardado, ignorando o que o app não conhece. Os gramas valem
 /// mais; refeição antiga só tem a medida caseira.
-Itens itensDe(Object? medidas, [Object? pesos]) {
+/// [proprios] descreve as comidas fora da tabela, que o app passa a conhecer.
+Itens itensDe(Object? medidas, [Object? pesos, Object? proprios]) {
+  for (final x in proprios is Map ? proprios.values : const []) {
+    AlimentoProprio.ler(x)?.registrar();
+  }
   Iterable<MapEntry<String, double>> bons(Object? m) =>
       [for (final e in ((m as Map?) ?? const {}).entries) if (alimentos.containsKey(e.key) && e.value is num && (e.value as num) > 0) MapEntry('${e.key}', (e.value as num).toDouble())];
   return {for (final e in bons(medidas)) e.key: e.value, for (final e in bons(pesos)) e.key: deGramas(e.key, e.value)};
@@ -55,4 +61,5 @@ Itens itensDe(Object? medidas, [Object? pesos]) {
 Map<String, dynamic> guardarItens(Itens itens) => {
       'i': {for (final e in itens.entries) e.key: ((e.value * 2).round() / 2).clamp(.5, 12)},
       'g': {for (final e in itens.entries) e.key: gramas(e.key, e.value)},
+      if (itens.keys.any((k) => alimentos[k] is AlimentoProprio)) 'x': {for (final k in itens.keys) if (alimentos[k] case final AlimentoProprio a) k: a.json},
     };

@@ -19,7 +19,7 @@ const _teto = 3;
 Set<String> _de(Iterable<String> k) => {for (final e in nutrientes.entries) if (k.any(e.value.comidas.contains)) e.key};
 
 /// O que o prato registrado traz.
-Set<String> nutrientesDosItens(Itens i) => _de(i.keys);
+Set<String> nutrientesDosItens(Itens i) => _de(i.keys.map(baseDe));
 
 /// O que a receita traz: pelos ingredientes, quando o app sabe quais são.
 Set<String> nutrientesDe(Receita r) => r.guia == null

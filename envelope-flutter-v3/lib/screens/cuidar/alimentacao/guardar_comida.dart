@@ -24,7 +24,11 @@ Future<void> guardarPrato(BuildContext context, WidgetRef ref, Prato p) async {
     final sim = await confirmar(context, 'Você está em jejum', 'Se já comeu, encerro o jejum e guardo as $passou que você fez. Elas contam.', 'Encerrar e guardar');
     if (!sim || !await guardarEncerramento(ref, jejum, jejum.inicio, DateTime.now(), 'ok')) return;
   }
-  final agora = DateTime.now(), nova = p.indice == null, l = [for (final r in m.hoje) r.json];
+  final agora = DateTime.now(), nova = p.indice == null, dia = nova ? agora : p.dia ?? agora;
+  // A lista vem do dia em que vai ser guardada, nunca do que está na tela:
+  // depois da meia-noite, a tela ainda pode estar com as refeições de ontem.
+  final l = [for (final r in m.refeicoesDe(dia)) r.json];
+  if (!nova && p.indice! >= l.length) return ref.irComida(TelaComida.hoje);
   final antiga = nova ? null : l[p.indice!];
   var foto = p.foto;
   if (foto != null && foto != antiga?['foto']) {
@@ -40,6 +44,7 @@ Future<void> guardarPrato(BuildContext context, WidgetRef ref, Prato p) async {
     'q': p.qual, 't': p.titulo, ...guardarItens(p.itens), 'quem': p.quem,
     // Refeição de outra hora fica sem horário: melhor vazio do que errado.
     'h': antiga?['h'] ?? (p.qual == refeicaoDaHora(agora.hour) ? horaTexto(agora) : ''),
+    if (p.pesados.any(p.itens.containsKey)) 'b': [for (final k in p.pesados) if (p.itens.containsKey(k)) k],
     if (foto != null) 'foto': foto,
   };
   nova ? l.add(registro) : l[p.indice!] = registro;
@@ -47,11 +52,15 @@ Future<void> guardarPrato(BuildContext context, WidgetRef ref, Prato p) async {
   ref.read(trocaIdeiaProvider.notifier).state = 0;
   ref.irComida(TelaComida.hoje);
   ref.read(avisoComidaProvider.notifier).state = (
-    texto: nova ? reagir(p.itens, fezForca: m.fezForca) : 'Pronto, ajustei.',
-    acabou: [if (nova) for (final k in p.itens.keys) ...m.casa.doPrato(k)].take(8).toList(),
+    texto: !nova
+        ? 'Pronto, ajustei.'
+        : p.itens.keys.any((k) => alimentos[k] is AlimentoProprio)
+            ? 'Guardei com o nome que você escreveu.${p.aprendeu == null ? '' : ' Da próxima vez, já sei o peso do seu ${p.aprendeu}.'}'
+            : reagir(p.itens, fezForca: m.fezForca),
+    acabou: [if (nova) for (final k in p.itens.keys) ...m.casa.doPrato(baseDe(k))].take(8).toList(),
   );
   final cuidar = ref.read(cuidarProvider.notifier), api = ref.read(cuidarApiProvider), receitas = ref.read(receitasProvider.notifier);
-  await cuidar.guardarDia(agora, {'refeicoes': l});
+  await cuidar.guardarDia(dia, {'refeicoes': l});
   if (nova && p.com.isNotEmpty) {
     await tentar(() => api.convidarMesa({'chave': 'mesa-${agora.microsecondsSinceEpoch}', 'para': p.com, 'data': chaveDia(agora), 'refeicao': registro..remove('foto')}));
   }
@@ -64,11 +73,12 @@ Future<void> apagarRefeicao(BuildContext context, WidgetRef ref, Prato p) async 
   if (!await confirmar(context, 'Apagar esta refeição?', null, 'Apagar')) return;
   final m = ref.read(minhaComidaProvider);
   if (m == null) return;
-  final l = [for (final (k, r) in m.hoje.indexed) if (k != p.indice) r.json];
+  final dia = p.dia ?? DateTime.now();
+  final l = [for (final (k, r) in m.refeicoesDe(dia).indexed) if (k != p.indice) r.json];
   ref.read(aparelhoProvider).apagar(p.foto);
   ref.read(pratoProvider.notifier).state = null;
   ref.irComida(TelaComida.hoje);
-  await ref.read(cuidarProvider.notifier).guardarDia(m.agora, {'refeicoes': l});
+  await ref.read(cuidarProvider.notifier).guardarDia(dia, {'refeicoes': l});
 }
 
 /// Entra no dia em que comeram, com a mesma hora de quem convidou.

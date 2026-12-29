@@ -30,10 +30,10 @@ class RefeicoesDeHoje extends ConsumerWidget {
     final r = m.hoje[k];
     if (r.itens.isEmpty) {
       // Registrada pelo Jejum antes de existir o prato: dá para completar.
-      ref.read(pratoProvider.notifier).state = Prato(qual: r.qual, indice: k, quem: r.quem);
+      ref.read(pratoProvider.notifier).state = Prato(qual: r.qual, indice: k, dia: m.agora, quem: r.quem);
     } else {
       ref.read(pratoProvider.notifier).state =
-          Prato(qual: r.qual, itens: r.itens, nome: r.nome, foto: r.foto, quem: r.quem, indice: k);
+          Prato(qual: r.qual, itens: r.itens, nome: r.nome, foto: r.foto, quem: r.quem, indice: k, dia: m.agora, pesados: r.pesados);
     }
     ref.irComida(TelaComida.prato);
   }
@@ -53,7 +53,7 @@ class RefeicoesDeHoje extends ConsumerWidget {
                 for (final (k, r) in m.hoje.indexed)
                   if (r.qual == q)
                     Linha(q,
-                        texto: '${r.nome}${m.calorias && r.itens.isNotEmpty ? '\n${faixaTexto(r.itens)}' : ''}',
+                        texto: '${r.nome}${m.calorias && r.itens.isNotEmpty ? '\n${r.conta.texto}' : ''}',
                         inicio: figuraDoPrato(r.itens, foto: r.foto),
                         fim: Text(r.hora, style: apoio),
                         traco: false,
@@ -77,7 +77,7 @@ class ConviteMesa extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final r = (convite['refeicao'] as Map).cast<String, dynamic>(), i = itensDe(r['i'], r['g']);
+    final r = (convite['refeicao'] as Map).cast<String, dynamic>(), i = itensDe(r['i'], r['g'], r['x']);
     final c = contem(i, m.eu.evita);
     return CartaoCuidar(titulo: 'Vocês comeram juntos?', icone: 'gente', filhos: [
       Text('${convite['de']} registrou ${'${r['q']}'.toLowerCase()}: ${r['t']}.', style: NBText.corpo),

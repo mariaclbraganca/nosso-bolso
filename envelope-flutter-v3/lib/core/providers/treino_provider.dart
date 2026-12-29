@@ -14,6 +14,7 @@ import '../services/cuidar_api_service.dart';
 import 'comida_provider.dart';
 import 'cuidar_provider.dart';
 import 'jejum_provider.dart';
+import 'relogio_provider.dart';
 import 'usuarios_provider.dart';
 
 /// O módulo Exercícios da própria pessoa, já com o tempo que passou conferido.
@@ -124,7 +125,7 @@ final meuTreinoProvider = Provider<MeuTreino?>((ref) {
   final j = ref.watch(jejumAtivoProvider);
   return MeuTreino(
     c,
-    agora: DateTime.now(),
+    agora: agoraVivo(ref),
     jejumDesde: ligado(c, 'jejum') ? j?.inicio : null,
     semanaCheia: ligado(c, 'contas') && ref.watch(contasDaSemanaProvider) >= contasSemanaCheia,
   );

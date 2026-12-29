@@ -1,13 +1,15 @@
 /// Alimentos em gramas, os cinco grupos e o que a pessoa evita.
 /// Por dentro a conta segue em medidas caseiras, como as refeições antigas;
 /// na tela e no que se guarda, valem os gramas (gramas.dart).
-/// Os números de energia são estimativas por medida; só aparecem em faixa e
-/// só para quem pediu para ver.
+/// Os números de energia são estimativas por medida; só aparecem para
+/// quem pediu para ver (conta_calorias.dart).
 library;
 
+import 'alimento_proprio.dart';
 import 'alimentos_tabela.dart';
 import 'frutas.dart';
 import 'gramas.dart';
+export 'alimento_proprio.dart';
 export 'alimentos_tabela.dart';
 export 'frutas.dart';
 export 'gramas.dart';
@@ -31,17 +33,6 @@ List<String> contem(Itens i, Iterable<String> evita) =>
 /// "a, b e c"
 String junta(List<String> l) => l.length < 2 ? l.join() : '${l.sublist(0, l.length - 1).join(', ')} e ${l.last}';
 
-/// Cada comida varia, mesmo pesada: por isso é sempre uma faixa larga.
-(int, int) faixa(Itens i) {
-  final s = i.entries.fold(0.0, (t, e) => t + alimentos[e.key]!.energia * e.value);
-  return ((s * .7 / 10).round() * 10, (s * 1.35 / 10).round() * 10);
-}
-
-String faixaTexto(Itens i) {
-  final (a, b) = faixa(i);
-  return 'entre $a e $b calorias';
-}
-
 /// Nome curto do prato, pelos alimentos principais.
 String nomeDoPrato(Itens i) {
   final l = [for (final k in i.keys) if (!const ['azeite', 'cafe'].contains(k) || i.length == 1) alimentos[k]!.nome];
@@ -63,12 +54,18 @@ final _naoEComida = RegExp(
     r'\((?:de )?(?:sopa|cha|cafe|sobremesa)\)|\b(?:colher(?:es)?|colherinhas?|c\.?) (?:de |das? de )?(?:sopa|cha|sobremesa)\b'
     r'|\b(?:colher(?:es)?|xicaras?) (?:de )?(?:cha|cafe)(?= (?:de|do|da|cheias?|rasas?)\b)|\bfermento\b.*');
 
+/// Comidas que o app sozinho não conhece e trocaria por outra: "pão de queijo"
+/// não é queijo. Melhor dizer que não sabe.
+final _naoTroca = RegExp(r'\b(?:biscoit(?:o|os|inho|inhos)|bolachas?|p(?:ao|aes|aozinho|aezinhos) de queijo)\b');
+
 /// O alimento da frase: vale a palavra mais comprida. "Suco de laranja" e "bolo
 /// de maçã" não são fruta: ali quem manda é o que vem antes.
 String? _qual(String s) {
+  if (_naoTroca.hasMatch(s)) return null;
   String? achado, antes;
   var tamanho = 0, onde = 0, primeiro = s.length;
   alimentos.forEach((k, a) {
+    if (a is AlimentoProprio) return;
     for (final w in a.palavras.split('|')) {
       final m = RegExp('\\b$w(s|es)?\\b').firstMatch(s);
       if (m == null) continue;
