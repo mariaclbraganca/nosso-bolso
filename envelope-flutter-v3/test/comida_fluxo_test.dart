@@ -54,7 +54,7 @@ void main() {
     final api = pronta()..foto = {'leu': true, 'itens': {'arroz': 4, 'frango': 1}}, a = AparelhoFalso();
     final c = await abrirComida(t, api, aparelho: a);
     await tocar(t, find.text('Registrar'));
-    await tocar(t, find.text('Fotografar o prato'));
+    await tocar(t, find.text('Fotografar o prato ou o cupom'));
     await tocar(t, find.text('Abrir a câmera'));
     await assentar(t);
     expect(c.read(telaComidaProvider), TelaComida.prato);
@@ -67,10 +67,11 @@ void main() {
   testWidgets('foto: se a IA falhar, dá para montar na mão', (t) async {
     final c = await abrirComida(t, pronta());
     await tocar(t, find.text('Registrar'));
-    await tocar(t, find.text('Fotografar o prato'));
+    await tocar(t, find.text('Fotografar o prato ou o cupom'));
     await tocar(t, find.text('Escolher uma foto'));
     await assentar(t);
     expect(find.textContaining('Não consegui ler a foto'), findsOneWidget);
+    await tocar(t, find.text('Montar tocando nos alimentos'));
     await tocar(t, find.text('+ Arroz'));
     expect(c.read(pratoProvider)!.itens.keys, ['arroz']);
   });

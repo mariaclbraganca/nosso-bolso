@@ -43,6 +43,9 @@ class ComidaLida {
   /// Só pergunta o tamanho uma vez: depois vale o que a pessoa disse.
   bool precisaPerguntar(PesoDeUm? meu) => kcal != null && gramas == null && varia && tamanhos.length == 3 && meu == null && _daTabela.isEmpty;
 
+  /// O mesmo, com o peso que se sabe de verdade. A contagem sai do nome.
+  ComidaLida comGramas(int g) => ComidaLida(nome, varios: varios, gramas: g, chave: chave, kcal: kcal, estimada: estimada, parecido: parecido, grupo: grupo, contem: contem);
+
   /// "5 biscoitos de queijo" ou "Arroz".
   String get rotulo {
     final q = quantidade;

@@ -7,6 +7,7 @@ import '../../../core/providers/cupom_provider.dart';
 import '../../../core/providers/plano_alimentar_provider.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../pecas/pecas.dart';
+import 'cupom_prato.dart';
 import 'despensa/ajudas.dart';
 import 'despensa/casa_tem.dart';
 import 'despensa/comer.dart';
@@ -48,7 +49,7 @@ class AlimentacaoScreen extends ConsumerWidget {
   /// Para onde o botão de voltar do celular leva.
   static TelaComida? _antes(TelaComida t, {required bool corrigindo}) => switch (t) {
         TelaComida.hoje => null,
-        TelaComida.lendo => TelaComida.registrar,
+        TelaComida.lendo || TelaComida.cupomPrato || TelaComida.fotoCaiu => TelaComida.registrar,
         TelaComida.prato => corrigindo ? TelaComida.hoje : TelaComida.registrar,
         TelaComida.retrato || TelaComida.exames || TelaComida.nutrientes => TelaComida.meu,
         TelaComida.exameLendo || TelaComida.exameConferir || TelaComida.exameDetalhe || TelaComida.exameRepetir || TelaComida.exameComparar || TelaComida.exameMetas => TelaComida.exames,
@@ -66,6 +67,7 @@ class AlimentacaoScreen extends ConsumerWidget {
     if (primeira) t = TelaComida.perguntas;
     if (t == TelaComida.prato && p == null) t = TelaComida.hoje;
     if (t == TelaComida.lendo && p?.lendo == null) t = TelaComida.registrar;
+    if (t == TelaComida.cupomPrato && ref.watch(cupomPratoProvider) == null) t = TelaComida.registrar;
     if (t == TelaComida.exameConferir && lido == null) t = TelaComida.exames;
     final aberta = m?.caderno.where((r) => r.casa!.chave == ref.watch(receitaAbertaProvider)).firstOrNull;
     if (t == TelaComida.receita && aberta == null) t = TelaComida.receitas;
@@ -82,7 +84,7 @@ class AlimentacaoScreen extends ConsumerWidget {
     final plano = ref.watch(meuPlanoProvider), pergunta = ref.watch(perguntaPlanoProvider);
     if (t == TelaComida.planoTroca && (plano?.podeMontar != true || plano!.rascunho || plano.dia.linha(ref.watch(linhaPlanoProvider) ?? '') == null)) t = TelaComida.plano;
     final antes = primeira ? null : t == TelaComida.planoPergunta ? pergunta.volta ?? TelaComida.planoInicio : voltaParaPlano(t, ref.watch(veioDoPlanoProvider)) ?? _antes(t, corrigindo: p?.indice != null);
-    const semBarra = {TelaComida.perguntas, TelaComida.lendo, TelaComida.prato, TelaComida.exameLendo, TelaComida.exameConferir, TelaComida.receitaEditar, TelaComida.escreverCompras, TelaComida.planoSei, TelaComida.planoPergunta};
+    const semBarra = {TelaComida.perguntas, TelaComida.lendo, TelaComida.prato, TelaComida.cupomPrato, TelaComida.fotoCaiu, TelaComida.exameLendo, TelaComida.exameConferir, TelaComida.receitaEditar, TelaComida.escreverCompras, TelaComida.planoSei, TelaComida.planoPergunta};
 
     return PopScope(
       canPop: antes == null,
@@ -115,6 +117,8 @@ class AlimentacaoScreen extends ConsumerWidget {
                         TelaComida.semana => SemanaComida(m),
                         TelaComida.meu => AbaMeuComida(m),
                         TelaComida.lendo => const LendoPrato(),
+                        TelaComida.cupomPrato => CupomPrato(m, ref.watch(cupomPratoProvider)!),
+                        TelaComida.fotoCaiu => const FotoCaiu(),
                         TelaComida.prato => PratoComida(m, p!),
                         TelaComida.perguntas => PerguntasComida(m),
                         TelaComida.retrato => RetratoComida(m),

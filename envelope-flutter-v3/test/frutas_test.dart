@@ -71,7 +71,7 @@ void main() {
     testWidgets('foto com "fruta": a pessoa diz qual é e o peso continua, $l', (t) async {
       if (pastaFotos.isNotEmpty) await t.runAsync(carregarLetras);
       final (_, c) = await abrir(t, largura: l, texto: x, lida: {'leu': true, 'itens': {'fruta': 2}, 'gramas': {'fruta': 150, 'maca': 130}});
-      await tocar(t, find.text('Fotografar o prato'));
+      await tocar(t, find.text('Fotografar o prato ou o cupom'));
       await tocar(t, find.text('Abrir a câmera'));
       await assentar(t);
       expect({for (final e in c.read(pratoProvider)!.itens.entries) e.key: gramas(e.key, e.value)}, {'fruta': 150, 'maca': 130});

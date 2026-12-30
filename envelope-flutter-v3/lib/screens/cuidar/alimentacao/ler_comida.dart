@@ -55,9 +55,10 @@ Future<void> colocarNoPrato(BuildContext context, WidgetRef ref, Leitura r) asyn
   }
   if (novos.isNotEmpty) guardarPesos(ref, novos);
   final p = ref.read(pratoProvider) ?? Prato(qual: refeicaoDaHora(DateTime.now().hour));
+  final doCupom = p.doCupom && (p.itens.isNotEmpty || ref.read(telaComidaProvider) == TelaComida.cupomPrato);
   ref.read(pratoProvider.notifier).state = Prato(
       qual: p.qual, itens: {...p.itens, ...itens}, nao: r.nao, foto: p.foto, quem: p.quem, com: p.com, indice: p.indice, dia: p.dia,
-      nome: p.itens.isEmpty && r.lidas.isNotEmpty ? nomeLido(r.lidas) : null, pesados: {...p.pesados.difference(itens.keys.toSet()), ...pesados}, contados: {...p.contados, ...contados}, semIA: r.semIA, aprendeu: aprendeu ?? p.aprendeu);
+      nome: p.itens.isEmpty && r.lidas.isNotEmpty ? nomeLido(r.lidas) : null, pesados: {...p.pesados.difference(itens.keys.toSet()), ...pesados}, contados: {...p.contados, ...contados}, semIA: r.semIA, aprendeu: aprendeu ?? p.aprendeu, doCupom: doCupom, hora: doCupom ? p.hora : '');
   ref.irComida(TelaComida.prato);
 }
 

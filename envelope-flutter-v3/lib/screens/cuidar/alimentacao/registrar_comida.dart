@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/cuidar/alimentos.dart';
+import '../../../core/cuidar/cupom_comida.dart';
 import '../../../core/providers/comida_provider.dart';
 import '../../../core/services/aparelho_cuidar.dart';
 import '../../../core/services/cuidar_api_service.dart';
@@ -11,6 +12,7 @@ import '../pecas/foto_arquivo.dart';
 import '../pecas/linhas.dart';
 import '../pecas/pecas.dart';
 import '../pecas/raposa_tela.dart';
+import 'cupom_prato.dart' show cupomPratoProvider;
 import 'entradas_comida.dart';
 import 'guardar_comida.dart';
 import 'navegacao.dart';
@@ -42,8 +44,8 @@ class RegistrarComida extends ConsumerWidget {
             child: Column(children: [
               const Icone('camera', tamanho: 46, cor: Colors.white),
               const SizedBox(height: 4),
-              Text('Fotografar o prato', textAlign: TextAlign.center, style: grande.copyWith(color: Colors.white)),
-              Text('Eu digo o que tem nele', textAlign: TextAlign.center, style: apoio.copyWith(color: Colors.white)),
+              Text('Fotografar o prato ou o cupom', textAlign: TextAlign.center, style: grande.copyWith(color: Colors.white)),
+              Text('Eu vejo qual dos dois é', textAlign: TextAlign.center, style: apoio.copyWith(color: Colors.white)),
             ]),
           ),
         ),
@@ -100,22 +102,31 @@ class _LendoPratoState extends ConsumerState<LendoPrato> {
     Itens itens = {};
     List<String> nao = const [];
     var leu = false;
+    CupomComida? cupom;
     try {
       final r = await ref.read(cuidarApiProvider).lerFoto('prato', await ref.read(aparelhoProvider).ler(foto), tipoDaFoto(foto));
       leu = r['leu'] == true;
       itens = itensDe((r['gramas'] as Map?)?.isNotEmpty == true ? null : r['itens'], r['gramas']);
+      cupom = CupomComida.ler(r['cupom']);
       nao = [for (final o in (r['outros'] as List?) ?? const []) '$o'];
     } catch (_) {/* sem internet: a pessoa preenche */}
     if (!mounted || ref.read(pratoProvider)?.lendo != foto) return;
-    ref.read(pratoProvider.notifier).state = Prato(qual: p.qual, itens: itens, foto: foto, nao: leu ? nao : const ['#']);
-    ref.irComida(TelaComida.prato);
+    if (cupom != null && cupom.itens.isNotEmpty) {
+      final agora = DateTime.now();
+      ref.read(aparelhoProvider).apagar(foto); // o cupom não vira foto da refeição
+      ref.read(cupomPratoProvider.notifier).state = cupom;
+      ref.read(pratoProvider.notifier).state = Prato(qual: cupom.refeicao(agora) ?? p.qual, doCupom: true, hora: cupom.horaValida(agora));
+      return ref.irComida(TelaComida.cupomPrato);
+    }
+    ref.read(pratoProvider.notifier).state = Prato(qual: p.qual, itens: itens, foto: foto, nao: nao);
+    ref.irComida(leu && cupom == null ? TelaComida.prato : TelaComida.fotoCaiu);
   }
 
   @override
   Widget build(BuildContext context) {
     final foto = ref.watch(pratoProvider)?.lendo;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const TopoComida('Olhando seu prato', para: TelaComida.registrar),
+      const TopoComida('Olhando sua foto', para: TelaComida.registrar),
       ClipRRect(
         borderRadius: BorderRadius.circular(22),
         child: foto == null

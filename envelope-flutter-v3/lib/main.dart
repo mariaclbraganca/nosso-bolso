@@ -20,6 +20,7 @@ import 'screens/auth/entrar_screen.dart';
 import 'screens/auth/onboarding_pendente_screen.dart';
 import 'screens/auth/splash_unicornios.dart';
 import 'screens/shell/shell_screen.dart';
+import 'ui/acima_dos_botoes.dart';
 import 'ui/moldura_web.dart';
 import 'ui/theme/nb_theme.dart';
 import 'ui/unicorn/boneco_visivel.dart';
@@ -114,7 +115,7 @@ class _NossoBolsoAppState extends State<NossoBolsoApp> with WidgetsBindingObserv
       navigatorKey: navigatorKey,
       scaffoldMessengerKey: scaffoldMessengerKey,
       navigatorObservers: [sentryObserver],
-      builder: (context, child) => MolduraWeb(child: ComAjudas(child: UnicornStage(child: child ?? const SizedBox.shrink()))),
+      builder: (context, child) => MolduraWeb(child: ComAjudas(child: AcimaDosBotoes(child: UnicornStage(child: child ?? const SizedBox.shrink())))),
       home: const _Portao(),
     );
   }

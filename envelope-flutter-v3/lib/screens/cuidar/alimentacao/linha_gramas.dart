@@ -74,18 +74,20 @@ class LinhaGramas extends StatelessWidget {
 }
 
 /// O número que apareceu na balança.
-Future<int?> escreverGramas(BuildContext context, String k, int atual) async {
+Future<int?> escreverGramas(BuildContext context, String k, int atual) => perguntarGramas(context, alimentos[k]!.nome, atual);
+
+Future<int?> perguntarGramas(BuildContext context, String nome, int atual, {String ajuda = 'Ponha o prato vazio na balança e zere. Depois ponha a comida.', String rotulo = 'Peso na balança'}) async {
   final campo = TextEditingController(text: '$atual')..selection = TextSelection(baseOffset: 0, extentOffset: '$atual'.length);
   String? erro;
-  final g = await abrirFolha<int>(context, 'Quantos gramas de ${alimentos[k]!.nome.toLowerCase()}?', (c, mudar) {
+  final g = await abrirFolha<int>(context, 'Quantos gramas de ${nome.toLowerCase()}?', (c, mudar) {
     void pronto() {
       final n = int.tryParse(campo.text) ?? 0;
       if (n > 0 && n <= gramasMaximo) return Navigator.pop(c, n);
-      mudar(() => erro = n == 0 ? 'Escreva o número da balança.' : 'Confira o número: o máximo é $gramasMaximo g por comida.');
+      mudar(() => erro = n == 0 ? 'Escreva um número.' : 'Confira o número: o máximo é $gramasMaximo g por comida.');
     }
 
     return [
-      Text('Ponha o prato vazio na balança e zere. Depois ponha a comida.', style: NBText.corpo),
+      Text(ajuda, style: NBText.corpo),
       const SizedBox(height: 12),
       TextField(
         controller: campo,
@@ -94,7 +96,7 @@ Future<int?> escreverGramas(BuildContext context, String k, int atual) async {
         inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(5)],
         textAlign: TextAlign.center,
         style: NBText.tituloTela,
-        decoration: const InputDecoration(labelText: 'Peso na balança', suffixText: 'g'),
+        decoration: InputDecoration(labelText: rotulo, suffixText: 'g'),
         onSubmitted: (_) => pronto(),
       ),
       ErroFolha(erro),

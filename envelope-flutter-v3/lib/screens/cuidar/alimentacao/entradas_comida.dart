@@ -45,8 +45,9 @@ Future<String?> pedirFoto(BuildContext context, WidgetRef ref, String titulo, St
 Future<void> fotografarPrato(BuildContext context, WidgetRef ref) async {
   ref = ref.firme;
   final p = _atual(ref);
-  final f = await pedirFoto(context, ref, 'Fotografe só o prato', 'De cima, com boa luz e sem pessoas na foto. Para reconhecer a comida, ela passa pela inteligência artificial do Google.');
+  final f = await pedirFoto(context, ref, 'Fotografe o prato ou o cupom', 'De cima, com boa luz e sem pessoas na foto. No cupom, pegue a parte dos produtos e a hora. Para ser lida, a foto passa pela inteligência artificial do Google.');
   if (f == null) return;
+  if (p.indice == null && p.foto != null && p.foto != f) ref.read(aparelhoProvider).apagar(p.foto); // a que não deu para ler
   ref.read(pratoProvider.notifier).state = Prato(qual: p.qual, foto: f, lendo: f);
   ref.irComida(TelaComida.lendo);
 }

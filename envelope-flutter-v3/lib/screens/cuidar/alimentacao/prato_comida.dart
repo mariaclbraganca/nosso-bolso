@@ -22,12 +22,12 @@ class PratoComida extends ConsumerWidget {
   final Prato p;
 
   String? get _fala {
-    if (p.nao.contains('#')) return 'Não consegui ler a foto agora. Toque no que tem no prato, ou escreva.';
     if (p.semIA) return 'Estou sem a IA agora. Usei só o que eu já conheço. ${p.nao.isEmpty ? '' : 'Não reconheci: ${p.nao.join(', ')}. '}Confira.';
     if (p.nao.isNotEmpty) return 'Não reconheci: ${p.nao.join(', ')}. ${p.itens.isEmpty ? 'Escreva de outro jeito?' : 'O resto está aqui.'}';
     final sem = [for (final k in p.itens.keys) if (semCalorias(k)) '“${alimentos[k]!.nome}”'];
     if (sem.isNotEmpty) return 'Não conheço ${junta(sem)}. Não vou trocar por outra comida: você escolhe.';
     if (p.indice != null) return 'Quer mudar alguma coisa?';
+    if (p.doCupom && p.itens.isNotEmpty && !m.eu.semCalorias && p.itens.keys.every(p.pesados.contains)) return 'O peso veio do cupom. Está certo? Toque em “Guardar”.';
     if (p.foto != null) return p.itens.isEmpty ? 'O que tem no prato? Toque para montar.' : m.eu.semCalorias ? 'Confira o que eu achei. Está certo? Toque em “Guardar”.' : 'Pela foto, o peso é só um palpite. Tem balança? Toque no número e corrija.';
     return null;
   }

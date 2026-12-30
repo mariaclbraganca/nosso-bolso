@@ -6,7 +6,7 @@ import '../../../ui/theme/nb_theme.dart';
 import '../pecas/icone.dart';
 import '../pecas/pecas.dart';
 
-enum TelaComida { hoje, despensa, registrar, semana, meu, lendo, prato, perguntas, retrato, exames, exameLendo, exameConferir, exameDetalhe, exameRepetir, exameComparar, exameMetas, exameMeta, nutrientes, nutriente, familia, receitas, receita, receitaEditar,
+enum TelaComida { hoje, despensa, registrar, semana, meu, lendo, prato, cupomPrato, fotoCaiu, perguntas, retrato, exames, exameLendo, exameConferir, exameDetalhe, exameRepetir, exameComparar, exameMetas, exameMeta, nutrientes, nutriente, familia, receitas, receita, receitaEditar,
   comer, tipoComida, ingredientes, semIngrediente, cozinhar, comidaPronta, compras, fotoCupom, cupomLendo, cupomConferir, cupomCaiu, escreverCompras, casaTem, mercado, comoAjudo,
   planoInicio, planoSei, planoLista, planoPergunta, plano, planoTroca, planoTrocas, planoEntendi, planoFolha }
 
@@ -58,7 +58,7 @@ final exameLidoProvider = StateProvider<ExameLido?>((_) => null);
 
 /// A refeição que está sendo montada ou corrigida.
 class Prato {
-  const Prato({required this.qual, this.itens = const {}, this.nome, this.foto, this.lendo, this.quem = 'eu', this.com = const [], this.indice, this.dia, this.nao = const [], this.receita, this.pesados = const {}, this.contados = const {}, this.semIA = false, this.aprendeu});
+  const Prato({required this.qual, this.itens = const {}, this.nome, this.foto, this.lendo, this.quem = 'eu', this.com = const [], this.indice, this.dia, this.nao = const [], this.receita, this.pesados = const {}, this.contados = const {}, this.semIA = false, this.aprendeu, this.doCupom = false, this.hora = ''});
   final String qual, quem;
   final Itens itens;
 
@@ -81,9 +81,13 @@ class Prato {
   final bool semIA;
   final String? aprendeu;
 
+  /// Comida comprada pronta: o peso e a [hora] vêm do papel.
+  final bool doCupom;
+  final String hora;
+
   Prato copia({String? qual, Itens? itens, String? quem, List<String>? com, List<String>? nao, Set<String>? pesados, String? aprendeu, bool manterNome = true}) => Prato(
       qual: qual ?? this.qual, itens: itens ?? this.itens, nome: manterNome ? nome : null, foto: foto, quem: quem ?? this.quem, com: com ?? this.com,
-      indice: indice, dia: dia, nao: nao ?? this.nao, receita: receita, pesados: pesados ?? this.pesados, contados: contados, semIA: semIA, aprendeu: aprendeu ?? this.aprendeu);
+      indice: indice, dia: dia, nao: nao ?? this.nao, receita: receita, pesados: pesados ?? this.pesados, contados: contados, semIA: semIA, aprendeu: aprendeu ?? this.aprendeu, doCupom: doCupom, hora: hora);
 
   String get titulo => nome ?? nomeDoPrato(itens);
 }

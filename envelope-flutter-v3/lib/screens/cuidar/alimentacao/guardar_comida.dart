@@ -43,7 +43,7 @@ Future<void> guardarPrato(BuildContext context, WidgetRef ref, Prato p) async {
   final registro = {
     'q': p.qual, 't': p.titulo, ...guardarItens(p.itens), 'quem': p.quem,
     // Refeição de outra hora fica sem horário: melhor vazio do que errado.
-    'h': antiga?['h'] ?? (p.qual == refeicaoDaHora(agora.hour) ? horaTexto(agora) : ''),
+    'h': antiga?['h'] ?? (p.hora.isNotEmpty && p.qual == refeicaoDaHora(int.parse(p.hora.split(':').first)) ? p.hora : p.qual == refeicaoDaHora(agora.hour) ? horaTexto(agora) : ''),
     if (p.pesados.any(p.itens.containsKey)) 'b': [for (final k in p.pesados) if (p.itens.containsKey(k)) k],
     if (foto != null) 'foto': foto,
   };
@@ -57,7 +57,7 @@ Future<void> guardarPrato(BuildContext context, WidgetRef ref, Prato p) async {
         : p.itens.keys.any((k) => alimentos[k] is AlimentoProprio)
             ? 'Guardei com o nome que você escreveu.${p.aprendeu == null ? '' : ' Da próxima vez, já sei o peso do seu ${p.aprendeu}.'}'
             : reagir(p.itens, fezForca: m.fezForca),
-    acabou: [if (nova) for (final k in p.itens.keys) ...m.casa.doPrato(baseDe(k))].take(8).toList(),
+    acabou: [if (nova && !p.doCupom) for (final k in p.itens.keys) ...m.casa.doPrato(baseDe(k))].take(8).toList(),
   );
   final cuidar = ref.read(cuidarProvider.notifier), api = ref.read(cuidarApiProvider), receitas = ref.read(receitasProvider.notifier);
   await cuidar.guardarDia(dia, {'refeicoes': l});

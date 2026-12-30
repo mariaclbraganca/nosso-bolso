@@ -9,7 +9,10 @@ import 'guia_fala.dart';
 /// O que a raposa diz em cada tela e como ela explica de outro jeito.
 const falasDaRaposa = <String, (String, String)>{
   'hoje': ('O que você vai comer agora? Toque no + da refeição e me mostre o prato.', 'Aqui ficam as refeições do dia. O desenho do prato mostra os grupos que já apareceram. Não precisa completar tudo.'),
-  'registrar': ('Escolha o jeito mais fácil: foto, voz ou “O de sempre”.', 'A foto é o mais rápido. Se preferir, fale o que tem no prato. “O de sempre” guarda os pratos que você mais repete.'),
+  'registrar': ('Me mostre o prato ou o cupom do que você comprou para comer.', 'A foto é o mais rápido. No cupom, o peso já vem escrito. Se preferir, fale o que tem no prato. “O de sempre” guarda os pratos que você mais repete.'),
+  'cupom': ('Você comeu tudo?', 'Eu uso o peso que está no papel. Isto não entra na despensa: serve só para o que você comprou e já comeu.'),
+  'cupomVarios': ('Marque só o que você comeu agora.', 'O que ficar sem marcar não entra na refeição nem na despensa. Compra para guardar em casa vai pela Despensa.'),
+  'fotoCaiu': ('Não consegui ler a foto. Ela está guardada: escolha como continuar.', 'Pode ser a luz, a foto tremida ou a internet. Se preferir, escreva o que comeu: também funciona.'),
   'prato': ('Confira o prato. Está certo? Toque em “Guardar”.', 'Quer mudar a quantidade? Use o mais e o menos, ou toque no número e escreva o peso da balança. Para tirar um alimento, toque no menos até ele sumir. Sem balança, o palpite serve.'),
   'semana': ('Escolha uma coisa para comer mais nesta semana. Só uma.', 'Eu olho a semana inteira, não um prato só. Um dia diferente não muda nada.'),
   'meu': ('Aqui está o que eu sei sobre você. Mudou alguma coisa? Toque nela.', '“Seu retrato” são as suas respostas. “Meus exames” guarda os resultados. Só você vê os dois.'),
