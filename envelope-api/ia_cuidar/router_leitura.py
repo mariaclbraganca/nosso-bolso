@@ -9,7 +9,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 
 from auth import AuthUser, get_current_user
-from ia_cuidar import comida_texto, cupom_foto, despensa, regras
+from ia_cuidar import comida_texto, cupom_foto, cupom_refeicao, despensa, regras
 from ia_saude.gemini_client import chamar_gemini
 
 router = APIRouter(prefix="/ler", tags=["cuidar"])
@@ -65,8 +65,9 @@ async def _ler(payload: dict, pergunta: str, tamanho: int = 4096) -> dict | None
 
 @router.post("/prato")
 async def ler_prato(payload: dict, user: AuthUser = Depends(get_current_user)):
-    lido = await _ler(payload, _PRATO)
-    return {"leu": lido is not None, **regras.limpar_prato(lido or {})}
+    """Prato ou cupom do que foi comprado para comer: "cupom" é null quando é prato."""
+    lido = await _ler(payload, _PRATO + cupom_refeicao.PERGUNTA, 8192)
+    return {"leu": lido is not None, **regras.limpar_prato(lido or {}), "cupom": cupom_refeicao.limpar(lido or {})}
 
 
 @router.post("/texto")
