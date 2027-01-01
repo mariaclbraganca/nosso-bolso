@@ -45,11 +45,18 @@ def mural_col():
     return get_sync_db()["cuidar_mural"]
 
 
+def afazeres_col():
+    """De cada pessoa ou divididos com a casa; o campo `quem` diz quem vê."""
+    return get_sync_db()["cuidar_afazeres"]
+
+
 def metas_gasto_col():
     return get_sync_db()["metas_gasto"]
 
 
 def ensure_cuidar_indexes():
+    afazeres_col().create_index([("chave", ASCENDING)], unique=True)
+    afazeres_col().create_index([("familia_id", ASCENDING), ("quem", ASCENDING), ("st", ASCENDING), ("em", DESCENDING)])
     extras_col().create_index([("membro_id", ASCENDING)], unique=True)
     metas_gasto_col().create_index([("familia_id", ASCENDING), ("mes", ASCENDING)], unique=True)
     perfil_col().create_index([("membro_id", ASCENDING)], unique=True)

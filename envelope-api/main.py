@@ -35,6 +35,7 @@ from ia_cuidar.router_reuniao import router as reuniao_router
 from ia_cuidar.router_extra import router as extra_router
 from ia_cuidar.router_recados import router as recados_router
 from ia_cuidar.router_mural import router as mural_router
+from ia_cuidar.router_afazeres import router as afazeres_router
 from ia_cuidar.colecoes import ensure_cuidar_indexes
 from ia_financeiro.router_contas import router_contas
 from ia_financeiro.router_boletos import router_boletos
@@ -110,6 +111,7 @@ app.include_router(sonhos_router, prefix="/api/v1/cuidar", tags=["cuidar"])
 app.include_router(reuniao_router, prefix="/api/v1/cuidar", tags=["cuidar"])
 app.include_router(recados_router, prefix="/api/v1/cuidar", tags=["cuidar"])
 app.include_router(mural_router, prefix="/api/v1/cuidar", tags=["cuidar"])
+app.include_router(afazeres_router, prefix="/api/v1/cuidar", tags=["cuidar"])
 app.include_router(extra_router, prefix="/api/v1/cuidar", tags=["cuidar"])
 app.include_router(familia_router,   prefix="/api/v1/cuidar",      tags=["cuidar"])
 app.include_router(leitura_router,      prefix="/api/v1/cuidar",      tags=["cuidar"])
