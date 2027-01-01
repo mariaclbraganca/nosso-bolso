@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import '../../../core/plano/fatura_cartao.dart' show somarMeses;
 import '../../../core/plano/plano_mensal.dart';
+import '../../../core/providers/plano_mensal_provider.dart' show mesDeHoje;
 import '../../../ui/components/nb_components.dart';
 import '../../../ui/theme/nb_theme.dart';
 import '../../home/widgets/home_cartao_saldo.dart' show nomeMes;
+import '../../lancar/sheet_receita.dart';
 import '../plano_acoes.dart';
 import '../plano_acoes_itens.dart';
+import '../receita_nao_caiu.dart';
 import '../sheets/sheet_receita_plano.dart';
 import 'linha_plano.dart';
 
@@ -42,6 +45,7 @@ class ReceitasPlanoCard extends StatelessWidget {
     final nome = r['nome'] as String? ?? 'Receita';
     final valor = valorDaReceita(r), caiu = r['recebido'] == true, vale = r['tipo'] == 'vale';
     final quem = (r['quem'] as String?)?.trim() ?? '';
+    final mes = r['do_mes_anterior'] == true ? somarMeses(plano.mes, -1) : plano.mes;
     return LinhaPlano(
       key: ValueKey(r['id']),
       nome: nome,
@@ -57,15 +61,15 @@ class ReceitasPlanoCard extends StatelessWidget {
         if (vale) Text('Conta própria: só para alimentação.', style: NBText.legenda),
         Wrap(children: [
           LinkPlano('Editar', () => abrirSheet(context, SheetReceitaPlano(mes: plano.mes, receita: r))),
-          if (!certa && !vale) ...[
-            LinkPlano('Já caiu', () => acoes.mudarReceita(r, {'recebido': true}, '$nome caiu e entrou no plano.')),
+          // Mesma folha do Lançar: marca no plano e soma no saldo, uma vez só.
+          if (!caiu && !vale && (!certa || mes.compareTo(mesDeHoje()) <= 0))
+            LinkPlano('Já caiu', () => abrirSheet(context, SheetReceita(prevista: r, mes: mes))),
+          if (!certa && !vale)
             // Sem dia: um dia de fim de mês jogaria a receita para o mês seguinte.
             LinkPlano('É renda certa', () => acoes.mudarReceita(r, {'tipo': 'dinheiro', 'dia': null}, '$nome agora conta no plano.')),
-          ],
           if (certa && !caiu && r['do_mes_anterior'] != true)
             LinkPlano('Só quando cair', () => acoes.mudarReceita(r, {'tipo': 'eventual'}, '$nome só conta quando cair.')),
-          if (caiu && r['tipo'] == 'eventual')
-            LinkPlano('Não caiu', () => acoes.mudarReceita(r, {'recebido': false}, '$nome só conta quando cair.')),
+          if (caiu && !vale) LinkPlano('Não caiu', () => naoCaiu(context, acoes, r)),
         ]),
       ],
     );

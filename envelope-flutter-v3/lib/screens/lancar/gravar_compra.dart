@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/plano/cartoes.dart';
 import '../../core/plano/plano_mes.dart';
+import '../../core/providers/compras_provider.dart';
 import '../../core/providers/plano_provider.dart';
 import '../../core/providers/transacoes_provider.dart';
 import '../../core/services/api_service.dart';
@@ -30,4 +31,5 @@ Future<void> gravarCompraNova(WidgetRef ref, {required double total, int parcela
   await gravarCartaoSeFaltou(criada, cartao, p['familia_id']);
   if (n > 1) ref.invalidate(compromissosCartaoProvider);
   ref.invalidate(transacoesStreamProvider);
+  ref.invalidate(comprasPendentesProvider); // o servidor tira a pendência desta compra
 }

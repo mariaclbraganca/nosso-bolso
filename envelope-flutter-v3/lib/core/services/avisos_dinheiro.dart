@@ -70,8 +70,10 @@ class AvisosDinheiro {
     await _plugin.show(300 + id.hashCode.abs() % 1000, Mascote.geronimo.titulo('Vamos olhar uma categoria?'), texto, avisoDe(Mascote.geronimo, 'envelope_negativo', 'Categoria acima do combinado', texto: texto, discreto: true), payload: 'financeiro');
   }
 
+  /// Sem nenhuma pendente, o aviso sai do celular: outra pessoa já resolveu.
   static Future<void> comprasPendentes(int quantas) async {
-    if (kIsWeb || quantas <= 0) return;
+    if (kIsWeb) return;
+    if (quantas <= 0) return _plugin.cancel(_compras);
     await _plugin.show(_compras, Mascote.astrix.titulo(quantas == 1 ? 'Tem uma compra para confirmar' : 'Tem $quantas compras para confirmar'), 'Um toque em cada uma já resolve.',
         avisoDe(Mascote.astrix, 'compras_pendentes', 'Compras para confirmar', importancia: Importance.defaultImportance), payload: AbreCompras.destino);
   }

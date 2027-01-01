@@ -79,6 +79,8 @@ void main() {
     await t.pump();
     await t.pump();
     expect(find.text('QUEM RECEBEU'), findsNothing); // é sempre quem está logado
+    await t.tap(find.text('Outra receita')); // o salário ainda não caiu: pergunta antes
+    await t.pump();
     await t.enterText(find.byType(TextField).first, '1000');
     await t.pump();
     expect(find.text('Vai sair da reserva até o salário'), findsOneWidget); // receita entra no caixa

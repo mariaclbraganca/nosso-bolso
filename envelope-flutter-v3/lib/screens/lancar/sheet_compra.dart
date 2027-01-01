@@ -18,6 +18,7 @@ import 'escolha_forma.dart';
 import 'gravar_compra.dart';
 import 'lancar_campos.dart';
 import 'lancar_previa.dart';
+import 'mesma_compra.dart';
 import '../../core/plano/cartoes.dart';
 import '../../core/providers/cartoes_provider.dart';
 
@@ -101,6 +102,13 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
     final cartaoEscolhido = cartaoParaGravar(forma, _cartaoId);
     setState(() => _salvando = true);
     try {
+      final r = await conferirRepetida(context, ref, valor: _total, dia: _dia, descricao: desc, captura: widget.captura);
+      if (!mounted || r == RespostaCompra.conferir) return;
+      if (r == RespostaCompra.jaLancada) {
+        ref.invalidate(comprasPendentesProvider);
+        ref.invalidate(transacoesStreamProvider);
+        return Navigator.pop(context, true);
+      }
       if (temp) envId = await categoriaTemporaria(ref, desc);
       if (widget.captura != null) {
         await ApiService.post('/api/v1/compras/confirmar',
@@ -126,6 +134,7 @@ class _SheetCompraState extends ConsumerState<SheetCompra> {
   @override
   Widget build(BuildContext context) {
     final envs = ref.watch(envelopesViseisProvider).where((e) => !ehReserva(e) && !ehEnvelopeVa(e)).toList();
+    ref.watch(transacoesStreamProvider); // carregado antes de gravar: a pergunta da repetida depende dele
     final captura = widget.captura != null;
     final cartoes = ref.watch(cartoesProvider).valueOrNull ?? const [Cartao.padrao];
     final cartao = cartoes.firstWhere((c) => c.id == _cartaoId, orElse: () => cartoes.first);

@@ -15,10 +15,7 @@ final comprasPendentesProvider =
   final resp = await http.get(uri, headers: ApiService.authHeaders());
   if (resp.statusCode == 200) {
     final lista = List<Map<String, dynamic>>.from(jsonDecode(resp.body));
-    // Notifica se há pendentes (só uma vez por abertura — não repete se já viu)
-    if (lista.isNotEmpty) {
-      AvisosDinheiro.comprasPendentes(lista.length);
-    }
+    AvisosDinheiro.comprasPendentes(lista.length).ignore(); // com zero, retira o aviso do celular
     return lista;
   }
   return [];

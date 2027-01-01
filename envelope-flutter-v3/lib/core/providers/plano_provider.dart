@@ -3,6 +3,7 @@ import '../plano/cartoes.dart';
 import '../plano/pendentes_fatura.dart';
 import 'cartoes_provider.dart';
 import '../plano/plano_mes.dart';
+import '../plano/sobra_vale.dart';
 import '../services/api_service.dart';
 import 'compras_provider.dart';
 import 'contas_provider.dart';
@@ -24,6 +25,13 @@ final entradasMesProvider =
   final lista = await ApiService.get('/plano/entradas', fam, params: {'mes': mes});
   return lista.cast<Map<String, dynamic>>();
 });
+
+double valeDasReceitas(List<Map<String, dynamic>> receitas) =>
+    receitas.where((r) => r['tipo'] == 'vale').fold(0.0, (s, r) => s + ((r['valor'] as num?) ?? 0));
+
+/// Crédito do vale num mês que já passou: fica guardado, para não buscar a cada abertura da tela.
+final creditoValeProvider =
+    FutureProvider.family<double, String>((ref, mes) async => valeDasReceitas(await ref.watch(entradasMesProvider(mes).future)));
 
 /// Parcelas e assinaturas do cartão que caem nas próximas faturas.
 final compromissosCartaoProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
@@ -104,15 +112,20 @@ final limiteMesProvider = Provider.autoDispose<AsyncValue<LimiteMes>>((ref) {
   final idsVa = {for (final e in todosEnvelopes) if (ehEnvelopeVa(e)) e['id'] as String};
   final boletos = ref.watch(contasMesProvider(mes)).valueOrNull ?? const <Map<String, dynamic>>[];
 
-  // Sobra do VA do mês anterior (acumula um mês para o outro).
-  final mesAnterior = somarMeses(mes, -1);
+  final cartoesOutros = {for (final c in ref.watch(cartoesProvider).valueOrNull ?? const <Cartao>[]) if (!c.principal) c.id};
+
+  // O vale acumula: a sobra passa para o mês seguinte e o que estourou desconta dele.
   final todas = ref.watch(transacoesStreamProvider).valueOrNull ?? const <Map<String, dynamic>>[];
-  final gastoVaAnterior = todas
-      .where((t) => t['deleted_at'] == null && t['tipo'] == 'despesa' && idsVa.contains(t['envelope_id']))
-      .where((t) => (t['data']?.toString() ?? '').startsWith(mesAnterior))
-      .fold(0.0, (s, t) => s + (t['valor'] as num).toDouble());
-  final vaMensal = receitas.value!.where((r) => r['tipo'] == 'vale').fold(0.0, (s, r) => s + ((r['valor'] as num?) ?? 0));
-  final sobraVa = gastoVaAnterior > 0 && vaMensal > gastoVaAnterior ? vaMensal - gastoVaAnterior : 0.0;
+  final gastoVale = <String, double>{};
+  for (final t in todas) {
+    final d = t['data']?.toString() ?? '';
+    if (d.length < 7 || t['deleted_at'] != null || t['tipo'] != 'despesa') continue;
+    if (formaDaDespesa(t, idsVa, cartoesOutros: cartoesOutros) != 'va') continue;
+    gastoVale.update(d.substring(0, 7), (v) => v + (t['valor'] as num), ifAbsent: () => (t['valor'] as num).toDouble());
+  }
+  final vaMensal = valeDasReceitas(receitas.value!);
+  // Enquanto o mês antigo não chega, vale o crédito deste mês (costuma ser igual).
+  final sobraVa = vaMensal <= 0 ? 0.0 : sobraDoVale(mes, gastoVale, (m) => ref.watch(creditoValeProvider(m)).valueOrNull ?? vaMensal);
 
   return AsyncValue.data(LimiteMes(
     mes: mes,
@@ -126,7 +139,7 @@ final limiteMesProvider = Provider.autoDispose<AsyncValue<LimiteMes>>((ref) {
       idsVa,
       mes: mes,
       idsOutroCartao: {for (final e in todosEnvelopes) if (ehEnvelopeOutroCartao(e)) e['id'] as String},
-      cartoesOutros: {for (final c in ref.watch(cartoesProvider).valueOrNull ?? const <Cartao>[]) if (!c.principal) c.id},
+      cartoesOutros: cartoesOutros,
     ),
     vaSobraAnterior: sobraVa,
     dinheiroAnterior: salarioAnterior(receitasAnteriores),

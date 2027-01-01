@@ -2,19 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/plano/falas.dart';
+import '../../core/plano/receita_recebida.dart';
 import '../../core/providers/mes_provider.dart';
 import '../../core/providers/plano_provider.dart';
 import '../../core/providers/transacoes_provider.dart';
-import '../../core/services/api_service.dart';
 import '../../core/utils/moeda.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../sheets/comum.dart';
-import 'lancar_previa.dart';
+import 'receita_pecas.dart';
 
-/// Receita: quem recebeu e para onde vai (orçamento do mês ou reserva).
+/// Receita que caiu: o único lugar que marca no plano e soma no saldo.
+/// O "Já caiu" do Planejar abre esta folha com a [prevista] escolhida.
 class SheetReceita extends ConsumerStatefulWidget {
-  const SheetReceita({super.key});
+  const SheetReceita({super.key, this.prevista, this.mes});
+  final Map<String, dynamic>? prevista;
+
+  /// Mês da receita no plano; null = o mês aberto no app.
+  final String? mes;
 
   @override
   ConsumerState<SheetReceita> createState() => _SheetReceitaState();
@@ -29,20 +34,29 @@ class _SheetReceitaState extends ConsumerState<SheetReceita> {
   /// Receita prevista que caiu (ex.: aluguel). Null = outra receita, nova.
   Map<String, dynamic>? _prevista;
   bool _outra = false;
+  DateTime _data = DateTime.now();
 
-  void _escolherPrevista(Map<String, dynamic>? e) => setState(() {
-        _prevista = e;
-        _outra = e == null;
-        _destino = 'mes';
-        if (e != null) {
-          _valor.text =
-              ReaisInputFormatter.normalizar(((e['valor'] as num?) ?? 0).toStringAsFixed(2).replaceAll('.', ','));
-          _descricao.text = e['nome'] as String? ?? '';
-        } else {
-          _valor.clear();
-          _descricao.clear();
-        }
-      });
+  /// Já há receita com este valor no Extrato. null = ainda não disse se é a mesma.
+  bool? _mesma;
+
+  String get _mes => widget.mes ?? ref.read(mesAtualProvider);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.prevista != null) _preencher(widget.prevista);
+  }
+
+  void _escolherPrevista(Map<String, dynamic>? e) => setState(() => _preencher(e));
+
+  void _preencher(Map<String, dynamic>? e) {
+    _prevista = e;
+    _outra = e == null;
+    _mesma = null;
+    _destino = e?['destino'] == 'reserva' ? 'reserva' : 'mes';
+    _valor.text = e == null ? '' : ReaisInputFormatter.normalizar(((e['valor'] as num?) ?? 0).toStringAsFixed(2).replaceAll('.', ','));
+    _descricao.text = e?['nome'] as String? ?? '';
+  }
 
   @override
   void dispose() {
@@ -53,19 +67,22 @@ class _SheetReceitaState extends ConsumerState<SheetReceita> {
 
   double get _v => parseMoeda(_valor.text);
 
+  Map<String, dynamic>? _parecida(List<Map<String, dynamic>>? todas) =>
+      _destino == 'mes' ? receitaParecida(todas ?? const [], _v, _data) : null;
+
   Future<void> _salvar() async {
     if (_v <= 0) return avisar('Informe o valor recebido.', erro: true);
     final p = perfilOuErro(ref);
-    final mes = ref.read(mesAtualProvider);
+    final mes = _mes, enviar = ref.read(enviarReceitaProvider);
     final desc = _descricao.text.trim().isEmpty ? 'Receita' : _descricao.text.trim();
     final quem = (p['nome'] as String? ?? '').split(' ').first; // quem está logado
     setState(() => _salvando = true);
     try {
       // Receita prevista que caiu: marca a prevista (não cria outra, nunca conta duas vezes).
       if (_prevista != null) {
-        await ApiService.patch('/plano/entradas/${_prevista!['id']}', {'recebido': true, 'valor_recebido': _v});
+        await enviar('PATCH', '/plano/entradas/${_prevista!['id']}', {'recebido': true, 'valor_recebido': _v});
       } else {
-        await ApiService.post('/plano/entradas', {
+        await enviar('POST', '/plano/entradas', {
           'familia_id': p['familia_id'],
           'mes': mes,
           'nome': desc,
@@ -78,12 +95,14 @@ class _SheetReceitaState extends ConsumerState<SheetReceita> {
         });
       }
       // No orçamento do mês o dinheiro entra na conta; na reserva, fica fora.
-      if (_destino == 'mes') {
-        await ApiService.post('/transacoes/receita', {
+      // Se o Pix já entrou sozinho, só marca no plano: não soma de novo.
+      if (_destino == 'mes' && _mesma != true) {
+        await enviar('POST', '/transacoes/receita', {
           'valor': _v,
           'usuario_id': p['id'],
           'familia_id': p['familia_id'],
           'descricao': '$desc · $quem',
+          'data': diaIso(_data),
         });
         ref.invalidate(transacoesStreamProvider);
       }
@@ -101,13 +120,14 @@ class _SheetReceitaState extends ConsumerState<SheetReceita> {
   @override
   Widget build(BuildContext context) {
     final l = ref.watch(limiteMesProvider).valueOrNull;
-    final previstas = l?.eventuaisAReceber ?? const <Map<String, dynamic>>[];
+    final previstas = widget.prevista != null ? const <Map<String, dynamic>>[] : receitasQueFaltam(l?.receitas ?? const []);
     // Com receita prevista em aberto, pergunta primeiro se é ela (evita lançar o aluguel duas vezes).
     final perguntar = previstas.isNotEmpty && _prevista == null && !_outra;
+    final parecida = perguntar || _v <= 0 ? null : _parecida(ref.watch(transacoesStreamProvider).valueOrNull);
 
     return CascaSheet(
       filhos: [
-        const TopoSheet(titulo: 'Registrar receita'),
+        TopoSheet(titulo: widget.prevista == null ? 'Registrar receita' : '${widget.prevista!['nome'] ?? 'Receita'} caiu'),
         const SizedBox(height: NBSpacing.l),
         if (previstas.isNotEmpty) ...[
           Text('É UMA DAS RECEITAS PREVISTAS?', style: NBText.eyebrow),
@@ -129,7 +149,8 @@ class _SheetReceitaState extends ConsumerState<SheetReceita> {
               controller: _valor,
               rotulo: 'VALOR RECEBIDO',
               autofocus: _prevista == null,
-              onChanged: (_) => setState(() {})),
+              onChanged: (_) => setState(() => _mesma = null)),
+          QuandoCaiu(_data, onMudar: (d) => setState(() => (_data = d, _mesma = null))),
           if (_prevista == null) ...[
             const SizedBox(height: NBSpacing.m),
             TextField(
@@ -146,37 +167,15 @@ class _SheetReceitaState extends ConsumerState<SheetReceita> {
             ),
           ],
         ],
-        if (l != null && _v > 0) ...[
-          const SizedBox(height: NBSpacing.l),
-          _destino == 'mes'
-              ? PreviaImpacto(
-                  titulo: 'Efeito desta receita',
-                  linhas: [
-                    (
-                      rotulo: 'Vai sair da reserva até o salário',
-                      agora: l.saiDaReservaAteOSalario,
-                      depois: _v < l.saiDaReservaAteOSalario ? l.saiDaReservaAteOSalario - _v : 0,
-                    ),
-                  ],
-                  nota: 'Entra no caixa do mês: ajuda a pagar as contas e reduz o que sai da reserva.',
-                )
-              : PreviaImpacto(
-                  titulo: 'Efeito desta receita',
-                  linhas: [
-                    (
-                      rotulo: 'Guardado na reserva neste mês',
-                      agora: l.guardadoNaReserva,
-                      depois: l.guardadoNaReserva + _v
-                    )
-                  ],
-                  nota: 'Não muda o limite do mês. Ajuda a repor o que saiu da reserva.',
-                ),
-        ],
+        if (parecida != null)
+          JaEstaNoExtrato(parecida, mesma: _mesma, onEscolher: (m) => setState(() => _mesma = m))
+        else if (l != null && _v > 0)
+          EfeitoReceita(l, valor: _v, destino: _destino, prevista: _prevista, outroMes: (widget.mes ?? l.mes) != l.mes),
       ],
       botao: BotaoPrincipal(
         rotulo: _prevista != null ? 'Confirmar recebimento' : 'Lançar receita',
         carregando: _salvando,
-        onPressed: perguntar ? null : _salvar,
+        onPressed: perguntar || (parecida != null && _mesma == null) ? null : _salvar,
       ),
     );
   }

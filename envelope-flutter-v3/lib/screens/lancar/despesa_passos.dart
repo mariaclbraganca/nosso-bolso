@@ -19,6 +19,7 @@ import '../economia/teclado_valor.dart';
 import '../sheets/comum.dart' show avisar, mensagemErro;
 import 'escolha_vezes.dart';
 import 'gravar_compra.dart';
+import 'mesma_compra.dart';
 import 'sheet_compra.dart';
 
 enum _Passo { valor, categoria, forma, cartao, conferir }
@@ -96,6 +97,9 @@ class _DespesaPassosState extends ConsumerState<DespesaPassos> {
     final fala = falaDaCompra(l: ref.read(limiteMesProvider).valueOrNull, envelope: envs.where((e) => e['id'] == env).firstOrNull, valor: mes, forma: forma);
     setState(() => _salvando = true);
     try {
+      final r = await conferirRepetida(context, ref, valor: _total, dia: DateTime.now(), descricao: _descricao.text.trim());
+      if (!mounted || r == RespostaCompra.jaLancada) return mounted ? Navigator.pop(context, true) : null;
+      if (r == RespostaCompra.conferir) return setState(() => _salvando = false);
       await gravarCompraNova(ref, total: _total, parcelas: n, forma: forma, envelopeId: env, descricao: _descricao.text.trim(), cartaoId: _cartao);
       HapticFeedback.mediumImpact();
       avisar(n > 1 ? 'Compra em ${n}x registrada: ${brl(mes)} neste mês.' : 'Despesa de ${brl(_total)} registrada.');
@@ -122,10 +126,8 @@ class _DespesaPassosState extends ConsumerState<DespesaPassos> {
 
   @override
   Widget build(BuildContext context) {
-    // Carregados desde o começo: um só aparece depois e o outro vira a fala do fim.
-    ref
-      ..watch(cartoesProvider)
-      ..watch(limiteMesProvider);
+    // Carregados desde o começo: cartões, a fala do fim e a pergunta da compra repetida.
+    ref..watch(cartoesProvider)..watch(limiteMesProvider)..watch(transacoesStreamProvider);
     return TelaSimples('Registrar uma despesa',
       passo: (const [1, 2, 3, 3, 4][_p.index], 4),
       onVoltar: _p == _Passo.valor && !_mudando ? null : _voltar,
