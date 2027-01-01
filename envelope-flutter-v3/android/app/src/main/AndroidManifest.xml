@@ -18,7 +18,7 @@
     <!-- Alarme das 23h30 em tela cheia (Android 14+ pede liberação nas configurações) -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <application
-        android:label="Nosso Bolso v3"
+        android:label="Nosso Reino"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -70,7 +70,7 @@
         <!-- NotificationListenerService para capturar notificações financeiras -->
         <service
             android:name="im.zoe.labs.flutter_notification_listener.NotificationsHandlerService"
-            android:label="Nosso Bolso"
+            android:label="Nosso Reino"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true"
             android:foregroundServiceType="specialUse">
@@ -87,7 +87,7 @@
         <!-- Bridge para leitura de notificações ativas (notificações acumuladas) -->
         <service
             android:name=".ActiveNotificationBridge"
-            android:label="Nosso Bolso Leitor"
+            android:label="Nosso Reino Leitor"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true">
             <intent-filter>

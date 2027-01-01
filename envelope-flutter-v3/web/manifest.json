@@ -1,11 +1,11 @@
 {
-    "name": "Nosso Bolso",
-    "short_name": "Nosso Bolso",
+    "name": "Nosso Reino",
+    "short_name": "Nosso Reino",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F0F1F7",
     "theme_color": "#F0F1F7",
-    "description": "Nosso Bolso, o app da família",
+    "description": "Nosso Reino, o app da família",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

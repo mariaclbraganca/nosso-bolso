@@ -54,7 +54,7 @@ class IfoodNotificationService {
         // cruzam a ponte para o Dart. O manifest já declara foregroundServiceType
         // specialUse + a property, então o serviço foreground é o modo correto.
         foreground: true,
-        title: 'Nosso Bolso',
+        title: 'Nosso Reino',
         description: 'Monitorando notificações financeiras',
       );
     }

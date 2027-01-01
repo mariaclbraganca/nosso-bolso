@@ -55,6 +55,8 @@ class EscolhaModuloScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(NBSpacing.margemTela, 20, NBSpacing.margemTela, 24),
           children: [
+            Text('NOSSO REINO', style: NBText.eyebrow.copyWith(color: NBColors.verde)),
+            const SizedBox(height: 4),
             Text(nome.isEmpty ? 'Olá' : 'Olá, $nome', style: NBText.tituloTela.copyWith(fontSize: 26)),
             const SizedBox(height: 2),
             Text('${data[0].toUpperCase()}${data.substring(1)}', style: NBText.legenda),
@@ -67,7 +69,7 @@ class EscolhaModuloScreen extends ConsumerWidget {
             const CartaoReuniao(),
             const SizedBox(height: NBSpacing.m),
             _CartaoModulo(
-              titulo: 'Finanças',
+              titulo: 'Nosso Bolso',
               icone: Icons.account_balance_wallet_outlined,
               cor: NBColors.verde,
               fundo: NBColors.verdeClaro,

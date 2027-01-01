@@ -111,7 +111,7 @@ class AvisoPermissaoCaptura extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Para lançar compras e Pix sozinho, o app precisa de "Acesso a notificações". '
-            'Na tela que abrir, ative o Nosso Bolso v3 e volte para cá.',
+            'Na tela que abrir, ative o Nosso Reino e volte para cá.',
             style: NBText.corpo.copyWith(fontSize: 14, color: NBColors.tinta),
           ),
           const SizedBox(height: NBSpacing.m),

@@ -108,7 +108,7 @@ class _NossoBolsoAppState extends State<NossoBolsoApp> with WidgetsBindingObserv
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Nosso Bolso',
+      title: 'Nosso Reino',
       debugShowCheckedModeBanner: false,
       theme: nossoBolsoTheme(),
       locale: const Locale('pt', 'BR'),

@@ -22,7 +22,7 @@ bool semAula(EstadoGuia e) => e.r.servicos && e.x.podeBicicleta && const {'danca
 (String, VoidCallback)? abreServico(BuildContext context, WidgetRef ref, EstadoGuia e, PassoGuia p) => switch (p.chave) {
       'edita1' || 'edita2' => ('Ver quantas fotos faltam', () => abrirTela(context, const FotosTela())),
       'buscar' => ('Abrir as mensagens prontas', () => abrirTela(context, const ClienteTela())),
-      'recebeu' || 'caixa' => ('Anotar em Finanças', () => abrirNovoLancamento(context)),
+      'recebeu' || 'caixa' => ('Anotar no Nosso Bolso', () => abrirNovoLancamento(context)),
       'mexer' when e.x.podeBicicleta && e.d.jeito == 'bike' => ('Preparar a bicicleta', () => abrirTela(context, const CaminhadaTela(bike: true))),
       'amanha' => ('Respirar comigo por 1 minuto', () => abrirTela(context, const RespirarTela())),
       _ => null,
