@@ -6,6 +6,7 @@ import '../constants.dart';
 import '../services/sino_familia.dart';
 import 'cartoes_provider.dart';
 import 'compras_provider.dart';
+import 'contas_bancarias_provider.dart';
 import 'contas_provider.dart';
 import 'envelopes_provider.dart';
 import 'fixos_provider.dart';
@@ -39,7 +40,7 @@ void relerDados(void Function(ProviderOrFamily) invalidar) => [
 /// ficado parados com o celular em repouso.
 void relerTudo(void Function(ProviderOrFamily) invalidar) {
   relerDados(invalidar);
-  [envelopesProvider, transacoesStreamProvider, fixosStreamProvider, saldoGeralProvider].forEach(invalidar);
+  <ProviderOrFamily>[envelopesProvider, transacoesStreamProvider, fixosStreamProvider, saldoGeralProvider, contasBancariasProvider].forEach(invalidar);
 }
 
 const _pausa = Duration(milliseconds: 700); // junta gravações seguidas num toque só

@@ -17,6 +17,7 @@ import '../../core/providers/plano_provider.dart' show ehEnvelopeVa;
 import '../planos/planos_screen.dart' show TituloMes;
 import 'widgets/extrato_lista_view.dart';
 import 'widgets/extrato_resumo_header.dart';
+import 'widgets/saldo_contas.dart';
 
 enum AbaExtrato { despesas, receitas, relatorios }
 
@@ -130,9 +131,12 @@ class _ExtratoScreenState extends ConsumerState<ExtratoScreen> {
                   child: ListView(
                     padding: const EdgeInsets.only(bottom: 120),
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: NBSpacing.margemTela),
-                        child: ExtratoResumoHeader(),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: NBSpacing.margemTela),
+                        child: Column(children: [
+                          SaldoContas(usuarioId: _usuarioFiltroId, onEscolher: (id) => setState(() => _usuarioFiltroId = id)),
+                          const ExtratoResumoHeader(),
+                        ]),
                       ),
                       const SizedBox(height: 12),
                       Padding(

@@ -9,127 +9,34 @@ class ExtratoResumoHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-
     final r = ref.watch(resumoMesProvider);
-    final saldo = r.sobrando;
-    final negativo = saldo < 0;
-
+    Widget coluna(String titulo, double valor, Color cor) => Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Column(children: [
+              Text(titulo, style: NBText.legenda),
+              const SizedBox(height: 2),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(brl(valor), style: NBText.valorCartao.copyWith(fontSize: 16, color: cor))),
+            ]),
+          ),
+        );
+    Widget divisoria() => Container(width: 1, height: 34, color: NBColors.linha);
     return Container(
-      padding: const EdgeInsets.all(NBSpacing.l),
-      decoration: BoxDecoration(
-        color: NBColors.cartao,
-        borderRadius: BorderRadius.circular(NBRadius.cartao),
-        border: Border.all(color: NBColors.linha),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('RESUMO DO MÊS', style: NBText.eyebrow),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: negativo ? NBColors.estouroClaro : NBColors.verdeClaro,
-                  borderRadius: BorderRadius.circular(NBRadius.chip),
-                ),
-                child: Text(
-                  negativo ? 'Déficit' : 'No azul',
-                  style: NBText.legenda.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: negativo ? NBColors.estouro : NBColors.verdeProfundo,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _ColunaInfo(
-                  titulo: 'Ganho',
-                  valor: r.ganho,
-                  corValor: NBColors.verde,
-                  icone: Icons.arrow_downward_rounded,
-                  corIcone: NBColors.verde,
-                ),
-              ),
-              Container(width: 1, height: 36, color: NBColors.linha),
-              Expanded(
-                child: _ColunaInfo(
-                  titulo: 'Gasto',
-                  valor: r.gasto,
-                  corValor: NBColors.tinta,
-                  icone: Icons.arrow_upward_rounded,
-                  corIcone: NBColors.tintaSuave,
-                ),
-              ),
-              Container(width: 1, height: 36, color: NBColors.linha),
-              Expanded(
-                child: _ColunaInfo(
-                  titulo: 'Sobrando',
-                  valor: saldo,
-                  corValor: negativo ? NBColors.estouro : NBColors.verde,
-                  icone: negativo ? Icons.warning_amber_rounded : Icons.account_balance_wallet_outlined,
-                  corIcone: negativo ? NBColors.estouro : NBColors.verde,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Sobrando é o resultado do mês: tudo o que a família ganhou menos tudo o que gastou '
-            '(compras em qualquer forma + contas pagas). Não é o dinheiro nas contas: as compras '
-            'no crédito só saem quando a fatura for paga, e a fatura paga neste mês já contou no '
-            'mês das compras. O dinheiro que vocês têm agora está no Início, em "Dinheiro nas contas agora".',
-            style: NBText.legenda,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ColunaInfo extends StatelessWidget {
-  final String titulo;
-  final double valor;
-  final Color corValor;
-  final IconData icone;
-  final Color corIcone;
-
-  const _ColunaInfo({
-    required this.titulo,
-    required this.valor,
-    required this.corValor,
-    required this.icone,
-    required this.corIcone,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icone, size: 13, color: corIcone),
-            const SizedBox(width: 4),
-            Text(titulo, style: NBText.legenda),
-          ],
-        ),
-        const SizedBox(height: 4),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            brl(valor, curto: true),
-            style: NBText.valorCartao.copyWith(
-              color: corValor,
-              fontSize: 16,
-            ),
-          ),
-        ),
-      ],
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+      decoration: BoxDecoration(color: NBColors.cartao, borderRadius: BorderRadius.circular(NBRadius.cartao), border: Border.all(color: NBColors.linha)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('RESUMO DO MÊS', style: NBText.eyebrow),
+        const SizedBox(height: 6),
+        Row(children: [
+          coluna('Ganho', r.ganho, NBColors.verde),
+          divisoria(),
+          coluna('Gasto', r.gasto, NBColors.tinta),
+          divisoria(),
+          coluna('Sobrando', r.sobrando, r.sobrando < 0 ? NBColors.estouro : NBColors.verde),
+        ]),
+        const SizedBox(height: 8),
+        Text('Ganho menos gasto, já com as compras no crédito.', style: NBText.legenda, textAlign: TextAlign.center),
+      ]),
     );
   }
 }
