@@ -16,6 +16,7 @@ from routes.configuracoes import carregar_config_do_supabase
 from ia_compras.router import router as compras_router
 from ia_compras.router_precos import router as precos_router
 from ia_compras.router_reposicao import router as reposicao_router
+from ia_compras.router_ja_lancada import router as ja_lancada_router
 from ia_compras.mongo_client import ensure_indexes
 from ia_saude.router_saude import router as saude_router
 from ia_saude.router_exercicio import router_exercicio
@@ -95,6 +96,7 @@ app.include_router(notificacoes.router, prefix="/notificacoes", tags=["notificac
 app.include_router(meta_gasto.router, prefix="/meta-gasto", tags=["orcamento"])
 app.include_router(precos_router, prefix="/api/v1/compras", tags=["ia-compras"])
 app.include_router(reposicao_router, prefix="/api/v1/compras", tags=["ia-compras"])
+app.include_router(ja_lancada_router, prefix="/api/v1/compras", tags=["ia-compras"])
 app.include_router(compras_router, prefix="/api/v1/compras", tags=["ia-compras"])
 app.include_router(saude_router,     prefix="/api/v1/saude",   tags=["ia-saude"])
 app.include_router(router_exercicio,  prefix="/api/v1/saude",       tags=["ia-exercicio"])

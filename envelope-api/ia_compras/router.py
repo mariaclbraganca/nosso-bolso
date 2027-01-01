@@ -11,6 +11,7 @@ from auth import AuthUser, get_current_user, assert_mesma_familia, assert_mesmo_
 from datetime import datetime
 from database import get_supabase
 from receita_pix import lancar_pix_recebido
+from ia_compras.pendentes_resolvidas import tirar_resolvidas
 from ia_compras.dedup_notificacao import (
     achar_duplicata, ficar_com_a_mais_antiga, para_iso, registrar_origem, registrar_repeticao,
 )
@@ -216,7 +217,7 @@ def listar_pendentes(
     try:
         col = get_compras_collection()
         docs = list(col.find({"familia_id": familia_id, "status_integracao": "pendente"}))
-        return [_doc_to_compra(d) for d in docs]
+        return [_doc_to_compra(d) for d in tirar_resolvidas(get_supabase(), col, familia_id, docs)]
     except Exception as e:
         logger.warning(f"MongoDB indisponivel em /pendentes: {e}")
         return []
