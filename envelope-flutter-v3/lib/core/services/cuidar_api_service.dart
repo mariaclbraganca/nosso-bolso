@@ -74,6 +74,12 @@ class CuidarApi {
   Future<Map<String, dynamic>> reuniao() async => _mapa(await _pedir('GET', '/cuidar/reuniao'));
   Future<void> mudarReuniao(String metodo, String caminho, [Map<String, dynamic>? corpo]) => _pedir(metodo, '/cuidar/reuniao$caminho', corpo);
 
+  /// Afazeres: os meus e os que divido com a casa.
+  Future<Map<String, dynamic>> afazeres() async => _mapa(await _pedir('GET', '/cuidar/afazeres'));
+  Future<void> guardarAfazeres(List<Map<String, dynamic>> itens) => _pedir('PUT', '/cuidar/afazeres', {'itens': itens});
+  Future<void> mudarAfazer(String chave, Map<String, dynamic> estado) => _pedir('PATCH', '/cuidar/afazeres/$chave', estado);
+  Future<void> responderAfazer(String chave, bool? sim) => _pedir('PUT', '/cuidar/afazeres/$chave/resposta', {'sim': sim});
+
   /// Recados curtos para a casa, o que cada um mostra agora e o mural.
   Future<Map<String, dynamic>> recados() async => _mapa(await _pedir('GET', '/cuidar/recados'));
   Future<void> mandarRecado(String tipo, {List<String>? para, Map<String, dynamic> dados = const {}}) => _pedir('POST', '/cuidar/recados', {'tipo': tipo, 'para': para, 'dados': dados});

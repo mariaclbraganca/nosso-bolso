@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../ui/theme/nb_theme.dart';
+import 'paleta.dart';
 import 'pecas.dart';
 
 enum TipoBotao { principal, cinza, contorno }
@@ -12,7 +13,7 @@ class BotaoLargo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = tipo == TipoBotao.principal, c = tipo == TipoBotao.cinza;
+    final p = tipo == TipoBotao.principal, c = tipo == TipoBotao.cinza, paleta = Paleta.de(context), cor = paleta.forte;
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: SizedBox(
@@ -22,9 +23,9 @@ class BotaoLargo extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(64, 54),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            backgroundColor: onTap == null ? NBColors.afundado : p ? NBColors.verde : c ? CorCuidar.cinza : NBColors.cartao,
-            foregroundColor: p ? Colors.white : c ? NBColors.tinta : NBColors.verde,
-            side: BorderSide(color: onTap == null ? NBColors.afundado : c ? CorCuidar.cinza : NBColors.verde, width: 1.5),
+            backgroundColor: onTap == null ? paleta.parado : p ? cor : c ? CorCuidar.cinza : NBColors.cartao,
+            foregroundColor: p ? Colors.white : c ? NBColors.tinta : cor,
+            side: BorderSide(color: onTap == null ? paleta.parado : c ? CorCuidar.cinza : cor, width: 1.5),
             shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(28))),
           ),
           child: Text(texto, textAlign: TextAlign.center),
@@ -53,14 +54,16 @@ class Opcao extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) {
+    final cor = Paleta.de(context);
+    return Semantics(
         button: true,
         selected: marcada,
         child: Material(
-          color: marcada ? NBColors.verdeClaro : NBColors.cartao,
+          color: marcada ? cor.clara : NBColors.cartao,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: marcada ? NBColors.verde : NBColors.linha, width: marcada ? 2 : 1.5),
+            side: BorderSide(color: marcada ? cor.forte : cor.linha, width: marcada ? 2 : 1.5),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
@@ -77,4 +80,5 @@ class Opcao extends StatelessWidget {
           ),
         ),
       );
+  }
 }

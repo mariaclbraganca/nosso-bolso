@@ -7,7 +7,7 @@ import 'mascote_aviso.dart';
 /// Avisos que a própria pessoa pediu, marcados no celular. Cada um tem um
 /// número fixo: marcar de novo troca o anterior, nunca repete.
 class AvisosViver {
-  static const conta = 7720, preocupacao = 7721, compra = 7722, dormir = 7723, pausa = 7724, metade = 7725, chegada = 7726, descanso = 7729;
+  static const conta = 7720, preocupacao = 7721, compra = 7722, dormir = 7723, pausa = 7724, metade = 7725, chegada = 7726, descanso = 7729, vespera = 7731;
 
   /// Trocas de ritmo durante um passeio: números seguidos a partir daqui.
   static const troca = 7750, maximoDeTrocas = 26;

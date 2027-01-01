@@ -6,6 +6,7 @@ import '../../../ui/theme/nb_theme.dart';
 import '../../../ui/unicorn/unicorn.dart';
 import '../../sheets/comum.dart' show avisar;
 import 'icone.dart';
+import 'paleta.dart';
 import 'pecas.dart';
 
 /// Um personagem guia a tela: diz o que fazer, lê em voz alta e explica de
@@ -59,9 +60,9 @@ class _GuiaFalaState extends ConsumerState<GuiaFala> {
           Padding(
             padding: const EdgeInsets.only(bottom: 14),
             child: Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 4, children: [
-              if (voz) _Pilula('Ouvir', icone: 'som', onTap: _ouvir),
+              if (voz) PilulaFala('Ouvir', icone: 'som', onTap: _ouvir),
               if (widget.mais.isNotEmpty)
-                _Pilula(_explica ? 'Voltar ao resumo' : 'Explicar melhor', onTap: () {
+                PilulaFala(_explica ? 'Voltar ao resumo' : 'Explicar melhor', onTap: () {
                   _voz.calar();
                   setState(() => _explica = !_explica);
                 }),
@@ -72,8 +73,8 @@ class _GuiaFalaState extends ConsumerState<GuiaFala> {
   }
 }
 
-class _Pilula extends StatelessWidget {
-  const _Pilula(this.texto, {this.icone, required this.onTap});
+class PilulaFala extends StatelessWidget {
+  const PilulaFala(this.texto, {super.key, this.icone, required this.onTap});
   final String texto;
   final String? icone;
   final VoidCallback onTap;
@@ -82,9 +83,9 @@ class _Pilula extends StatelessWidget {
   Widget build(BuildContext context) => OutlinedButton(
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
-            minimumSize: const Size(48, 48), padding: const EdgeInsets.symmetric(horizontal: 16), backgroundColor: NBColors.cartao, foregroundColor: NBColors.verde, side: const BorderSide(color: NBColors.linha, width: 1.5), shape: const StadiumBorder()),
+            minimumSize: const Size(48, 48), padding: const EdgeInsets.symmetric(horizontal: 16), backgroundColor: NBColors.cartao, foregroundColor: Paleta.de(context).forte, side: BorderSide(color: Paleta.de(context).linha, width: 1.5), shape: const StadiumBorder()),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icone != null) ...[Icone(icone!, tamanho: 20, cor: NBColors.verde), const SizedBox(width: 8)],
+          if (icone != null) ...[Icone(icone!, tamanho: 20, cor: Paleta.de(context).forte), const SizedBox(width: 8)],
           Flexible(child: Text(texto)),
         ]),
       );

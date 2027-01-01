@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../ui/theme/nb_theme.dart';
 import 'icone.dart';
+import 'paleta.dart';
 
 export 'blocos.dart';
 
@@ -40,7 +41,7 @@ class Linha extends StatelessWidget {
   Widget build(BuildContext context) {
     final embaixo = selo != null && MediaQuery.textScalerOf(context).scale(10) > 12.5, fim = embaixo ? this.fim : selo ?? this.fim;
     return DecoratedBox(
-        decoration: BoxDecoration(border: traco ? const Border(top: BorderSide(color: NBColors.linha)) : null),
+        decoration: BoxDecoration(border: traco ? Border(top: BorderSide(color: Paleta.de(context).linha)) : null),
         child: InkWell(
           onTap: onTap,
           child: Padding(

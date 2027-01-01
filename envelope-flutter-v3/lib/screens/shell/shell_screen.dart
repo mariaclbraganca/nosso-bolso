@@ -16,6 +16,8 @@ import '../../core/providers/aviso_pode_gastar_provider.dart';
 import '../../core/providers/cuidar_provider.dart';
 import '../../core/providers/relogio_provider.dart';
 import '../../core/providers/reuniao_provider.dart' show vigiaReuniaoProvider;
+import '../../core/providers/afazeres_provider.dart' show vigiaVesperaProvider;
+import '../afazeres/vespera_tela.dart';
 import '../../core/providers/vigia_guia_provider.dart' show vigiaGuiaProvider;
 import '../../core/providers/sincronia_provider.dart';
 import '../../ui/components/aviso_versao_nova.dart';
@@ -115,6 +117,9 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       case Destino.guia:
         _voltar();
         navigatorKey.currentState?.push(MaterialPageRoute<void>(builder: (_) => const GuiaTela()));
+      case Destino.vespera:
+        _voltar();
+        navigatorKey.currentState?.push(MaterialPageRoute<void>(builder: (_) => const VesperaTela()));
     }
   }
 
@@ -128,6 +133,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     ref.watch(avisoDeComerProvider); // hora de comer, já com a comida
     ref.watch(avisoPodeGastarProvider); // aviso das 11h30 com o pode gastar
     ref.watch(vigiaGuiaProvider); // avisos do guia, só para quem montou
+    ref.watch(vigiaVesperaProvider); // à noite, anotar o dia seguinte
     ref.watch(vigiaReuniaoProvider); // alarme de domingo e combinados do dia
     return PopScope(
       canPop: modulo == null,

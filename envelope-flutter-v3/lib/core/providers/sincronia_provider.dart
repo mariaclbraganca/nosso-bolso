@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 import '../constants.dart';
 import '../services/sino_familia.dart';
+import 'afazeres_provider.dart' show sinalAfazeresProvider;
 import 'cartoes_provider.dart';
 import 'compras_provider.dart';
 import 'contas_bancarias_provider.dart';
@@ -34,6 +35,7 @@ void relerDados(void Function(ProviderOrFamily) invalidar) => [
       metasProvider,
       recadosProvider,
       muralProvider,
+      sinalAfazeresProvider,
     ].forEach(invalidar);
 
 /// De volta ao app: além de reler, reabre os dados ao vivo, que podem ter

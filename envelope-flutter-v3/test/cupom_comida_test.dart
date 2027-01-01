@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nosso_bolso_v3/core/cuidar/alimentos.dart';
 import 'package:nosso_bolso_v3/core/cuidar/cupom_comida.dart';
-import 'package:nosso_bolso_v3/core/cuidar/horarios.dart';
 import 'package:nosso_bolso_v3/screens/cuidar/alimentacao/navegacao.dart';
 import 'apoio_comida.dart';
 

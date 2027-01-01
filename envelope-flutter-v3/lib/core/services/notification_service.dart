@@ -64,6 +64,8 @@ class NotificationService {
         abrirDestino(Destino.reuniao);
       case 'guia':
         abrirDestino(Destino.guia);
+      case 'vespera':
+        abrirDestino(Destino.vespera);
     }
   }
 

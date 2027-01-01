@@ -20,6 +20,7 @@ import '../guia/guia_tela.dart';
 import '../familia/da_casa.dart';
 import '../reuniao/inicio_reuniao.dart';
 import '../sheets/comum.dart';
+import '../afazeres/inicio_afazeres.dart';
 import '../viver/curtir_telas.dart';
 import '../viver/seu_dia_cartao.dart';
 import 'shell_screen.dart' show Modulo;
@@ -62,6 +63,7 @@ class EscolhaModuloScreen extends ConsumerWidget {
             Text('${data[0].toUpperCase()}${data.substring(1)}', style: NBText.legenda),
             const SizedBox(height: NBSpacing.l),
             const DaCasaAgora(),
+            const AfazeresInicio(),
             // Quem montou o guia segue por ele; os outros respondem como está o dia.
             if (!guia) ...[const SeuDia(), const SizedBox(height: NBSpacing.m)],
             const CartaoGuia(),

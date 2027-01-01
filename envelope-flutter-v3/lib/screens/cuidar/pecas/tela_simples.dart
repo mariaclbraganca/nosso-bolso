@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import '../../../ui/theme/nb_theme.dart';
 import 'icone.dart';
 import 'linhas.dart';
+import 'paleta.dart';
 import 'pecas.dart';
 
 export '../alimentacao/despensa/guia.dart' show BotaoGrande;
 export 'guia_fala.dart';
 export 'icone.dart';
 export 'linhas.dart';
+export 'paleta.dart';
 export 'pecas.dart';
 
 /// Abre uma tela por cima; o voltar do celular fecha só ela.
@@ -18,7 +20,7 @@ void voltarAte(BuildContext context, String nome) => Navigator.of(context).popUn
 
 /// Tela com o título dizendo o que ela faz e uma coluna que rola.
 class TelaSimples extends StatelessWidget {
-  const TelaSimples(this.titulo, {super.key, required this.filhos, this.onVoltar, this.passo, this.fundo = CorCuidar.neutro});
+  const TelaSimples(this.titulo, {super.key, required this.filhos, this.onVoltar, this.passo, this.fundo, this.fim});
   final String titulo;
   final List<Widget> filhos;
 
@@ -27,7 +29,10 @@ class TelaSimples extends StatelessWidget {
 
   /// (parte atual, total).
   final (int, int)? passo;
-  final Color fundo;
+  final Color? fundo;
+
+  /// Um botão ao lado do título.
+  final Widget? fim;
 
   @override
   Widget build(BuildContext context) => PopScope(
@@ -36,7 +41,7 @@ class TelaSimples extends StatelessWidget {
           if (!saiu) onVoltar?.call();
         },
         child: Scaffold(
-          backgroundColor: fundo,
+          backgroundColor: fundo ?? Paleta.de(context).fundo,
           body: SafeArea(
             child: SingleChildScrollView(
               key: ValueKey((titulo, passo)),
@@ -49,6 +54,7 @@ class TelaSimples extends StatelessWidget {
                       BotaoRedondo('volta', dica: 'Voltar', onTap: onVoltar ?? () => Navigator.of(context).maybePop()),
                       const SizedBox(width: 10),
                       Expanded(child: Semantics(header: true, child: Text(titulo, style: NBText.tituloTela.copyWith(fontSize: 24, height: 1.2)))),
+                      if (fim != null) fim!,
                     ]),
                     const SizedBox(height: 12),
                     if (passo != null) PontosDePasso(passo!.$1, passo!.$2),
@@ -78,7 +84,7 @@ class PontosDePasso extends StatelessWidget {
                 child: Container(
                   height: 8,
                   margin: EdgeInsets.only(left: i == 0 ? 0 : 6),
-                  decoration: BoxDecoration(color: i < n ? NBColors.verde : NBColors.linha, borderRadius: BorderRadius.circular(4)),
+                  decoration: BoxDecoration(color: i < n ? Paleta.de(context).forte : Paleta.de(context).linha, borderRadius: BorderRadius.circular(4)),
                 ),
               ),
           ]),
@@ -100,8 +106,8 @@ class Resposta extends StatelessWidget {
           button: true,
           selected: marcada,
           child: Material(
-            color: marcada == true ? NBColors.verdeClaro : NBColors.cartao,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: marcada == true ? NBColors.verde : NBColors.linha, width: marcada == true ? 2 : 1.5)),
+            color: marcada == true ? Paleta.de(context).clara : NBColors.cartao,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: marcada == true ? Paleta.de(context).forte : Paleta.de(context).linha, width: marcada == true ? 2 : 1.5)),
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
               onTap: onTap,
@@ -116,7 +122,7 @@ class Resposta extends StatelessWidget {
                         if (texto.isNotEmpty) Text(texto, style: apoio),
                       ]),
                     ),
-                    if (marcada == true) const Icone('ok', cor: NBColors.verde),
+                    if (marcada == true) Icone('ok', cor: Paleta.de(context).forte),
                   ]),
                 ),
               ),
