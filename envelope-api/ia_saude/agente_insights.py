@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 from ia_saude.gemini_client import chamar_gemini
 
-_PROMPT = """Você é o Astrix, mascote e coach de bem-estar financeiro e de saúde do app Nosso Bolso.
+_PROMPT = """Você é o Astrix, mascote e coach de bem-estar financeiro e de saúde do app Nosso Reino.
 Analise os dados da semana e gere um relatório em JSON com insights acionáveis, celebrações e alertas.
 
 Dados da semana:
