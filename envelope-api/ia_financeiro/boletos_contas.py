@@ -27,8 +27,8 @@ def _do_boleto(d: dict) -> dict:
             "mes": venc[:7], "pago": bool(d.get("pago")), "vencimento": venc, "ja_pago": 0.0}
 
 
-def contas_em_volta(familia_id: str, mes: str) -> list:
-    """Contas do mês anterior, deste e do seguinte (sem as faturas de cartão)."""
+def contas_em_volta(familia_id: str, mes: str, faturas: bool = False) -> list:
+    """Contas do mês anterior, deste e do seguinte: sem as faturas de cartão, ou só elas."""
     db, ini, fim = get_supabase(), mes_somado(mes, -1), mes_somado(mes, 1)
     for m in (mes, fim):
         if m >= datetime.now().strftime("%Y-%m"):  # nunca cria conta em mês passado
@@ -37,7 +37,8 @@ def contas_em_volta(familia_id: str, mes: str) -> list:
              .is_("deleted_at", "null").execute().data)
     boletos = get_contas_pagar_col().find({"familia_id": familia_id,
                                            "vencimento": {"$gte": ini, "$lte": fim + "-31"}})
-    return [_do_fixo(f) for f in fixos if not eh_fatura(f["nome"])] + [_do_boleto(d) for d in boletos]
+    return ([_do_fixo(f) for f in fixos if eh_fatura(f["nome"]) == faturas]
+            + [_do_boleto(d) for d in boletos if not faturas or eh_fatura(d["nome"])])
 
 
 def criar(familia_id: str, nome: str, valor: float, vencimento: str, recorrente: bool = False) -> dict:

@@ -10,6 +10,7 @@ from database import get_supabase
 from ia_compras.mongo_client import get_sync_db
 from ia_financeiro.boletos_avisos import aprender, avisos_col, receber
 from ia_financeiro.boletos_contas import aplicar_boleto, contas_em_volta, criar, dar_baixa
+from ia_financeiro.boletos_regras import eh_aviso_de_fatura
 from ia_financeiro.contas_detalhe import detalhes
 
 router_boletos = APIRouter()
@@ -62,7 +63,7 @@ def resolver(aviso_id: str, payload: Resposta, user: AuthUser = Depends(get_curr
     except Exception:
         avisos_col().update_one({"_id": aviso_id}, {"$set": {"status": "pendente"}})
         raise
-    if payload.lembrar:
+    if payload.lembrar and not eh_aviso_de_fatura(aviso):  # cada pessoa tem o seu cartão
         aprender(user.familia_id, aviso["emissor"], conta["nome"])
     avisos_col().update_one({"_id": aviso_id}, {"$set": {"status": "aplicado", "conta": conta["nome"]}})
     return {"status": "aplicado", "conta": conta["nome"], "mes": conta["mes"]}
@@ -71,7 +72,7 @@ def resolver(aviso_id: str, payload: Resposta, user: AuthUser = Depends(get_curr
 def _aplicar(aviso: dict, p: Resposta, user: AuthUser) -> dict:
     fam, mes, novo = user.familia_id, p.data[:7], aviso["tipo"] == "novo"
     aviso = {**aviso, "valor": round(p.valor, 2)}
-    contas = contas_em_volta(fam, mes)
+    contas = contas_em_volta(fam, mes, eh_aviso_de_fatura(aviso))
     if p.conta_id:
         conta = next((c for c in contas if c["id"] == p.conta_id), None)
         if not conta:

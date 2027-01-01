@@ -8,7 +8,8 @@ from pymongo.errors import DuplicateKeyError
 from ia_compras.mongo_client import get_sync_db
 from ia_financeiro.boletos_contas import aplicar_boleto, contas_em_volta, dar_baixa
 from ia_financeiro.boletos_regras import (
-    conta_do_boleto_novo, conta_do_pagamento, emissor_norm, id_do_aviso, inicio_da_janela, parecida)
+    conta_do_boleto_novo, conta_do_pagamento, eh_aviso_de_fatura, emissor_norm, fatura_paga, id_do_aviso,
+    inicio_da_janela, parecida)
 from ia_financeiro.contas_detalhe import detalhes
 
 
@@ -55,6 +56,8 @@ def receber(familia_id: str, usuario_id: str, quem: str, tipo: str, emissor: str
 
 def _decidir(aviso: dict) -> dict:
     fam, hoje, valor = aviso["familia_id"], aviso["dia"], aviso["valor"]
+    if eh_aviso_de_fatura(aviso):
+        return _decidir_fatura(aviso)
     contas = contas_em_volta(fam, hoje[:7])
     nomes = nomes_aprendidos(fam, aviso["emissor"])
     if len(nomes) != 1:
@@ -81,6 +84,17 @@ def _decidir(aviso: dict) -> dict:
         return _perguntar(aviso, contas, nome, "outro_boleto")
     aplicar_boleto(fam, conta, aviso)
     return {"status": "aplicado", "conta": conta["nome"], "mes": conta["mes"]}
+
+
+def _decidir_fatura(aviso: dict) -> dict:
+    fam, valor, dia = aviso["familia_id"], aviso["valor"], aviso["dia"]
+    faturas = contas_em_volta(fam, dia[:7], faturas=True)
+    fatura, situacao = fatura_paga(faturas, valor)
+    if situacao == "escolher":
+        return _perguntar(aviso, faturas, None, "qual_fatura")
+    if situacao == "pagar" and dar_baixa(fam, fatura, valor, aviso["usuario_id"], dia, aviso["quem"]):
+        return {"status": "aplicado", "conta": fatura["nome"], "mes": fatura["mes"]}
+    return {"status": "ja_paga"}
 
 
 def _perguntar(aviso: dict, contas: list, sugerida, motivo: str) -> dict:

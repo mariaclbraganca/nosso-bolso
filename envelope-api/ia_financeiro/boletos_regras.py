@@ -2,12 +2,16 @@
 Regras dos avisos de boleto do Nubank (sem banco, só decisão):
 - "Você tem um novo boleto": conta a pagar no mês em que vence.
 - "Boleto pago com sucesso": baixa da conta que já existe, sem outro gasto.
+- "Recebemos seu pagamento": baixa da fatura do cartão de valor igual.
 O aviso não traz o vencimento: vale o dia de sempre da conta.
 """
 import hashlib
 from datetime import date, timedelta
 
 from fixos_regras import mes_somado, sem_acento
+
+# O aviso da fatura não diz de qual cartão é; o app manda sempre este nome.
+EMISSOR_FATURA = "Fatura do cartão Nubank"
 
 # O mesmo aviso relido (ou em dois celulares) não conta de novo.
 JANELA_DIAS = {"novo": 20, "pago": 10}
@@ -74,3 +78,17 @@ def conta_do_pagamento(contas: list, nome: str, valor: float, hoje: str, com_bol
     if not any(c["pago"] and c["mes"] == hoje[:7] for c in minhas) and abertas:
         return abertas[0], "pagar"
     return None, "escolher"
+
+
+def eh_aviso_de_fatura(aviso: dict) -> bool:
+    return aviso["tipo"] == "pago" and emissor_norm(aviso["emissor"]) == emissor_norm(EMISSOR_FATURA)
+
+
+def fatura_paga(faturas: list, valor: float):
+    """(fatura, situação), como em conta_do_pagamento. Só o valor igual identifica
+    a fatura: adiantamento ou valor diferente, a pessoa decide."""
+    iguais = [c for c in faturas if abs(float(c["valor"]) - valor) < 0.005]
+    abertas = [c for c in iguais if not c["pago"]]
+    if len(abertas) == 1:
+        return abertas[0], "pagar"
+    return None, "ja_paga" if iguais and not abertas else "escolher"
