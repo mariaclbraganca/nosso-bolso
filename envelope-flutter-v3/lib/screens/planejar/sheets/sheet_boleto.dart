@@ -6,6 +6,7 @@ import '../../../core/plano/plano_mensal.dart';
 import '../../../core/providers/contas_provider.dart';
 import '../../../core/providers/fixos_provider.dart';
 import '../../../core/providers/plano_mensal_provider.dart';
+import '../../../core/services/boleto_nubank.dart' show emissorFatura;
 import '../../../core/utils/moeda.dart';
 import '../../../ui/components/nb_components.dart';
 import '../../../ui/theme/nb_theme.dart';
@@ -29,7 +30,7 @@ typedef _Opcao = ({String id, String nome, String vencimento});
 
 class _SheetBoletoState extends ConsumerState<SheetBoleto> {
   late final _a = widget.aviso;
-  late final bool _pago = _a['tipo'] == 'pago';
+  late final bool _pago = _a['tipo'] == 'pago', _fatura = _a['emissor'] == emissorFatura;
   final _nome = TextEditingController();
   late final _valor = TextEditingController(text: textoDoValor((_a['valor'] as num).toDouble()));
   late String? _contaId = _a['conta_id'] as String?;
@@ -48,7 +49,7 @@ class _SheetBoletoState extends ConsumerState<SheetBoleto> {
     final base = (_a['dia'] as String).substring(0, 7);
     return [
       for (final m in [if (_pago) somarMeses(base, -1), base, somarMeses(base, 1)])
-        for (final c in contasDoPlano(ref.watch(fixosDoMesProvider(m)), ref.watch(contasMesProvider(m)).valueOrNull ?? const [], const {}))
+        for (final c in _contas(ref.watch(fixosDoMesProvider(m)), ref.watch(contasMesProvider(m)).valueOrNull ?? const []))
           if (c['pago'] != true)
             (
               id: c['origem'] == 'fixo' ? c['id'] as String : idMongo(c),
@@ -57,6 +58,10 @@ class _SheetBoletoState extends ConsumerState<SheetBoleto> {
             ),
     ];
   }
+
+  /// Pagamento de fatura só pode ser de uma fatura; boleto, só das outras contas.
+  List<Map<String, dynamic>> _contas(List<Map<String, dynamic>> fixos, List<Map<String, dynamic>> boletos) =>
+      _fatura ? juntarContas(fixos, boletos).where(ehContaDeFatura).toList() : contasDoPlano(fixos, boletos, const {});
 
   Future<void> _escolherData() async {
     final hoje = DateTime.parse(_a['dia'] as String);
@@ -129,7 +134,7 @@ class _SheetBoletoState extends ConsumerState<SheetBoleto> {
         ),
         if (!_pago)
           Text(sel == null ? 'O aviso não traz a data. Veja no boleto.' : 'O aviso não traz a data. Este é o dia de sempre desta conta.', style: NBText.legenda),
-        SwitchListTile(
+        if (!_fatura) SwitchListTile(
           contentPadding: EdgeInsets.zero,
           value: _lembrar,
           onChanged: (v) => setState(() => _lembrar = v),

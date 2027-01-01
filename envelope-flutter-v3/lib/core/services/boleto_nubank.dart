@@ -1,8 +1,8 @@
 import '../utils/moeda.dart';
 import 'envio_captura.dart';
 
-/// Aviso de boleto do Nubank: novo (conta a pagar) ou pago (baixa na conta).
-/// Nenhum dos dois é compra: não passam pela fila de compras sem categoria.
+/// Aviso do Nubank: boleto novo (conta a pagar), boleto pago ou fatura paga
+/// (baixa na conta). Nenhum deles é compra: não passam pela fila de compras sem categoria.
 typedef AvisoBoleto = ({String tipo, String emissor, double valor});
 
 // "Você tem um novo boleto" + "EMPRESA S/A - R$ 683,94"
@@ -13,6 +13,12 @@ final _pago = RegExp(
   caseSensitive: false,
   dotAll: true,
 );
+
+/// O aviso da fatura não diz de qual cartão é: o servidor acha pelo valor.
+/// O mesmo nome está no servidor (`boletos_regras.py`).
+const emissorFatura = 'Fatura do cartão Nubank';
+// "Recebemos seu pagamento no valor de R$ 1.234,56. Obrigado!"
+final _fatura = RegExp(r'recebemos\s+(?:o\s+)?seu pagamento\s+no valor de\s+R\$\s*([\d.]*\d,\d{2})', caseSensitive: false);
 
 /// Lê o texto da notificação. Null = não é aviso de boleto.
 AvisoBoleto? lerAvisoBoleto(String texto) {
@@ -26,6 +32,8 @@ AvisoBoleto? lerAvisoBoleto(String texto) {
   if (n != null) return montar('novo', n.group(1), n.group(2));
   final p = _pago.firstMatch(texto);
   if (p != null) return montar('pago', p.group(2), p.group(1));
+  final f = _fatura.firstMatch(texto);
+  if (f != null && !texto.toLowerCase().contains('empréstimo')) return montar('pago', emissorFatura, f.group(1));
   return null;
 }
 
