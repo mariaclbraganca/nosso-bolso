@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/cuidar/horarios.dart';
 import '../../core/providers/afazeres_provider.dart';
+import '../../core/providers/guia_provider.dart' show PassoGuia, guiaProvider, horaDita;
 import '../../ui/theme/nb_theme.dart';
 import '../../ui/unicorn/unicorn.dart';
 import '../cuidar/pecas/tela_simples.dart';
@@ -18,18 +19,20 @@ import 'pecas_afazeres.dart';
     );
 
 /// Tudo à vista: o de hoje primeiro, depois os próximos dias.
-class ListaAba extends StatelessWidget {
+class ListaAba extends ConsumerWidget {
   const ListaAba(this.a, this.hoje, {super.key, required this.fala});
   final Afazeres a;
   final DateTime hoje;
   final String fala;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final noGuia = [if (ref.watch(afazeresNoGuiaProvider)) for (final p in ref.watch(guiaProvider)?.passos ?? const <PassoGuia>[]) if (p.afazer.isNotEmpty) '${p.titulo}, ${horaDita(p.inicio)}'];
     final l = a.doDia(hoje), primeiro = [for (final x in l) if (x.importante) x], depois = [for (final x in l) if (!x.importante) x], amanha = somaDias(hoje, 1);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const AnotarRapido(),
       FalaPequena(UnicornType.happy, fala),
+      if (noGuia.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('No seu guia: ${noGuia.join('; ')}.', style: apoio)),
       GrupoAfazeres('De antes', a.deAntes(hoje), fim: BotaoLargo('Decidir uma por vez', onTap: () => abrirColorida(context, const DeAntesTela()))),
       GrupoAfazeres('Primeiro isto', primeiro),
       GrupoAfazeres(primeiro.isEmpty ? 'Para hoje' : 'Depois, se der', depois),

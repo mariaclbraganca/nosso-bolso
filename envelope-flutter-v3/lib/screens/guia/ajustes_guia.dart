@@ -10,6 +10,7 @@ import '../../ui/unicorn/unicorn.dart';
 import '../cuidar/pecas/folha.dart' show CampoHora;
 import '../cuidar/pecas/tela_simples.dart';
 import '../sheets/comum.dart' show avisar;
+import 'afazeres_guia.dart';
 import 'estudos_guia.dart';
 import 'passo_agora.dart';
 import 'servicos/montar_servicos.dart';
@@ -24,6 +25,7 @@ class AjustesGuia extends ConsumerWidget {
       if (r.servicos) Atalho('casa', 'Trabalho, aula e casa', 'O que você faz e em quais dias', onTap: () => abrirTela(context, const MontarServicos(ajuste: true)))
       else Atalho('livro', 'Estudos', r.materias.isEmpty ? 'Escolher o que estudar' : 'O que estudar em cada dia', onTap: () => abrirTela(context, const EstudosTela())),
       Atalho('sino', 'Avisos e água', r.avisa ? 'Ligados. Escolha quais' : 'Desligados', onTap: () => abrirTela(context, const AvisosGuiaTela())),
+      if (r.pronta) Atalho('ok', 'Afazeres no guia', r.afazeresNoGuia ? 'Um por vez, nos horários livres' : 'Só na lista', onTap: () => abrirTela(context, const AfazeresNoGuiaTela())),
       CartaoCuidar(titulo: 'Seus horários', filhos: [HorariosGuia(r)]),
       if (deita > metaDeDormir && !r.servicos)
         CartaoCuidar(titulo: 'Dormir mais cedo, aos poucos', cor: NBColors.lavandaClara, filhos: [

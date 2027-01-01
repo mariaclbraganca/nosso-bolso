@@ -13,13 +13,16 @@ const tiposDeAviso = {
 };
 
 class PassoGuia {
-  const PassoGuia(this.chave, this.inicio, this.minutos, this.tipo, this.quem, this.titulo, this.texto);
+  const PassoGuia(this.chave, this.inicio, this.minutos, this.tipo, this.quem, this.titulo, this.texto, {this.afazer = ''});
   final String chave, tipo;
   final int inicio, minutos;
 
   /// O mascote responsável, pelo nome.
   final String quem;
   final String titulo, texto;
+
+  /// A chave do afazer que entrou neste horário livre; vazio nos outros passos.
+  final String afazer;
   int get fim => inicio + minutos;
   bool get refeicao => tipo == 'comer';
   bool get estudo => tipo == 'estudo';

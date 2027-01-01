@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../afazeres/afazeres.dart';
 import '../cuidar/horarios.dart';
+import '../guia/rotina.dart';
 import '../services/avisos_viver_service.dart';
 import '../services/mascote_aviso.dart';
 import '../services/sino_familia.dart';
@@ -83,11 +84,17 @@ final vesperaProvider = Provider<int?>((ref) {
   return e.lido ? (e.secao('ajudas')['vespera'] as num?)?.toInt() ?? horaDaVespera : null;
 });
 
+final _rotinaProvider = Provider<Rotina>((ref) => Rotina(ref.watch(estadoCuidarProvider).secao('rotina')));
+final afazeresNoGuiaProvider = Provider<bool>((ref) => ref.watch(_rotinaProvider).afazeresNoGuia);
+
+/// Quem usa o guia responde no passo da noite, e este aviso se cala.
+final vesperaNoGuiaProvider = Provider<bool>((ref) => ref.watch(_rotinaProvider).vesperaNoGuia);
+
 /// O aviso não diz o que está anotado: pode aparecer na tela bloqueada.
 final vigiaVesperaProvider = Provider<void>((ref) {
-  final h = ref.watch(vesperaProvider);
+  final h = ref.watch(vesperaProvider), noGuia = ref.watch(vesperaNoGuiaProvider);
   if (h == null) return;
-  if (h == 0) {
+  if (h == 0 || noGuia) {
     AvisosViver.desmarcar(AvisosViver.vespera);
     return;
   }

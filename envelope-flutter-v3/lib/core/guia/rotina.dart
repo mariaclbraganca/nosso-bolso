@@ -48,6 +48,11 @@ class Rotina {
       ];
 
   bool get bicicletaNoSabado => m['bike_sab'] == true;
+  /// Guardar um tempo para os afazeres do dia; quem montou o guia já começa com isto.
+  bool get afazeresNoGuia => pronta && m['afazeres'] != false;
+
+  /// A pergunta sobre amanhã vem no último passo da noite: um aviso só.
+  bool get vesperaNoGuia => afazeresNoGuia && avisa && !desligados.contains('noite');
   bool get avisa => pronta && m['avisos'] != false;
   Set<String> get desligados => {for (final x in (m['off'] as List?) ?? const []) '$x'};
   int get agua => const [60, 90, 120].contains(m['agua']) ? m['agua'] as int : 90;

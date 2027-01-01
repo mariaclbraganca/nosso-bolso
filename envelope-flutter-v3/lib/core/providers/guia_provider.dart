@@ -5,11 +5,13 @@ import '../cuidar/horarios.dart' show horaTexto;
 import '../cuidar/plano_alimentar/em_casa.dart';
 import '../cuidar/plano_alimentar/montar.dart';
 import '../cuidar/plano_alimentar/trocas.dart' show trocas;
+import '../guia/encaixe_afazeres.dart';
 import '../guia/passos_guia.dart';
 import '../guia/rotina.dart';
 import '../guia/servicos.dart';
 import '../reuniao/quando_reuniao.dart';
 import '../viver/seu_dia.dart' show contasDeHoje, MeuDia;
+import 'afazeres_provider.dart' show Afazer, afazeresProvider;
 import 'comida_provider.dart';
 import 'cuidar_provider.dart';
 import 'extra_provider.dart';
@@ -19,6 +21,7 @@ import 'reuniao_provider.dart' show reuniaoProvider;
 import 'seu_dia_provider.dart' show contasDoMesTodasProvider;
 import 'treino_provider.dart';
 
+export '../guia/encaixe_afazeres.dart';
 export '../guia/passos_guia.dart';
 export '../guia/rotina.dart';
 export '../guia/servicos.dart';
@@ -58,7 +61,9 @@ class PratoGuia {
 }
 
 class EstadoGuia {
-  EstadoGuia({required this.r, required this.d, required this.dia, required this.minuto, required this.x, required this.pratos, required this.plano}) : passos = passosDoDia(r, dia, d: d, x: x);
+  EstadoGuia({required this.r, required this.d, required this.dia, required this.minuto, required this.x, required this.pratos, required this.plano, this.afazeres = const [], String Function(Afazer x)? comQuem}) : base = passosDoDia(r, dia, d: d, x: x) {
+    passos = comAfazeres(r, dia, base, afazeres, d: d, minuto: minuto, comQuem: comQuem);
+  }
   final Rotina r;
 
   /// O que a pessoa marcou, mais o que os outros módulos já sabem.
@@ -68,7 +73,14 @@ class EstadoGuia {
   final DadosGuia x;
   final Map<String, PratoGuia> pratos;
   final MeuPlano? plano;
-  final List<PassoGuia> passos;
+
+  /// Os do dia, ainda por fazer.
+  final List<Afazer> afazeres;
+
+  /// O dia sem os afazeres, e o dia já com eles nos horários livres.
+  final List<PassoGuia> base;
+  late final List<PassoGuia> passos;
+  List<Afazer> get foraDoGuia => [for (final x in afazeres) if (!passos.any((p) => p.afazer == x.chave)) x];
   late final PassoGuia? agora = passoDeAgora(passos, d, minuto);
   PassoGuia? get depois {
     final a = agora;
@@ -106,9 +118,9 @@ final guiaProvider = Provider<EstadoGuia?>((ref) {
   if (((hoje['treinos'] as List?) ?? const []).isNotEmpty && !d.acabou('mexer')) d = d.terminar('mexer', 'fez');
 
   final pratos = <String, PratoGuia>{for (final k in refeicaoDoGuia.keys) if (!emJejum) if (_prato(plano, k, d, util: util) case final p?) k: p};
-  final reuniao = ref.watch(reuniaoProvider).valueOrNull;
+  final reuniao = ref.watch(reuniaoProvider).valueOrNull, lista = ref.watch(afazeresProvider).valueOrNull;
   return EstadoGuia(
-    r: r, d: d, dia: dia, minuto: minutoDoGuia(agora), pratos: pratos, plano: plano,
+    r: r, d: d, dia: dia, minuto: minutoDoGuia(agora), pratos: pratos, plano: plano, afazeres: lista?.doDia(dia) ?? const [], comQuem: lista?.comQuem,
     x: dadosDoTreino(treino, d,
         comidas: {for (final e in pratos.entries) e.key: e.value.nome},
         pausa: ref.watch(extraProvider).valueOrNull?.titulo ?? '',

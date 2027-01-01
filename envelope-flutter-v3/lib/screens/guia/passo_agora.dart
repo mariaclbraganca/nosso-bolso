@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/cuidar/exercicio/escolha_treino.dart' show jeitosDeChegar;
+import '../../core/guia/avisos_guia.dart' show passoDaVespera;
 import '../../core/providers/extra_provider.dart';
 import '../../core/providers/guia_provider.dart';
 import '../../core/services/app_navigator.dart';
@@ -15,6 +16,8 @@ import '../mente/calma.dart';
 import '../mente/preocupacao.dart';
 import '../reuniao/inicio_reuniao.dart';
 import '../sheets/comum.dart' show avisar;
+import 'afazeres_guia.dart';
+import 'passo_afazer.dart';
 import 'passo_comida.dart';
 import 'passo_estudo.dart';
 import 'servicos/passo_servicos.dart';
@@ -81,7 +84,8 @@ class PassoAgora extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final abre = _abre(context, ref), prato = e.pratos[p.chave == 'cozinha' ? 'alm' : p.chave], so5 = e.d.so5 == p.chave, cedo = p.inicio > e.minuto + 5;
+    if (p.afazer.isNotEmpty) return PassoAfazer(e, p);
+    final vespera = e.r.afazeresNoGuia && passoDaVespera.contains(p.chave), abre = _abre(context, ref), prato = e.pratos[p.chave == 'cozinha' ? 'alm' : p.chave], so5 = e.d.so5 == p.chave, cedo = p.inicio > e.minuto + 5;
     return CartaoCuidar(filhos: [
       Text(cedo ? 'A próxima coisa, às ${horaDita(p.inicio)}' : 'Agora, ${horaDita(p.inicio)}', textAlign: TextAlign.center, style: apoio),
       const SizedBox(height: 8),
@@ -100,8 +104,9 @@ class PassoAgora extends ConsumerWidget {
         if (!e.r.servicos && e.x.podeBicicleta && p.titulo != 'Bicicleta') LinkCuidar(e.d.bike ? 'Hoje sem bicicleta' : 'Quero pedalar também', onTap: () => ref.mudarGuia((d) => d.mudar('bike', !d.bike))),
       ],
       const SizedBox(height: 6),
-      if (abre != null) BotaoLargo(abre.$1, tipo: TipoBotao.principal, onTap: abre.$2),
-      if (p.chave != 'como') BotaoLargo(rotulosDoFim[p.chave] ?? (p.refeicao ? 'Comi' : 'Fiz'), tipo: abre == null ? TipoBotao.principal : TipoBotao.contorno, onTap: () => _fez(ref)),
+      if (vespera) BotaoLargo('Anotar o dia de amanhã', tipo: TipoBotao.principal, onTap: () => anotarAmanha(context, ref, e, p)),
+      if (abre != null) BotaoLargo(abre.$1, tipo: vespera ? TipoBotao.contorno : TipoBotao.principal, onTap: abre.$2),
+      if (p.chave != 'como') BotaoLargo(rotulosDoFim[p.chave] ?? (p.refeicao ? 'Comi' : 'Fiz'), tipo: abre == null && !vespera ? TipoBotao.principal : TipoBotao.contorno, onTap: () => _fez(ref)),
       if (custaComecar.contains(p.chave) && !so5) BotaoLargo('Não consigo começar', onTap: () => avisar('Começar é a parte mais difícil. Só 5 minutos.', desfazer: ref.mudarGuia((d) => d.mudar('so5', p.chave)))),
       if (!const ['deitar', 'sair', 'volta', 'reuniao', 'servico', 'venda', 'aula', 'como'].contains(p.chave)) BotaoLargo('Daqui a 15 minutos', onTap: () => _adiar(ref)),
       if (p.chave != 'como') LinkCuidar('Hoje não', onTap: () => _hojeNao(ref)),

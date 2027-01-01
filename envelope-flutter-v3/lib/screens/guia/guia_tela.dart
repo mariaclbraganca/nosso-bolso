@@ -5,7 +5,9 @@ import '../../core/providers/relogio_provider.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../../ui/unicorn/unicorn.dart';
+import '../afazeres/afazeres_tela.dart' show abrirAfazeres;
 import '../cuidar/pecas/tela_simples.dart';
+import 'afazeres_guia.dart';
 import 'ajustes_guia.dart';
 import 'dia_inteiro.dart';
 import 'montar_guia.dart';
@@ -60,21 +62,23 @@ class GuiaTela extends ConsumerWidget {
           Text('${e.feitos == 0 ? 'Hoje foi dia de descansar.' : 'Você fez ${e.feitos} ${e.feitos == 1 ? 'coisa' : 'coisas'}.'} O que ficou não vira dívida: amanhã começa do zero.', style: NBText.corpo),
         ]),
       ] else ...[
-        PassoAgora(e, p, key: ValueKey('${p.chave}${e.dia}')),
+        PassoAgora(e, p, key: ValueKey('${p.chave}${p.afazer}${e.dia}')),
         if (d != null) Text('Depois: ${d.titulo}, às ${horaDita(d.inicio)}', textAlign: TextAlign.center, style: forte),
         const SizedBox(height: 10),
         PontosDePasso(e.passos.indexWhere((x) => x.chave == p.chave), e.passos.length),
         const SizedBox(height: 6),
+        ServicoDoDia(e),
         if (e.r.servicos) BotaoLargo('Me chamaram agora', onTap: () => abrirTela(context, const MudouDia())),
         if (e.d.leve)
           CartaoCuidar(titulo: 'Dia leve ligado', cor: NBColors.ambarClaro, filhos: [
-            Text(e.r.servicos ? 'Tudo mais curto. Comer e descansar ficam iguais.' : 'Exercício de 5 minutos e estudo de 15. O resto igual.', style: NBText.corpo),
+            Text('${e.r.servicos ? 'Tudo mais curto. Comer e descansar ficam iguais.' : 'Exercício de 5 minutos e estudo de 15. O resto igual.'}${e.r.afazeresNoGuia && e.afazeres.isNotEmpty ? ' Só um afazer, o mais importante. Os outros esperam na lista.' : ''}', style: NBText.corpo),
             BotaoLargo('Voltar ao dia normal', onTap: () => ref.mudarGuia((x) => x.mudar('leve', false))),
           ])
         else
           BotaoLargo('Hoje estou com muito cansaço', onTap: () => ref.mudarGuia((x) => x.mudar('leve', true))),
       ],
       BotaoLargo('Ver o dia inteiro', onTap: () => abrirTela(context, const DiaInteiro())),
+      BotaoLargo('Ver a lista de afazeres', onTap: () => abrirAfazeres(context)),
       if (e.r.servicos) Atalho('estrela', 'Trabalho, metas e família', 'Fotos com prazo, mensagens e acordar cedo', onTap: () => abrirTela(context, const ServicosTela())),
       LinkCuidar('Mudar horários, estudos e avisos', onTap: () => abrirTela(context, const AjustesGuia())),
     ]);

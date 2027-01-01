@@ -1,3 +1,4 @@
+import 'dart:ui' show VoidCallback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/cuidar/horarios.dart';
 import '../../core/providers/afazeres_provider.dart';
@@ -33,29 +34,35 @@ extension AcoesAfazeres on WidgetRef {
   AfazeresNotifier get _n => read(afazeresProvider.notifier);
   Afazeres get _a => read(afazeresProvider).valueOrNull ?? Afazeres(const {});
 
-  Future<bool> _estado(Afazer antes, Afazer novo, String fala) {
+  /// [junto]: o que mais volta, quando a pessoa desfaz ou quando não guardou.
+  Future<bool> _estado(Afazer antes, Afazer novo, String fala, {VoidCallback? junto}) async {
     final r = firme;
     final envio = _envia(() => r._n.mudarEstado([novo]));
-    avisar(fala, desfazer: () => tentar(() => r._n.mudarEstado([antes])));
-    return envio;
+    avisar(fala, desfazer: () {
+      junto?.call();
+      tentar(() => r._n.mudarEstado([antes]));
+    });
+    final ok = await envio;
+    if (!ok) junto?.call();
+    return ok;
   }
 
   /// [em]: o dia em que foi feito, quando não foi hoje.
-  Future<void> darBaixa(Afazer x, {DateTime? em}) async {
+  Future<void> darBaixa(Afazer x, {DateTime? em, String? fala, VoidCallback? junto}) async {
     final hoje = read(hojeProvider), antes = _a.sequencia;
     if (x.feito) {
       await _estado(x, x.fazerEm(hoje), 'Voltou para hoje.');
       return;
     }
     final novo = x.feitoEm(em ?? hoje), depois = _a.com([novo]).sequencia;
-    final ok = await _estado(x, novo, depois > antes ? 'Feito! Sua sequência tem ${quantos(depois, 'dia', 'dias')}.' : 'Feito: ${minuscula(x.texto)}.');
+    final ok = await _estado(x, novo, junto: junto, fala ?? (depois > antes ? 'Feito! Sua sequência tem ${quantos(depois, 'dia', 'dias')}.' : 'Feito: ${minuscula(x.texto)}.'));
     final c = navigatorKey.currentContext;
     if (ok && depois > antes && marcos.contains(depois) && c != null && c.mounted) mostrarFesta(c, depois);
   }
 
-  void levarPara(Afazer x, DateTime? dia) {
+  void levarPara(Afazer x, DateTime? dia, {VoidCallback? junto}) {
     final hoje = read(hojeProvider), novo = _a.comLimite([x.fazerEm(dia)]).single;
-    _estado(x, novo, dia == hoje ? 'Entrou no dia de hoje.' : dia == null ? 'Guardado, sem data.' : 'Ficou para ${minuscula(nomeDoDia(dia, hoje))}. Sem problema.');
+    _estado(x, novo, junto: junto, dia == hoje ? 'Entrou no dia de hoje.' : dia == null ? 'Guardado, sem data.' : 'Ficou para ${minuscula(nomeDoDia(dia, hoje))}. Sem problema.');
   }
 
   void deixarPraLa(Afazer x) => _estado(x, x.com(situacao: Situacao.l, em: () => read(hojeProvider)), 'Certo, saiu da lista.');

@@ -7,6 +7,8 @@ import 'servicos.dart';
 
 typedef AvisoGuia = ({int minuto, String quem, String titulo, String texto, bool discreto});
 
+/// O passo da noite que também pergunta como vai ser amanhã.
+const passoDaVespera = {'cabeca', 'amanha'};
 const _semAviso = {'livre', 'banho', 'reuniao', 'bike'}; // a reunião tem o alarme dela
 
 /// Só acordado, sem interromper os descansos e parando 2 horas antes de dormir.
@@ -28,7 +30,7 @@ List<int> horasDeAgua(Rotina r, bool util, {bool aula = false}) {
 
 List<AvisoGuia> avisosDoDia(Rotina r, DateTime dia, List<PassoGuia> passos, {DiaGuia d = const DiaGuia()}) {
   if (!r.avisa) return const [];
-  final off = r.desligados, l = [for (final p in passos) if (!_semAviso.contains(p.chave) && !d.acabou(p.chave) && !off.contains(p.tipo)) p];
+  final off = r.desligados, l = [for (final p in passos) if (!_semAviso.contains(p.chave) && p.afazer.isEmpty && !d.acabou(p.chave) && !off.contains(p.tipo)) p];
   final agua = off.contains('agua') ? const <int>[] : horasDeAgua(r, r.fora && !r.servicos && dia.weekday <= DateTime.friday, aula: r.servicos && passos.any((p) => p.chave == 'aula'));
   final junto = <String>{}, so = <int>[];
   for (final m in agua) {
@@ -37,7 +39,7 @@ List<AvisoGuia> avisosDoDia(Rotina r, DateTime dia, List<PassoGuia> passos, {Dia
   }
   return [
     for (final p in l)
-      (minuto: p.inicio, quem: p.quem, titulo: p.titulo, texto: '${p.texto}${junto.contains(p.chave) && p.chave != 'bom' && !p.texto.toLowerCase().contains('água') ? ' Aproveite e beba água.' : ''}', discreto: p.tipo == 'pausa' || p.tipo == 'conta' || p.chave == 'cabeca'),
+      (minuto: p.inicio, quem: p.quem, titulo: p.titulo, texto: '${r.vesperaNoGuia && passoDaVespera.contains(p.chave) ? 'Anote o dia de amanhã e descanse a cabeça.' : p.texto}${junto.contains(p.chave) && p.chave != 'bom' && !p.texto.toLowerCase().contains('água') ? ' Aproveite e beba água.' : ''}', discreto: p.tipo == 'pausa' || p.tipo == 'conta' || p.chave == 'cabeca'),
     for (final m in so) (minuto: m, quem: 'raposa', titulo: 'Hora da água', texto: 'Um copo e a gente segue o dia.', discreto: false),
   ]..sort((a, b) => a.minuto.compareTo(b.minuto));
 }
