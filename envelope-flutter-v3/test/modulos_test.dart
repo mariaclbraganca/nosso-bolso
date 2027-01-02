@@ -58,14 +58,14 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.text('Olá, Ana'), findsOneWidget);
     expect(find.text('Como está o seu dia?'), findsOneWidget);
-    expect(find.text('Cuidando da mente'), findsOneWidget);
-    expect(find.text('Lazer e sonhos'), findsOneWidget);
+    expect(find.text('Jardim da Calma'), findsOneWidget);
+    expect(find.text('Torre dos Sonhos'), findsOneWidget);
     expect(find.text(brl(2666)), findsOneWidget);
     expect(find.text('Compras a confirmar'), findsOneWidget);
     expect(find.text('2 de 5 grupos'), findsOneWidget);
     expect(find.text('hora de comer'), findsOneWidget);
     expect(find.text('vamos nos conhecer?'), findsOneWidget);
-    await t.tap(find.text('Alimentação e jejum'));
+    await t.tap(find.text('Cozinha da Raposinha'));
     expect(escolhido, Modulo.alimentacao);
   });
 

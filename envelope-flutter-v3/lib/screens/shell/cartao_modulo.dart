@@ -1,5 +1,8 @@
 part of 'escolha_modulo_screen.dart';
 
+/// Uma palavra sobre o treino de hoje, para a lista e para a placa do castelo.
+String resumoDoTreino(MeuTreino? m) => _resumoTreino(m);
+
 String _resumoTreino(MeuTreino? m) => m == null
     ? '—'
     : !m.perfil.conversou

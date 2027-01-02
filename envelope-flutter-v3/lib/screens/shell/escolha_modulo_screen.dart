@@ -31,8 +31,11 @@ part 'cartao_modulo.dart';
 
 /// Tela inicial: os três módulos com um resumo de cada.
 class EscolhaModuloScreen extends ConsumerWidget {
-  const EscolhaModuloScreen({super.key, required this.onEscolher});
+  const EscolhaModuloScreen({super.key, required this.onEscolher, this.onVerMapa});
   final ValueChanged<Modulo> onEscolher;
+
+  /// Volta para o mapa da Vila. Sem ele, a lista é a tela inicial.
+  final VoidCallback? onVerMapa;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,6 +65,7 @@ class EscolhaModuloScreen extends ConsumerWidget {
             const SizedBox(height: 2),
             Text('${data[0].toUpperCase()}${data.substring(1)}', style: NBText.legenda),
             const SizedBox(height: NBSpacing.l),
+            if (onVerMapa != null) ...[BotaoSecundario(rotulo: 'Ver o mapa da Vila', onPressed: onVerMapa!), const SizedBox(height: NBSpacing.m)],
             const DaCasaAgora(),
             const AfazeresInicio(),
             // Quem montou o guia segue por ele; os outros respondem como está o dia.
@@ -84,12 +88,12 @@ class EscolhaModuloScreen extends ConsumerWidget {
             ),
             const SizedBox(height: NBSpacing.m),
             _CartaoModulo(
-              titulo: 'Alimentação e jejum',
+              titulo: 'Cozinha da Raposinha',
               icone: Icons.restaurant_outlined,
               cor: NBColors.lavanda,
               fundo: NBColors.lavandaClara,
               linhas: [
-                ('No prato hoje', comida == null || !comida.eu.feita ? 'vamos começar?' : '${comida.gruposHoje.length} de 5 grupos'),
+                ('Alimentação e jejum: no prato hoje', comida == null || !comida.eu.feita ? 'vamos começar?' : '${comida.gruposHoje.length} de 5 grupos'),
                 if (jejum != null && !jejum.fechado) ('Jejum', jejum.ativo == null ? 'hora de comer' : 'há ${horasMinutos(agora.difference(jejum.ativo!.inicio))}'),
               ],
               onTap: () => onEscolher(Modulo.alimentacao),
@@ -105,7 +109,7 @@ class EscolhaModuloScreen extends ConsumerWidget {
             ),
             const SizedBox(height: NBSpacing.m),
             _CartaoModulo(
-              titulo: 'Cuidando da mente',
+              titulo: 'Jardim da Calma',
               icone: Icons.favorite_outline_rounded,
               cor: NBColors.reserva,
               fundo: NBColors.reservaClaro,
@@ -114,11 +118,11 @@ class EscolhaModuloScreen extends ConsumerWidget {
             ),
             const SizedBox(height: NBSpacing.m),
             _CartaoModulo(
-              titulo: 'Lazer e sonhos',
+              titulo: 'Torre dos Sonhos',
               icone: Icons.wb_sunny_outlined,
               cor: NBColors.ambarTexto,
               fundo: NBColors.ambarClaro,
-              linhas: const [('Ideias de graça e os sonhos da casa', '')],
+              linhas: const [('Lazer: ideias de graça e os sonhos da casa', '')],
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CurtirTela())),
             ),
             const SizedBox(height: NBSpacing.m),

@@ -18,7 +18,6 @@ import 'core/services/notificacao_fila_service.dart';
 import 'core/services/notification_service.dart';
 import 'screens/auth/entrar_screen.dart';
 import 'screens/auth/onboarding_pendente_screen.dart';
-import 'screens/auth/splash_unicornios.dart';
 import 'screens/shell/shell_screen.dart';
 import 'ui/acima_dos_botoes.dart';
 import 'ui/moldura_web.dart';
@@ -158,9 +157,7 @@ class _Portao extends ConsumerWidget {
                   ),
                   data: (perfil) => perfil == null || perfil['familia_id'] == null
                       ? const OnboardingPendenteScreen()
-                      : ref.watch(splashVistoProvider)
-                          ? const ShellScreen()
-                          : const SplashUnicornios(),
+                      : const ShellScreen(), // a Vila já é a apresentação: sem espera na abertura
                 );
           },
         );

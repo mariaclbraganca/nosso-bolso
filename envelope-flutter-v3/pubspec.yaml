@@ -1,7 +1,7 @@
 name: nosso_bolso_v3
 description: "Nosso Bolso v3 Ã¢â‚¬â€ interface papel e tinta"
 publish_to: 'none'
-version: 3.14.0+29
+version: 3.15.0+30
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -47,6 +47,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/vila/
     - assets/exercicios/
     - assets/exercicios/video/
     - assets/exercicios/close/

@@ -11,7 +11,11 @@ import '../lancar/lancar.dart';
 import '../mente/mente_screen.dart';
 import '../guia/guia_tela.dart';
 import '../reuniao/alarme_tela.dart';
-import 'escolha_modulo_screen.dart';
+import '../../core/reino/ficha.dart';
+import '../afazeres/afazeres_tela.dart';
+import '../reino/salao_tela.dart';
+import '../reino/vila_tela.dart';
+import '../viver/curtir_telas.dart';
 import '../../core/providers/aviso_pode_gastar_provider.dart';
 import '../../core/providers/cuidar_provider.dart';
 import '../../core/providers/relogio_provider.dart';
@@ -125,6 +129,30 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
 
   void _voltar() => ref.read(moduloProvider.notifier).state = null;
 
+  /// Cada castelo da Vila abre o seu módulo. Castelo novo = uma linha aqui.
+  void _abrirCastelo(Ficha f) {
+    void tela(Widget t) => navigatorKey.currentState?.push(MaterialPageRoute<void>(builder: (_) => t));
+    void modulo(Modulo m) => ref.read(moduloProvider.notifier).state = m;
+    switch (f.id) {
+      case 'bolso':
+        modulo(Modulo.financas);
+      case 'alimentacao':
+        modulo(Modulo.alimentacao);
+      case 'exercicios':
+        modulo(Modulo.exercicios);
+      case 'mente':
+        modulo(Modulo.mente);
+      case 'lazer':
+        tela(const CurtirTela());
+      case 'guia':
+        tela(const GuiaTela());
+      case 'afazeres':
+        tela(const AfazeresTela());
+      case 'familia':
+        tela(const SalaoTela());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final modulo = ref.watch(moduloProvider);
@@ -142,7 +170,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       },
       child: AvisoVersaoNova(
         child: switch (modulo) {
-          null => EscolhaModuloScreen(onEscolher: (m) => ref.read(moduloProvider.notifier).state = m),
+          null => VilaTela(onAbrir: _abrirCastelo, onEscolher: (m) => ref.read(moduloProvider.notifier).state = m),
           Modulo.financas => const FinancasShell(),
           Modulo.alimentacao => const AlimentacaoShell(),
           Modulo.exercicios => const ExerciciosScreen(),
