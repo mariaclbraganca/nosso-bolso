@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/plano/cartoes.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
-
-const formasDeCompra = {'credito': 'Crédito', 'pix': 'Pix/Débito', 'va': 'Vale-alimentação'};
+import '../lancar/escolha_forma.dart';
 
 /// Edição de compra: corrigir a forma de pagamento e, no crédito, o cartão.
 class EditFormaCartao extends StatelessWidget {
@@ -27,7 +26,7 @@ class EditFormaCartao extends StatelessWidget {
       const SizedBox(height: NBSpacing.l),
       Text('FORMA DE PAGAMENTO', style: NBText.eyebrow),
       const SizedBox(height: 6),
-      Segmentado<String>(opcoes: formasDeCompra, valor: forma, onChanged: onForma),
+      SeletorForma(forma, onChanged: onForma),
       if (forma == 'credito' && cartoes.length > 1) ...[
         const SizedBox(height: NBSpacing.m),
         Text('CARTÃO', style: NBText.eyebrow),

@@ -5,41 +5,12 @@ import '../theme/nb_theme.dart';
 import 'acima_do_teclado.dart';
 
 part 'nb_barra_progresso.dart';
-part 'nb_cartao_envelope.dart';
 part 'nb_segmentado.dart';
 part 'nb_linha_previa.dart';
+part 'nb_topo_sheet.dart';
 
 
 double _num(dynamic v) => (v as num?)?.toDouble() ?? 0;
-
-/// Aba triangular do envelope (assinatura visual).
-class AbaEnvelope extends StatelessWidget {
-  const AbaEnvelope({super.key, required this.cor, this.altura = 18});
-  final Color cor;
-  final double altura;
-
-  @override
-  Widget build(BuildContext context) =>
-      SizedBox(height: altura, width: double.infinity, child: CustomPaint(painter: _AbaPainter(cor)));
-}
-
-class _AbaPainter extends CustomPainter {
-  _AbaPainter(this.cor);
-  final Color cor;
-
-  @override
-  void paint(Canvas c, Size s) {
-    final p = Path()
-      ..moveTo(0, 0)
-      ..lineTo(s.width / 2, s.height * 0.95)
-      ..lineTo(s.width, 0)
-      ..close();
-    c.drawPath(p, Paint()..color = cor);
-  }
-
-  @override
-  bool shouldRepaint(_AbaPainter o) => o.cor != cor;
-}
 
 /// Estrela de 4 pontas âmbar: marca tudo que vem da IA.
 class EstrelaIA extends StatelessWidget {

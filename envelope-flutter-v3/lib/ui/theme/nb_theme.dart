@@ -50,12 +50,6 @@ enum NaturezaEnvelope {
         NaturezaEnvelope.objetivo => 'Objetivo',
       };
 
-  Color get aba => switch (this) {
-        NaturezaEnvelope.consumo => NBColors.verdeClaro,
-        NaturezaEnvelope.reserva => NBColors.reservaClaro,
-        NaturezaEnvelope.objetivo => NBColors.ambarClaro,
-      };
-
   Color get forte => switch (this) {
         NaturezaEnvelope.consumo => NBColors.verde,
         NaturezaEnvelope.reserva => NBColors.reserva,

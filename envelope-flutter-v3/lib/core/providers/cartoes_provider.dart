@@ -92,9 +92,10 @@ final cartaoPorTransacaoProvider = Provider<Map<String, String>>((ref) => {
         if (c.id != null) c.id!: c.cartaoId,
     });
 
-/// Forma de uma transação para o filtro do Extrato: id do cartão, 'va' ou 'pix'.
+/// Forma de uma transação para o filtro do Extrato: id do cartão, 'va', 'dinheiro' ou 'pix'.
 String formaNoExtrato(Map<String, dynamic> t, Map<String, String> porCartao, Set<Object?> idsVa) {
   final c = porCartao[t['id']];
   if (c != null) return c;
+  if (t['forma_pagamento'] == 'dinheiro') return 'dinheiro';
   return t['forma_pagamento'] == 'va' || idsVa.contains(t['envelope_id']) ? 'va' : 'pix';
 }

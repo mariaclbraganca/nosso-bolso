@@ -119,7 +119,7 @@ class ExtratoTransacaoCard extends ConsumerWidget {
                       ],
                       if (forma != null && forma.isNotEmpty) ...[
                         const SizedBox(width: 6),
-                        SeloNB(forma.toUpperCase()),
+                        forma == 'dinheiro' ? const SeloNB('DINHEIRO', cor: NBColors.ambarTexto, fundo: NBColors.ambarClaro) : SeloNB(forma.toUpperCase()),
                       ],
                     ],
                   ),

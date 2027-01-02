@@ -125,9 +125,9 @@ Fala falaDaCompra({required LimiteMes? l, Map<String, dynamic>? envelope, requir
 }
 
 /// Depois de lançar uma receita.
-Fala falaDaReceita(double valor, String destino) => destino == 'reserva'
+Fala falaDaReceita(double valor, String destino, {bool dinheiro = false}) => destino == 'reserva'
     ? _f(UnicornType.sweet, UnicornMood.love, '${brl(valor)} guardados na reserva. Ótima decisão!')
-    : _f(UnicornType.sweet, UnicornMood.celebrate, 'Receita de ${brl(valor)} recebida! Isso reduz o que sai da reserva.');
+    : _f(UnicornType.sweet, UnicornMood.celebrate, 'Receita de ${brl(valor)} recebida${dinheiro ? ' em dinheiro' : ''}! Isso reduz o que sai da reserva.');
 
 // ── Alimentação, jejum e exercícios (só Sweet e Happy) ──────────────────
 

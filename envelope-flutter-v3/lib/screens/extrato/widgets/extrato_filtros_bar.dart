@@ -52,13 +52,14 @@ class ExtratoFiltrosBar extends ConsumerWidget {
             for (final c in ref.watch(cartoesProvider).valueOrNull ?? const [Cartao.padrao]) c.id: c.nome,
             'pix': 'Pix/Débito',
             'va': 'VA',
+            'dinheiro': 'Dinheiro',
           }.entries)
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: ChipNB(
                 rotulo: f.value,
                 selecionado: formaFiltro == f.key,
-                icone: Icon(f.key == 'pix' || f.key == 'va' ? Icons.payments_outlined : Icons.credit_card_rounded,
+                icone: Icon(const {'pix', 'va', 'dinheiro'}.contains(f.key) ? Icons.payments_outlined : Icons.credit_card_rounded,
                     size: 14, color: NBColors.tintaSuave),
                 onTap: () => onFormaChanged(formaFiltro == f.key ? null : f.key),
               ),

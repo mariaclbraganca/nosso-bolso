@@ -1,21 +1,28 @@
 part of 'nb_components.dart';
 
-/// Controle segmentado no trilho afundado.
+/// Controle segmentado no trilho afundado. Com [porLinha], quebra em fileiras.
 class Segmentado<T> extends StatelessWidget {
-  const Segmentado({super.key, required this.opcoes, required this.valor, required this.onChanged});
+  const Segmentado({super.key, required this.opcoes, required this.valor, required this.onChanged, this.porLinha});
+  final int? porLinha;
   final Map<T, String> opcoes;
   final T valor;
   final ValueChanged<T> onChanged;
 
   @override
   Widget build(BuildContext context) {
+    final todas = opcoes.entries.toList(), n = porLinha ?? todas.length;
     return Container(
-      height: 44,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: NBColors.afundado, borderRadius: BorderRadius.circular(NBRadius.campo)),
-      child: Row(
+      child: Column(children: [
+        for (var i = 0; i < todas.length; i += n) SizedBox(height: n < todas.length ? 40 : 36, child: _fileira(todas.skip(i).take(n))),
+      ]),
+    );
+  }
+
+  Widget _fileira(Iterable<MapEntry<T, String>> opcoes) => Row(
         children: [
-          for (final o in opcoes.entries)
+          for (final o in opcoes)
             Expanded(
               child: GestureDetector(
                 onTap: () => onChanged(o.key),
@@ -28,20 +35,19 @@ class Segmentado<T> extends StatelessWidget {
                     borderRadius: BorderRadius.circular(9),
                     border: o.key == valor ? Border.all(color: NBColors.linha) : null,
                   ),
-                  child: Text(
-                    o.value,
-                    style: NBText.rotulo.copyWith(
-                      fontSize: 14,
-                      color: o.key == valor ? NBColors.tinta : NBColors.tintaSuave,
+                  // Com letra grande, diminui em vez de cortar o nome.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      o.value,
+                      style: NBText.rotulo.copyWith(fontSize: 14, color: o.key == valor ? NBColors.tinta : NBColors.tintaSuave),
                     ),
                   ),
                 ),
               ),
             ),
         ],
-      ),
-    );
-  }
+      );
 }
 
 /// Chip selecionável (pílula).

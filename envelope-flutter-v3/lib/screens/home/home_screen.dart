@@ -21,7 +21,7 @@ import 'widgets/home_cabecalho.dart';
 import 'widgets/home_cartao_saldo.dart';
 import 'widgets/home_fala_time.dart';
 import 'widgets/home_jejum_chip.dart';
-import 'widgets/home_grade_envelopes.dart';
+import 'widgets/home_categorias.dart';
 import '../meta_gasto/meta_ver.dart';
 import 'widgets/home_lista_mercado.dart';
 import 'widgets/home_ritual_alarme.dart';
@@ -79,13 +79,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
 
     final envelopesAsync = ref.watch(envelopesProvider);
-    // Todos os envelopes (menos os excluídos): primeiro os com orçamento no
-    // mês, do maior para o menor; depois os sem orçamento, em ordem alfabética.
-    double plan(Map<String, dynamic> e) => ((e['valor_planejado'] as num?) ?? 0).toDouble();
-    final envelopes = ref.watch(envelopesViseisProvider).where((e) => e['deleted_at'] == null).toList()
-      ..sort((a, b) => plan(a) == 0 && plan(b) == 0
-          ? ((a['nome_envelope'] as String?) ?? '').compareTo((b['nome_envelope'] as String?) ?? '')
-          : plan(b).compareTo(plan(a)));
+    final envelopes = ref.watch(envelopesViseisProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -153,7 +147,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   rotuloAcao: 'Criar categoria',
                 )
               else
-                HomeGradeEnvelopes(envelopes: envelopes),
+                HomeCategorias(envelopes: envelopes),
             ],
           ),
         ),

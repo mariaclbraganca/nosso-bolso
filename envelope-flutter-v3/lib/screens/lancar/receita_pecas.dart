@@ -27,8 +27,9 @@ class QuandoCaiu extends StatelessWidget {
 
 /// O Pix pode ter entrado sozinho: pergunta antes de somar de novo.
 class JaEstaNoExtrato extends StatelessWidget {
-  const JaEstaNoExtrato(this.receita, {super.key, required this.mesma, required this.onEscolher});
+  const JaEstaNoExtrato(this.receita, {super.key, this.dinheiro = false, required this.mesma, required this.onEscolher});
   final Map<String, dynamic> receita;
+  final bool dinheiro;
   final bool? mesma;
   final ValueChanged<bool> onEscolher;
 
@@ -49,7 +50,7 @@ class JaEstaNoExtrato extends StatelessWidget {
           ]),
           if (mesma != null) ...[
             const SizedBox(height: NBSpacing.s),
-            Text(mesma! ? 'Só marco no plano. O saldo já tem este valor.' : 'Marco no plano e somo no saldo.', style: NBText.legenda),
+            Text(mesma! ? 'Só marco no plano. O Extrato já tem este valor.' : dinheiro ? 'Marco no plano e no Extrato. O saldo do banco não muda.' : 'Marco no plano e somo no saldo.', style: NBText.legenda),
           ],
         ]),
       ),
@@ -59,12 +60,12 @@ class JaEstaNoExtrato extends StatelessWidget {
 
 /// O que a receita muda, antes de gravar.
 class EfeitoReceita extends StatelessWidget {
-  const EfeitoReceita(this.l, {super.key, required this.valor, required this.destino, this.prevista, this.outroMes = false});
+  const EfeitoReceita(this.l, {super.key, required this.valor, required this.destino, this.prevista, this.outroMes = false, this.dinheiro = false});
   final LimiteMes l;
   final double valor;
   final String destino;
   final Map<String, dynamic>? prevista;
-  final bool outroMes;
+  final bool outroMes, dinheiro;
 
   @override
   Widget build(BuildContext context) {
@@ -80,10 +81,11 @@ class EfeitoReceita extends StatelessWidget {
                   nota: 'Não muda o limite do mês. Ajuda a repor o que saiu da reserva.',
                 )
           : renda
-              ? Text('O plano já contava com esta renda. Agora ela também soma no saldo.', style: NBText.corpo)
+              ? Text(dinheiro ? 'O plano já contava com esta renda. Em dinheiro, ela não soma no saldo do banco.' : 'O plano já contava com esta renda. Agora ela também soma no saldo.', style: NBText.corpo)
               : outroMes
-                  ? Text('Entra no plano e soma no saldo.', style: NBText.corpo)
+                  ? Text(dinheiro ? 'Entra no plano e não soma no saldo do banco.' : 'Entra no plano e soma no saldo.', style: NBText.corpo)
                   : PreviaImpacto(
+                      saldoFica: dinheiro,
                       titulo: 'Efeito desta receita',
                       linhas: [(rotulo: 'Vai sair da reserva até o salário', agora: falta, depois: valor < falta ? falta - valor : 0)],
                       nota: 'Entra no caixa do mês: ajuda a pagar as contas e reduz o que sai da reserva.',

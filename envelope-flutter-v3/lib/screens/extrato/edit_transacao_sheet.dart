@@ -10,10 +10,10 @@ import '../../ui/theme/nb_theme.dart';
 import '../sheets/comum.dart';
 import '../../core/plano/cartoes.dart';
 import '../../core/providers/cartoes_provider.dart';
+import '../lancar/escolha_forma.dart';
 import 'edit_forma_cartao.dart';
 import '../../core/providers/plano_provider.dart' show ehEnvelopeVa;
 
-/// Sheet para editar uma transação existente no design papel e tinta
 class EditTransacaoSheet extends ConsumerStatefulWidget {
   final Map<String, dynamic> transacao;
 
@@ -68,7 +68,7 @@ class _EditTransacaoSheetState extends ConsumerState<EditTransacaoSheet> {
       'valor': _v,
       'data': DateFormat('yyyy-MM-dd').format(_data),
       if (!isReceita && _envelopeId != null) 'envelope_id': _envelopeId,
-      if (_ehCompra) ...camposFormaCartao(original: widget.transacao, forma: _forma, cartaoId: _cartaoAtual(_cartoes), cartoes: _cartoes),
+      if (_ehCompra || isReceita) ...camposFormaCartao(original: widget.transacao, forma: _forma, cartaoId: _cartaoAtual(_cartoes), cartoes: _cartoes),
     };
 
     setState(() => _salvando = true);
@@ -169,6 +169,7 @@ class _EditTransacaoSheetState extends ConsumerState<EditTransacaoSheet> {
                 _forma = f; // VA sempre cai na categoria do VA
                 if (f == 'va') _envelopeId = envelopes.where(ehEnvelopeVa).firstOrNull?['id'] as String? ?? _envelopeId;
               }), onCartao: (c) => setState(() => _cartaoId = c)),
+        if (isReceita) ComoRecebeu(_forma, onChanged: (f) => setState(() => _forma = f)),
         if (!isReceita) ...[
           const SizedBox(height: NBSpacing.l),
           Text('CATEGORIA', style: NBText.eyebrow),

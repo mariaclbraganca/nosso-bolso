@@ -17,14 +17,13 @@ import '../cuidar/pecas/campo_grande.dart';
 import '../cuidar/pecas/tela_simples.dart';
 import '../economia/teclado_valor.dart';
 import '../sheets/comum.dart' show avisar, mensagemErro;
+import '../../core/plano/formas.dart';
 import 'escolha_vezes.dart';
 import 'gravar_compra.dart';
 import 'mesma_compra.dart';
 import 'sheet_compra.dart';
 
 enum _Passo { valor, categoria, forma, cartao, conferir }
-
-const _formas = {'pix': 'Pix ou débito', 'credito': 'Crédito', 'va': 'Vale-alimentação'};
 
 class DespesaPassos extends ConsumerStatefulWidget {
   const DespesaPassos({super.key, this.envelopeInicial});
@@ -155,9 +154,9 @@ class _DespesaPassosState extends ConsumerState<DespesaPassos> {
         _Passo.forma => [
             Text('Como você pagou?', style: grande.copyWith(fontSize: 23)),
             const SizedBox(height: 10),
-            for (final f in _formas.entries)
+            for (final f in formasPasso.entries)
               if (f.key != 'va' || ref.watch(envelopesViseisProvider).any(ehEnvelopeVa))
-                Resposta(f.value, texto: f.key == 'credito' ? 'Vai para a fatura do cartão' : f.key == 'pix' ? 'Sai do saldo agora' : '', marcada: _forma == f.key, onTap: () {
+                Resposta(f.value, texto: const {'credito': 'Vai para a fatura do cartão', 'pix': 'Sai do saldo agora', 'dinheiro': avisoDinheiro}[f.key] ?? '', marcada: _forma == f.key, onTap: () {
                   _forma = f.key;
                   _seguir(_Passo.forma);
                 }),
@@ -190,7 +189,7 @@ class _DespesaPassosState extends ConsumerState<DespesaPassos> {
       CartaoCuidar(filhos: [
         linha('Valor', brl(_total), _Passo.valor),
         if (_forma != 'va') linha('Gasto com', _nome(_env), _Passo.categoria),
-        linha('Pago com', '${_formas[_forma]}${cartao != null && _forma == 'credito' ? ', ${cartao.nome}' : ''}', _Passo.forma),
+        linha('Pago com', '${formasPasso[_forma]}${cartao != null && _forma == 'credito' ? ', ${cartao.nome}' : ''}', _Passo.forma),
         if (credito) EscolhaVezes(_parcelas, total: _total, onMudou: (n) => setState(() => _parcelas = n)),
       ]),
       CampoGrande(_descricao, pergunta: 'O que foi? (se quiser)', exemplo: 'Exemplo: remédio da farmácia', limite: 80, foco: false),

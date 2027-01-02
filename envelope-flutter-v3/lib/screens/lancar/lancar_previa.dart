@@ -10,7 +10,10 @@ typedef LinhaPrevia2 = ({String rotulo, double agora, double depois});
 
 /// Prévia do efeito de um lançamento: Agora × Depois, alerta e parcelas.
 class PreviaImpacto extends StatelessWidget {
-  const PreviaImpacto({super.key, required this.titulo, required this.linhas, this.alerta, this.parcelas, this.nota});
+  const PreviaImpacto({super.key, required this.titulo, required this.linhas, this.alerta, this.parcelas, this.nota, this.saldoFica = false});
+
+  /// Dinheiro vivo: diz que o saldo da conta não muda.
+  final bool saldoFica;
   final String titulo;
   final List<LinhaPrevia2> linhas;
   final String? alerta;
@@ -48,6 +51,14 @@ class PreviaImpacto extends StatelessWidget {
                 SizedBox(
                     width: 104,
                     child: Text(brl(l.depois), style: num0(l.depois, forte: true), textAlign: TextAlign.right)),
+              ]),
+            ),
+          if (saldoFica)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(children: [
+                Expanded(child: Text('Saldo da conta', style: NBText.corpo.copyWith(fontSize: 14))),
+                Text('não muda', style: NBText.rotulo.copyWith(fontSize: 14)),
               ]),
             ),
           if (alerta != null)
@@ -140,6 +151,7 @@ Widget? previaDaCompra({
   final semOrcado = env != null && l.orcadoDe(env) <= 0;
   final dispEnv = env == null ? null : l.disponivelDe(env);
   return PreviaImpacto(
+    saldoFica: forma == 'dinheiro',
     titulo: parcelas > 1 ? 'Efeito desta compra neste mês' : 'Efeito desta compra',
     linhas: [
       (rotulo: 'Pode gastar ainda no mês', agora: agora, depois: agora - v),

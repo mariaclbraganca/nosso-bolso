@@ -38,7 +38,7 @@ class _ExtratoScreenState extends ConsumerState<ExtratoScreen> {
   Timer? _debounce;
   String? _envelopeFiltroId;
   String? _usuarioFiltroId;
-  String? _formaFiltro; // null | 'pix' | 'va' | id do cartão
+  String? _formaFiltro; // null | 'pix' | 'va' | 'dinheiro' | id do cartão
 
   @override
   void dispose() {

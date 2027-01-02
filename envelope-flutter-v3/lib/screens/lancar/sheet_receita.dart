@@ -10,6 +10,7 @@ import '../../core/utils/moeda.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 import '../sheets/comum.dart';
+import 'escolha_forma.dart';
 import 'receita_pecas.dart';
 
 /// Receita que caiu: o único lugar que marca no plano e soma no saldo.
@@ -28,7 +29,7 @@ class SheetReceita extends ConsumerStatefulWidget {
 class _SheetReceitaState extends ConsumerState<SheetReceita> {
   final _valor = TextEditingController();
   final _descricao = TextEditingController();
-  String _destino = 'mes';
+  String _destino = 'mes', _forma = 'pix';
   bool _salvando = false;
 
   /// Receita prevista que caiu (ex.: aluguel). Null = outra receita, nova.
@@ -103,12 +104,13 @@ class _SheetReceitaState extends ConsumerState<SheetReceita> {
           'familia_id': p['familia_id'],
           'descricao': '$desc · $quem',
           'data': diaIso(_data),
+          if (_forma == 'dinheiro') 'forma_pagamento': _forma,
         });
         ref.invalidate(transacoesStreamProvider);
       }
       ref.invalidate(entradasMesProvider(mes));
       HapticFeedback.mediumImpact();
-      falar(ref, falaDaReceita(_v, _destino));
+      falar(ref, falaDaReceita(_v, _destino, dinheiro: _forma == 'dinheiro'));
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       avisar(mensagemErro(e), erro: true);
@@ -157,6 +159,9 @@ class _SheetReceitaState extends ConsumerState<SheetReceita> {
               controller: _descricao,
               decoration: const InputDecoration(labelText: 'DESCRIÇÃO', hintText: 'Ex.: Serviço de pintura, venda'),
             ),
+          ],
+          if (_destino == 'mes') ComoRecebeu(_forma, onChanged: (f) => setState(() => _forma = f)),
+          if (_prevista == null) ...[
             const SizedBox(height: NBSpacing.l),
             Text('DESTINO DO DINHEIRO', style: NBText.eyebrow),
             const SizedBox(height: 6),
@@ -168,9 +173,9 @@ class _SheetReceitaState extends ConsumerState<SheetReceita> {
           ],
         ],
         if (parecida != null)
-          JaEstaNoExtrato(parecida, mesma: _mesma, onEscolher: (m) => setState(() => _mesma = m))
+          JaEstaNoExtrato(parecida, dinheiro: _forma == 'dinheiro', mesma: _mesma, onEscolher: (m) => setState(() => _mesma = m))
         else if (l != null && _v > 0)
-          EfeitoReceita(l, valor: _v, destino: _destino, prevista: _prevista, outroMes: (widget.mes ?? l.mes) != l.mes),
+          EfeitoReceita(l, dinheiro: _forma == 'dinheiro', valor: _v, destino: _destino, prevista: _prevista, outroMes: (widget.mes ?? l.mes) != l.mes),
       ],
       botao: BotaoPrincipal(
         rotulo: _prevista != null ? 'Confirmar recebimento' : 'Lançar receita',

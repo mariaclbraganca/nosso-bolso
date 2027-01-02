@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/plano/formas.dart';
 import '../../ui/components/nb_components.dart';
 import '../../ui/theme/nb_theme.dart';
 
@@ -9,15 +10,13 @@ class EscolhaForma extends StatelessWidget {
   final String? forma;
   final ValueChanged<String> onChanged;
 
-  static const _formas = {'credito': 'Crédito', 'pix': 'Pix/Débito', 'va': 'Vale-alimentação'};
-
   @override
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(forma == null ? 'COMO ESTA COMPRA FOI PAGA?' : 'FORMA DE PAGAMENTO', style: NBText.eyebrow),
           const SizedBox(height: 6),
-          Segmentado<String>(opcoes: _formas, valor: forma ?? '', onChanged: onChanged),
+          SeletorForma(forma, onChanged: onChanged),
           if (forma == null) ...[
             const SizedBox(height: 6),
             Text(
@@ -26,5 +25,39 @@ class EscolhaForma extends StatelessWidget {
             ),
           ],
         ],
+      );
+}
+
+/// As formas em duas fileiras; no dinheiro, diz o que acontece com o saldo.
+class SeletorForma extends StatelessWidget {
+  const SeletorForma(this.forma, {super.key, this.opcoes = formasDeCompra, required this.onChanged});
+  final String? forma;
+  final Map<String, String> opcoes;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Segmentado<String>(opcoes: opcoes, valor: forma ?? '', onChanged: onChanged, porLinha: 2),
+        if (forma == 'dinheiro') ...[
+          const SizedBox(height: 6),
+          Text(avisoDinheiro, style: NBText.legenda),
+        ],
+      ]);
+}
+
+/// Receita na conta ou em dinheiro vivo.
+class ComoRecebeu extends StatelessWidget {
+  const ComoRecebeu(this.forma, {super.key, required this.onChanged});
+  final String forma;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: NBSpacing.l),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('COMO VOCÊ RECEBEU?', style: NBText.eyebrow),
+          const SizedBox(height: 6),
+          SeletorForma(forma == 'dinheiro' ? forma : 'pix', opcoes: formasDeReceita, onChanged: onChanged),
+        ]),
       );
 }
