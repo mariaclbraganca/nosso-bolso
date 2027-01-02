@@ -54,6 +54,7 @@ def registrar_receita(
         "envelope_id": None,
         "descricao": payload.descricao, "data": str(payload.data),
         "familia_id": fam,
+        "forma_pagamento": payload.forma_pagamento,
     }
     result = db.table("transacoes").insert(data).execute()
     return result.data[0]

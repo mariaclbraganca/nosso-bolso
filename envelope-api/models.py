@@ -1,6 +1,6 @@
 import re
 from pydantic import BaseModel, Field, field_validator, model_validator
-from typing import Optional
+from typing import Literal, Optional
 from datetime import date
 from uuid import UUID
 
@@ -59,6 +59,8 @@ class ReceitaCreate(BaseModel):
     descricao: Optional[str] = None
     data: date = Field(default_factory=date.today)
     familia_id: UUID
+    # dinheiro = recebido em mãos: conta no mês e não soma no saldo do banco
+    forma_pagamento: Optional[Literal['pix', 'dinheiro']] = None
 
     @field_validator('valor')
     @classmethod
@@ -101,8 +103,8 @@ class TransacaoUpdate(BaseModel):
     @field_validator('forma_pagamento')
     @classmethod
     def forma_valida(cls, v):
-        if v is not None and v not in ('pix', 'debito', 'credito', 'va'):
-            raise ValueError('forma_pagamento deve ser pix, debito, credito ou va')
+        if v is not None and v not in ('pix', 'debito', 'credito', 'va', 'dinheiro'):
+            raise ValueError('forma_pagamento deve ser pix, debito, credito, va ou dinheiro')
         return v
 
     @field_validator('valor')
